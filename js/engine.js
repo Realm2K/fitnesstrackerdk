@@ -286,16 +286,17 @@ const Engine = (() => {
     }
     return out;
   }
-  // Days worth a reminder if the app is not opened again: the days in the plan, a session you moved, and
-  // Saturday when it is the last chance for a full week. Never every day, and never on Tuesday or Friday.
+  // Days worth a reminder if the app is not opened again: the day the app shows as next, the days in the plan, a
+  // session you moved, and Saturday when it is the last chance for a full week. Never every day, and never on
+  // Tuesday or Friday.
   function reminders(all, today, plan, S, moves = {}, days = 28) {
-    const main = mainDays(plan), last = counted(all, S).pop();
+    const main = mainDays(plan), last = counted(all, S).pop(), shown = next(all, today, plan, S, moves).date;
     return Array.from({ length: days }, (_, i) => addDays(today, i)).flatMap(date => {
       const x = next(all, date, plan, S, moves), day = dow(date);
       if (x.date !== date || x.doneToday || (!x.moved && D.NEVER.includes(day))) return [];
       const backup = !x.moved && !main.includes(day), week = all.filter(s => counts(s, S) && s.date >= weekStart(date) && s.date <= date).length;
-      if (backup && !(day === 5 && week)) return [];
-      return [{ date, workout: x.workout, backup, gap: last ? daysBetween(last.date, date) : 0 }];
+      if (backup && date !== shown && !(day === 5 && week)) return [];
+      return [{ date, workout: x.workout, backup, full: week === S.sessionsPerWeek - 1, gap: last ? daysBetween(last.date, date) : 0 }];
     });
   }
   // Days you can move a session to, over the next 10 days

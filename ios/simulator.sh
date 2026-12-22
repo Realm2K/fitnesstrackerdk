@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$(dirname "$0")"; mkdir -p shots; APP=dk.fitnesstracker.traininglog; FAIL=0
 ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x) for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; p=[x for k,x in l if 'Pro' in x['name']] or [x for k,x in l]; print(p[-1]['udid'])")
-xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"
+xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1
 xcodebuild -project TrainingLog.xcodeproj -scheme TrainingLog -configuration Debug -destination "id=$ID" -derivedDataPath build-sim CODE_SIGNING_ALLOWED=NO build > shots/build.log 2>&1 || { grep error shots/build.log; exit 1; }
 xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/TrainingLog.app
 DOCS="$(xcrun simctl get_app_container "$ID" $APP data)/Documents"
@@ -15,7 +15,7 @@ step() {
 }
 step today; step exercise; step muscles; step beep; step workout
 xcrun simctl launch "$ID" com.apple.Preferences >/dev/null; sleep 5
-echo "== waiting alerts"; cat "$DOCS/waiting-alerts.txt"; echo
+for _ in $(seq 1 60); do [ -s "$DOCS/waiting-alerts.txt" ] && break; sleep 1; done; echo "== waiting alerts"; cat "$DOCS/waiting-alerts.txt"; echo
 grep -q '| rest | Rest is over |' "$DOCS/waiting-alerts.txt" || { echo "FAILED: no rest alert waiting"; FAIL=1; }
 grep -q '| remind-' "$DOCS/waiting-alerts.txt" || { echo "FAILED: no reminders waiting"; FAIL=1; }
 sleep 75; xcrun simctl io "$ID" screenshot shots/away.png >/dev/null 2>&1

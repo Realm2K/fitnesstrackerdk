@@ -41,12 +41,21 @@ const Stage3D = (() => {
       const key = this.key = new T.DirectionalLight('#fff6e8', 2.3); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 1.7, bottom: -1.2, near: .5, far: 9 }); key.shadow.radius = 5; key.shadow.normalBias = .03; key.shadow.bias = -.0006; s.add(key, key.target);
       const rim = this.rim = new T.DirectionalLight('#dbe8ff', 1.1); s.add(rim, rim.target);
       const fl = this.floor = new T.Mesh(new T.PlaneGeometry(12, 12), new T.ShadowMaterial({ opacity: .2, color: '#4a3510' })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; s.add(fl);
-      this.cam = new T.PerspectiveCamera(24, 1, .1, 40);
+      this.cam = new T.PerspectiveCamera(24, 1, .1, 40); this.checkShadows();
       const g = bodyGeometry(); this.skin = mat(LOOK.skin, .72); this.mats = [this.skin, mat(LOOK.shorts, .9), mat(LOOK.shoes, .7), mat('#f7f4ee', .3), mat(LOOK.hair, .95), mat(LOOK.sole, .8)]; this.mats[1].side = this.mats[2].side = T.DoubleSide;
       const bones = BODY.bones.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
       this.body = new T.SkinnedMesh(g, this.mats); this.body.frustumCulled = false; this.body.castShadow = this.body.receiveShadow = true;
       this.sk = new T.Skeleton(bones, bones.map(() => new T.Matrix4())); this.body.bind(this.sk, new T.Matrix4()); s.add(this.body); this.m = new Float32Array(BODY.bones.length * 16);
       this.props = new T.Group(); s.add(this.props); this.db = [];
+    }
+    // Some graphics chips can't do soft shadows and then draw everything as if it was in the shade. An empty floor
+    // must come out clear: if it doesn't, use the plain kind of shadow, and if that fails too, none.
+    checkShadows() {
+      const { r, s, cam, key, floor } = this, gl = r.getContext(), px = new Uint8Array(4), shaded = () => { r.render(s, cam); gl.readPixels(8, 8, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[3] > 0; };
+      const again = () => { if (key.shadow.map) key.shadow.map.dispose(); key.shadow.map = null; floor.material.needsUpdate = true; };
+      r.setSize(16, 16, false); key.position.set(0, 3, .5); cam.position.set(0, 5, 0); cam.lookAt(0, 0, 0); this.shadows = 'soft';
+      if (Stage3D.plain || shaded()) { this.shadows = 'plain'; r.shadowMap.type = 0; again(); } // 0 is BasicShadowMap
+      if (this.shadows === 'plain' && shaded()) { this.shadows = 'none'; r.shadowMap.enabled = false; again(); }
     }
     // Shows the body as a muscle map. colors: { chest: '#...', ... }; null brings the skin back.
     muscles(colors, base = '#efe5d2') {

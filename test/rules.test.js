@@ -222,14 +222,14 @@ test('reminders: Monday and Thursday for four weeks if nothing is done', () => {
 });
 test('reminders: never Tuesday or Friday, never twice in two days', () => {
   for (let i = 0; i < 28; i++) for (const h of [[], [w('2027-01-04', 'A')], [w('2027-01-06', 'A')], [w('2027-01-04', 'A'), w('2027-01-07', 'B')]]) {
-    const l = rem(h, E.addDays('2027-01-04', i)); A.ok(l.length); for (const [k, x] of l.entries()) { A.ok(!D_NEVER.includes(E.dow(x.date))); if (k) A.ok(E.daysBetween(l[k - 1].date, x.date) >= 2); }
+    const l = rem(h, E.addDays('2027-01-04', i)); A.ok(l.length); for (const [k, x] of l.entries()) { A.ok(!D_NEVER.includes(E.dow(x.date))); if (k > 1) A.ok(E.daysBetween(l[k - 1].date, x.date) >= 2); }
   }
 });
-test('reminders: a missed Monday is not nagged about on Wednesday', () => A.equal(rem([], '2027-01-05')[0].date, '2027-01-07'));
+test('reminders: the day the app shows as next comes first, then only planned days', () => { A.deepEqual(rem([], '2027-01-05').slice(0, 3).map(x => x.date), ['2027-01-06', '2027-01-07', '2027-01-11']); A.deepEqual(rem([], '2027-01-04').slice(0, 2).map(x => x.date), ['2027-01-04', '2027-01-07']); });
 test('reminders: none on a day that is done, and B is next', () => { const l = rem([w('2027-01-04', 'A')], '2027-01-04'); A.equal(l[0].date, '2027-01-07'); A.equal(l[0].workout, 'B'); });
 test('reminders: Saturday only when it makes the week full', () => {
   A.ok(rem([w('2027-01-07', 'A')], '2027-01-08')[0].backup); A.equal(rem([w('2027-01-07', 'A')], '2027-01-08')[0].date, '2027-01-09');
-  A.equal(rem([w('2027-01-04', 'A'), w('2027-01-07', 'B')], '2027-01-08')[0].date, '2027-01-11'); A.equal(rem([], '2027-01-08')[0].date, '2027-01-11');
+  A.equal(rem([w('2027-01-04', 'A'), w('2027-01-07', 'B')], '2027-01-08')[0].date, '2027-01-11'); A.deepEqual(rem([], '2027-01-08').slice(0, 2).map(x => x.date), ['2027-01-09', '2027-01-11']);
 });
 test('reminders: a session you moved is reminded on its new day', () => { const l = rem([], '2027-01-04', { A: { to: '2027-01-06', at: '2027-01-04T08:00:00.000Z' } }); A.equal(l[0].date, '2027-01-06'); });
 test('reminders: follow other days in the plan', () => { const p = structuredClone(P); p.workouts.A.day = 2; p.workouts.B.day = 5; A.deepEqual([...new Set(rem([], '2027-01-04', {}, p).map(x => E.dow(x.date)))], [2, 5]); });

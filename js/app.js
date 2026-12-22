@@ -231,7 +231,7 @@
       const name = plan().workouts[x.workout].name;
       return { id: x.date, at: [...x.date.split('-').map(Number), Math.floor(S.remindAt / 60), S.remindAt % 60],
         title: x.backup ? `${name} fits today` : `${name} today`,
-        body: x.gap >= S.comebackDays1 ? 'It starts lighter than last time. The short version counts just as much.' : x.backup ? 'One more makes a full week. The short version counts just as much.' : 'Short on time? The short version counts just as much.' };
+        body: x.gap >= S.comebackDays1 ? 'It starts lighter than last time. The short version counts just as much.' : x.backup && x.full ? 'One more makes a full week. The short version counts just as much.' : 'Short on time? The short version counts just as much.' };
     });
   }
   function syncAlerts() { if (Phone.on && Store.loaded) { Phone.rest(restAlert()); Phone.reminders(reminderList()); } }

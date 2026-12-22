@@ -60,6 +60,6 @@ const Figure = (() => {
     return `<svg viewBox="-56 -2 216 220" ${attrs}>` + side(0, el('front', 21, 40, 6, 7, 20) + el('side', 29, 44, 4.6, 8.5, -12) + el('chest', 9.5, 51, 9, 8) + el('biceps', 32, 63, 4.8, 9, -12) + arms + `<rect x="-8" y="62" width="16" height="33" rx="6" fill="${fill('core')}"/>` + el('quads', 11, 126, 8, 19, -2), 'Front')
       + side(104, `<path d="M0 36L17 44L11 74L0 80L-11 74L-17 44Z" fill="${fill('back')}" stroke-linejoin="round"/><rect x="-8" y="82" width="16" height="11" rx="4" fill="${fill('lower')}"/>` + el('rear', 23.5, 41, 7, 6, 25) + el('triceps', 31.5, 61, 4.8, 10, -12) + arms + el('glutes', 9, 104, 8.6, 8.5) + el('hams', 11.5, 131, 7.6, 16) + el('calves', 12, 166, 6, 13), 'Back') + '</svg>';
   }
-  return { thumb, still, live, map, phase, tick, state: () => ({ on: !!view && !off, shown }) };
+  return { thumb, still, live, map, phase, tick, state: () => ({ on: !!view && !off, shown, shadows: view ? view.shadows : null }) };
 })();
 if (typeof module !== 'undefined') module.exports = Figure;
