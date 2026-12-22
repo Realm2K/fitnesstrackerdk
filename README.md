@@ -9,7 +9,7 @@ The body: `body3d/` builds `js/3d/body.js` (build.py), the muscle picture `js/3d
 
 ## iPhone app
 `ios/App.swift` shows the same web app full screen and adds what a page can't do: files on the phone, the rest alert with the phone locked, workout reminders, beeps over music. `js/phone.js` is the page's half. In a browser it does nothing.
-Every push to `main` builds an unsigned `TrainingLog.ipa` on GitHub (`.github/workflows/iphone.yml`, artifact "TrainingLog") and uses the app in an iPhone simulator: log a set, lock the phone, see the alert. Install the file with AltStore Classic, which signs it with your own Apple ID.
+Every push to `main` builds an unsigned `TrainingLog.ipa` on GitHub (`.github/workflows/iphone.yml`, artifact "TrainingLog") and uses the app in an iPhone simulator: `ios/simulator.sh` logs a set, leaves the app and waits for the alert. Install the file with AltStore Classic, which signs it with your own Apple ID.
 Never change the bundle id `dk.fitnesstracker.traininglog`: iOS would install a second, empty app. Installing a newer IPA over the old one keeps the history.
 
 ## Licences of other people's work

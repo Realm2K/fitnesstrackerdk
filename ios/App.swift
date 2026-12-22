@@ -30,21 +30,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let scene = scene as? UIWindowScene else { return }
         let w = UIWindow(windowScene: scene)
         w.backgroundColor = UIColor(named: "Cream")
-        w.rootViewController = PageController()
-        w.makeKeyAndVisible()
         window = w
+        let show = { w.rootViewController = PageController(); w.makeKeyAndVisible() }
+        #if DEBUG
+        SelfTest.begin(show)
+        #else
+        show()
+        #endif
     }
     #if DEBUG
-    // For the simulator test: write down which alerts are waiting
-    func sceneDidEnterBackground(_ scene: UIScene) {
-        Alerts.center.getPendingNotificationRequests { l in
-            let lines = l.map { r -> String in
-                let at = (r.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? (r.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate()
-                return "\(at?.description(with: .current) ?? "-") | \(r.identifier) | \(r.content.title) | \(r.content.body)"
-            }.sorted()
-            try? lines.joined(separator: "\n").write(to: Files.dir.appendingPathComponent("waiting-alerts.txt"), atomically: true, encoding: .utf8)
-        }
-    }
+    func sceneDidEnterBackground(_ scene: UIScene) { SelfTest.writeWaiting() }
     #endif
 }
 
@@ -158,6 +153,9 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         decisionHandler(action.request.url?.scheme == "training" ? .allow : .cancel)
     }
+    #if DEBUG
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { SelfTest.run(webView) }
+    #endif
     // iOS can close the page in the background to free memory. Everything is saved, so just open it again.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.load(URLRequest(url: home)) }
 
