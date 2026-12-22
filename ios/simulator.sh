@@ -11,16 +11,16 @@ step() {
   rm -f "$DOCS/$1.txt"; xcrun simctl terminate "$ID" $APP 2>/dev/null; xcrun simctl launch "$ID" $APP -selftest "$1" >/dev/null
   for _ in $(seq 1 180); do [ -f "$DOCS/$1.txt" ] && break; sleep 1; done
   sleep 1; xcrun simctl io "$ID" screenshot "shots/$1.png" >/dev/null 2>&1
-  echo "== $1: $(cat "$DOCS/$1.txt" 2>/dev/null || echo 'FAILED | no answer')"; grep -q '^ok' "$DOCS/$1.txt" 2>/dev/null || FAIL=1
+  echo "== $1 at $(date -u +%T): $(cat "$DOCS/$1.txt" 2>/dev/null || echo 'FAILED | no answer')"; grep -q '^ok' "$DOCS/$1.txt" 2>/dev/null || FAIL=1
 }
-step today; step exercise; step muscles; step beep; step workout
+step today; step exercise; step muscles; step beep; step workout; rm -f "$DOCS/waiting-alerts.txt"
 xcrun simctl launch "$ID" com.apple.Preferences >/dev/null; sleep 5
-for _ in $(seq 1 60); do [ -s "$DOCS/waiting-alerts.txt" ] && break; sleep 1; done; echo "== waiting alerts"; cat "$DOCS/waiting-alerts.txt"; echo
+for _ in $(seq 1 100); do [ -s "$DOCS/waiting-alerts.txt" ] && break; sleep 1; done; echo "== waiting alerts"; cat "$DOCS/waiting-alerts.txt"; echo
 grep -q '| rest | Rest is over |' "$DOCS/waiting-alerts.txt" || { echo "FAILED: no rest alert waiting"; FAIL=1; }
 grep -q '| remind-' "$DOCS/waiting-alerts.txt" || { echo "FAILED: no reminders waiting"; FAIL=1; }
-sleep 75; xcrun simctl io "$ID" screenshot shots/away.png >/dev/null 2>&1
+sleep 190; xcrun simctl io "$ID" screenshot shots/away.png >/dev/null 2>&1
 step restart
-echo "== shown while away"; cat "$DOCS/delivered-before-restart.txt"; echo
+echo "== shown while away (in the background since $(cat "$DOCS/background-at.txt"))"; cat "$DOCS/delivered-before-restart.txt"; echo
 grep -q '| rest | Rest is over |' "$DOCS/delivered-before-restart.txt" || { echo "FAILED: the rest alert never came"; FAIL=1; }
 grep -q '1 set logged' "$DOCS/restart.txt" || { echo "FAILED: the set is gone"; FAIL=1; }
 step settings

@@ -51,11 +51,13 @@ const Stage3D = (() => {
     // Some graphics chips can't do soft shadows and then draw everything as if it was in the shade. An empty floor
     // must come out clear: if it doesn't, use the plain kind of shadow, and if that fails too, none.
     checkShadows() {
-      const { r, s, cam, key, floor } = this, gl = r.getContext(), px = new Uint8Array(4), shaded = () => { r.render(s, cam); gl.readPixels(8, 8, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[3] > 0; };
+      const { r, s, cam, key, floor, body, props } = this, seen = floor.visible, hide = v => { if (body) body.visible = props.visible = v; }, gl = r.getContext(), px = new Uint8Array(4), shaded = () => { r.render(s, cam); gl.readPixels(8, 8, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[3] > 0; };
       const again = () => { if (key.shadow.map) key.shadow.map.dispose(); key.shadow.map = null; floor.material.needsUpdate = true; };
-      r.setSize(16, 16, false); key.position.set(0, 3, .5); cam.position.set(0, 5, 0); cam.lookAt(0, 0, 0); this.shadows = 'soft';
+      hide(false); floor.visible = true; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; again();
+      r.setPixelRatio(1); r.setSize(16, 16, false); cam.aspect = 1; cam.updateProjectionMatrix(); key.position.set(0, 3, .5); cam.position.set(0, 5, 0); cam.lookAt(0, 0, 0); this.shadows = 'soft';
       if (Stage3D.plain || shaded()) { this.shadows = 'plain'; r.shadowMap.type = 0; again(); } // 0 is BasicShadowMap
       if (this.shadows === 'plain' && shaded()) { this.shadows = 'none'; r.shadowMap.enabled = false; again(); }
+      hide(true); floor.visible = seen;
     }
     // Shows the body as a muscle map. colors: { chest: '#...', ... }; null brings the skin back.
     muscles(colors, base = '#efe5d2') {

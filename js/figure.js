@@ -14,11 +14,11 @@ const Figure = (() => {
     return x < stop ? 0 : x < stop + a ? e((x - stop) / a) : x < 2 * stop + a ? 1 : 1 - e((x - 2 * stop - a) / b);
   }
 
-  let view = null, canvas = null, off = false, shown = '', setUp = '', what = '', turn = 0, colors = '', loading = false, started = 0;
+  let view = null, canvas = null, off = false, shown = '', setUp = '', what = '', turn = 0, colors = '', loading = false, started = 0, lost = 0, back = false;
   const has = () => typeof Stage3D !== 'undefined' && typeof Moves !== 'undefined';
   function start() {
     canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); off = true; }); canvas.addEventListener('webglcontextrestored', () => { off = false; shown = setUp = colors = ''; });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); off = true; lost++; }); canvas.addEventListener('webglcontextrestored', () => { off = false; back = true; shown = setUp = colors = ''; });
     try { view = new Stage3D.View(canvas); } catch (e) { off = true; view = null; }
   }
   // Without 3D: the start and end pictures take turns
@@ -32,6 +32,7 @@ const Figure = (() => {
     if (!has()) return;
     if (!canvas) start();
     if (off || !view) return pictures(el, now);
+    if (back) { back = false; view.checkShadows(); canvas.dataset.size = ''; }
     const box = el.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight || !box.width) return;
     const id = el.dataset.live, is = id || 'map'; if (what !== is) { what = is; turn = 0; started = now; }
     if (!id && !Stage3D.View.atlas) { if (!loading) { loading = true; Stage3D.atlas().catch(() => { off = true; }).finally(() => { loading = false; }); } return; }
@@ -60,6 +61,6 @@ const Figure = (() => {
     return `<svg viewBox="-56 -2 216 220" ${attrs}>` + side(0, el('front', 21, 40, 6, 7, 20) + el('side', 29, 44, 4.6, 8.5, -12) + el('chest', 9.5, 51, 9, 8) + el('biceps', 32, 63, 4.8, 9, -12) + arms + `<rect x="-8" y="62" width="16" height="33" rx="6" fill="${fill('core')}"/>` + el('quads', 11, 126, 8, 19, -2), 'Front')
       + side(104, `<path d="M0 36L17 44L11 74L0 80L-11 74L-17 44Z" fill="${fill('back')}" stroke-linejoin="round"/><rect x="-8" y="82" width="16" height="11" rx="4" fill="${fill('lower')}"/>` + el('rear', 23.5, 41, 7, 6, 25) + el('triceps', 31.5, 61, 4.8, 10, -12) + arms + el('glutes', 9, 104, 8.6, 8.5) + el('hams', 11.5, 131, 7.6, 16) + el('calves', 12, 166, 6, 13), 'Back') + '</svg>';
   }
-  return { thumb, still, live, map, phase, tick, state: () => ({ on: !!view && !off, shown, shadows: view ? view.shadows : null }) };
+  return { thumb, still, live, map, phase, tick, state: () => ({ on: !!view && !off, shown, shadows: view ? view.shadows : null, lost }) };
 })();
 if (typeof module !== 'undefined') module.exports = Figure;
