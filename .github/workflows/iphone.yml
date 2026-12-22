@@ -18,7 +18,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
+      - name: Get XcodeGen
+        run: |
+          curl -sSLo /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  /tmp/x.zip" | shasum -a 256 -c
+          unzip -q /tmp/x.zip -d /tmp && echo /tmp/xcodegen/bin >> $GITHUB_PATH
       - run: ios/bundle.sh && cd ios && xcodegen generate
       - name: Build without a signature (AltStore signs it with your own Apple ID)
         run: |
@@ -34,7 +38,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
+      - name: Get XcodeGen
+        run: |
+          curl -sSLo /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  /tmp/x.zip" | shasum -a 256 -c
+          unzip -q /tmp/x.zip -d /tmp && echo /tmp/xcodegen/bin >> $GITHUB_PATH
       - run: ios/bundle.sh && cd ios && xcodegen generate
       - name: Use the app in an iPhone simulator
         run: |
