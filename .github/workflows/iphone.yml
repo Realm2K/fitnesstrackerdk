@@ -15,6 +15,7 @@ jobs:
   # GitHub is short of Apple silicon Macs, so the Intel ones do the work
   ipa:
     runs-on: macos-26-intel
+    permissions: { contents: write }
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -31,11 +32,20 @@ jobs:
           xcodebuild -project TrainingLog.xcodeproj -scheme TrainingLog -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | grep -E "error|warning: |BUILD" 
           mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/TrainingLog.app Payload/
           zip -qry TrainingLog.ipa Payload && ls -la TrainingLog.ipa && plutil -p Payload/TrainingLog.app/Info.plist && lipo -info Payload/TrainingLog.app/TrainingLog
+          mkdir out && cp TrainingLog.ipa out/
       - uses: actions/upload-artifact@v4
         with: { name: TrainingLog, path: ios/TrainingLog.ipa, if-no-files-found: error }
+      - name: Put it on branch "builds", one commit, replaced every time
+        if: always()
+        run: |
+          cd ios/out && rm -rf .git && git init -q -b builds && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds
   simulator:
-    runs-on: macos-26-intel
-    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { mac: [macos-26-intel, macos-26] } }
+    runs-on: ${{ matrix.mac }}
+    permissions: { contents: write }
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Get XcodeGen
@@ -47,14 +57,22 @@ jobs:
       - name: Use the app in an iPhone simulator
         run: |
           set -o pipefail
-          cd ios
+          cd ios && mkdir -p shots
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          # Still figures: the test tool waits for movement to end before every tap
+          xcrun simctl spawn $ID defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
           CODE=0
-          xcodebuild test -project TrainingLog.xcodeproj -scheme TrainingLog -destination "id=$ID" -derivedDataPath build -resultBundlePath result.xcresult CODE_SIGNING_ALLOWED=NO | grep -E "error|Test Case|failed|SUCCEEDED|FAILED" || CODE=$?
+          xcodebuild test -project TrainingLog.xcodeproj -scheme TrainingLog -destination "id=$ID" -derivedDataPath build -resultBundlePath result.xcresult CODE_SIGNING_ALLOWED=NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1200 2>&1 | tee shots/log.txt | grep -E "error|Test Case|failed|SUCCEEDED|FAILED|    t = " || CODE=$?
           xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
           cat "$(xcrun simctl get_app_container $ID dk.fitnesstracker.traininglog data)/Library/Application Support/training/waiting-alerts.txt" | tee shots/waiting-alerts.txt || true
           exit $CODE
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: simulator, path: ios/shots }
+        with: { name: 'simulator-${{ matrix.mac }}', path: ios/shots }
+      - name: Put it on branch "simulator-${{ matrix.mac }}", one commit, replaced every time
+        if: always()
+        run: |
+          cd ios/shots && rm -rf .git && git init -q -b simulator-${{ matrix.mac }} && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" simulator-${{ matrix.mac }}
