@@ -1,0 +1,30 @@
+// The iPhone app around this page (ios/App.swift). In a browser Phone.on is false and nothing here does anything.
+// The iPhone app keeps every document as a file on the phone, and gives the alerts a web page can't:
+// rest over while the phone is locked, and reminders on training days.
+const Phone = (() => {
+  const app = typeof window !== 'undefined' && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.app;
+  const on = !!app, call = (name, args = {}) => on ? app.postMessage({ ...args, name }) : Promise.resolve(null);
+  let restKey = null, planKey = null, timer = null, alerts = 'unknown';
+  if (on) {
+    // Store.js uses this exactly like the online copy, so the saved formats are the same everywhere
+    const db = {
+      doc: path => ({ set: d => call('save', { path, text: JSON.stringify(d) }) }),
+      collection: c => ({ limit: () => ({ get: async () => ({ metadata: { fromCache: false }, docs: (await call('load', { collection: c })).flatMap(([id, text]) => { try { const d = JSON.parse(text); return [{ id, data: () => d }]; } catch { return []; } }) }) }) }),
+    };
+    window.claude = { use: async n => n === 'db' ? db : null };
+    document.documentElement.classList.add('phone');
+  }
+  // rest: { at, title, body, sound } or null. Sent at once: the phone may be locked a second later.
+  function rest(r) {
+    const k = JSON.stringify(r); if (!on || k === restKey) return;
+    restKey = k; call('rest', r || {}).catch(() => { restKey = null; });
+  }
+  // list: [{ id, at: [year, month, day, hour, minute], title, body }]. Replaces every reminder set before.
+  function reminders(list) {
+    const k = JSON.stringify(list); if (!on || k === planKey) return;
+    clearTimeout(timer); timer = setTimeout(() => { planKey = k; call('reminders', { list }).catch(() => { planKey = null; }); }, 400);
+  }
+  const check = async () => { if (on) alerts = await call('alerts').catch(() => alerts); return alerts; };
+  const ask = async () => { if (on) alerts = await call('ask').catch(() => alerts); return alerts; };
+  return { on, call, rest, reminders, check, ask, get alerts() { return alerts; } };
+})();

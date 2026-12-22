@@ -1,0 +1,9 @@
+node_modules/
+ios/web/
+ios/Info.plist
+ios/*.xcodeproj/
+ios/build/
+*.ipa
+.DS_Store
+# Never put training data in this repository
+training-backup*.json

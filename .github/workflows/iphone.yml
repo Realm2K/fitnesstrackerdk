@@ -1,0 +1,51 @@
+name: iPhone app
+on:
+  push: { branches: [main], paths-ignore: ['**.md'] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: iphone, cancel-in-progress: true }
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test test/rules.test.js test/figure.test.js
+      - run: node test/form.test.js
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: ios/bundle.sh && cd ios && xcodegen generate
+      - name: Build without a signature (AltStore signs it with your own Apple ID)
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project TrainingLog.xcodeproj -scheme TrainingLog -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | grep -E "error|warning: |BUILD" 
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/TrainingLog.app Payload/
+          zip -qry TrainingLog.ipa Payload && ls -la TrainingLog.ipa && plutil -p Payload/TrainingLog.app/Info.plist && lipo -info Payload/TrainingLog.app/TrainingLog
+      - uses: actions/upload-artifact@v4
+        with: { name: TrainingLog, path: ios/TrainingLog.ipa, if-no-files-found: error }
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: ios/bundle.sh && cd ios && xcodegen generate
+      - name: Use the app in an iPhone simulator
+        run: |
+          set -o pipefail
+          cd ios
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          CODE=0
+          xcodebuild test -project TrainingLog.xcodeproj -scheme TrainingLog -destination "id=$ID" -derivedDataPath build -resultBundlePath result.xcresult CODE_SIGNING_ALLOWED=NO | grep -E "error|Test Case|failed|SUCCEEDED|FAILED" || CODE=$?
+          xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
+          cat "$(xcrun simctl get_app_container $ID dk.fitnesstracker.traininglog data)/Library/Application Support/training/waiting-alerts.txt" | tee shots/waiting-alerts.txt || true
+          exit $CODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: simulator, path: ios/shots }

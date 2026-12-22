@@ -1,0 +1,6 @@
+<body style="margin:0;background:#fbf4e3;font:13px sans-serif"><script src="../js/3d/three.js"></script><script src="../js/3d/body.js"></script><script src="../js/3d/rig.js"></script><script src="../js/3d/moves.js"></script><script src="../js/3d/stage.js"></script><div id="o"></div><script>
+window.go=()=>{const q=new URLSearchParams(location.search),ids=(q.get('ids')||'').split(','),ts=(q.get('t')||'0,.5,1').split(',').map(Number),yaws=(q.get('y')||'d').split(','),W=+(q.get('w')||300),H=+(q.get('h')||W),c=document.createElement('canvas'),v=new Stage3D.View(c,true);v.size(W,H,1);
+for(const id of ids){const ex=Moves.LIST[id];v.setup(ex);const row=document.createElement('div');row.style.cssText='display:inline-block;margin:2px;background:#fffbf1';row.append(id);row.append(document.createElement('br'));
+for(const y of yaws)for(const t of ts){const s=Moves.at(id,t),f=Moves.framing(id,W/H);v.pose(s,s.dbs);v.look(q.get('c')?q.get('c').split(':').map(Number):f.c,y==='d'?f.yaw:+y,q.get('p')?+q.get('p'):f.pitch,f.dist*(+q.get('z')||1));v.draw();const k=document.createElement('canvas');k.width=W;k.height=H;k.getContext('2d').drawImage(c,0,0);row.append(k)}
+document.getElementById('o').append(row)}return 1}
+</script>

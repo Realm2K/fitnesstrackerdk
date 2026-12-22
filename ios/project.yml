@@ -1,0 +1,50 @@
+name: TrainingLog
+options: { bundleIdPrefix: dk.fitnesstracker, deploymentTarget: { iOS: "16.0" }, createIntermediateGroups: true }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_ALLOWED: "NO"
+targets:
+  TrainingLog:
+    type: application
+    platform: iOS
+    sources:
+      - App.swift
+      - Assets.xcassets
+      - beeps.wav
+      - { path: web, type: folder }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dk.fitnesstracker.traininglog # never change: iOS would see a new, empty app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Training log
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations: { UIWindowSceneSessionRoleApplication: [{ UISceneConfigurationName: Main, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate }] }
+        UILaunchScreen: { UIColorName: Cream }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Light
+        UIStatusBarStyle: UIStatusBarStyleDarkContent
+        ITSAppUsesNonExemptEncryption: false
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: TrainingLog }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dk.fitnesstracker.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+schemes:
+  TrainingLog:
+    build: { targets: { TrainingLog: all, UITests: [test] } }
+    test: { targets: [UITests] }

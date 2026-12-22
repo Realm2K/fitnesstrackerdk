@@ -1,0 +1,227 @@
+// The iPhone app: the web app in a full-screen page, plus what a web page can't do on an iPhone.
+// Everything stays on the phone. js/phone.js is the other half of this file.
+import AVFoundation
+import UIKit
+import UserNotifications
+import WebKit
+
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    static var opened = "" // the alert that opened the app: "rest", "remind" or nothing
+
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    // In the open app the page beeps by itself, so the rest alert stays quiet
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        done(n.request.identifier == Alerts.restID ? [] : [.banner, .list, .sound])
+    }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
+        AppDelegate.opened = r.notification.request.identifier == Alerts.restID ? "rest" : "remind"
+        done()
+    }
+}
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let w = UIWindow(windowScene: scene)
+        w.backgroundColor = UIColor(named: "Cream")
+        w.rootViewController = PageController()
+        w.makeKeyAndVisible()
+        window = w
+    }
+    #if DEBUG
+    // For the simulator test: write down which alerts are waiting
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        Alerts.center.getPendingNotificationRequests { l in
+            let lines = l.map { r -> String in
+                let at = (r.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? (r.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate()
+                return "\(at?.description(with: .current) ?? "-") | \(r.identifier) | \(r.content.title) | \(r.content.body)"
+            }.sorted()
+            try? lines.joined(separator: "\n").write(to: Files.dir.appendingPathComponent("waiting-alerts.txt"), atomically: true, encoding: .utf8)
+        }
+    }
+    #endif
+}
+
+// MARK: - Saved data: one file per document, in the part of the app that iPhone backups include
+
+enum Files {
+    static let dir: URL = {
+        let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("training", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }()
+    // "sessions/2026-12-22-abc" becomes "sessions%2F2026-12-22-abc.json"
+    static func url(_ path: String) -> URL? {
+        guard !path.isEmpty, path.count < 200, let name = path.addingPercentEncoding(withAllowedCharacters: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))) else { return nil }
+        return dir.appendingPathComponent(name + ".json")
+    }
+    static func save(_ path: String, _ text: String) throws {
+        guard let u = url(path) else { throw CocoaError(.fileWriteInvalidFileName) }
+        try Data(text.utf8).write(to: u, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+    static func load(_ collection: String) throws -> [[String]] {
+        try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil).compactMap { u in
+            guard u.pathExtension == "json", let path = u.deletingPathExtension().lastPathComponent.removingPercentEncoding, path.hasPrefix(collection + "/"),
+                  let text = try? String(contentsOf: u, encoding: .utf8) else { return nil }
+            return [String(path.dropFirst(collection.count + 1)), text]
+        }
+    }
+}
+
+// MARK: - Alerts
+
+enum Alerts {
+    static let restID = "rest", center = UNUserNotificationCenter.current()
+
+    static func state(_ done: @escaping (String) -> Void) {
+        center.getNotificationSettings { s in
+            let t = s.authorizationStatus == .notDetermined ? "undecided" : s.authorizationStatus == .denied ? "off" : "on"
+            DispatchQueue.main.async { done(t) }
+        }
+    }
+    static func rest(at: Double?, title: String, body: String, sound: Bool) {
+        center.removePendingNotificationRequests(withIdentifiers: [restID])
+        center.removeDeliveredNotifications(withIdentifiers: [restID])
+        guard let at, at - Date().timeIntervalSince1970 > 0.5 else { return }
+        let c = UNMutableNotificationContent()
+        c.title = title; c.body = body
+        if sound { c.sound = UNNotificationSound(named: UNNotificationSoundName("beeps.wav")) }
+        center.add(UNNotificationRequest(identifier: restID, content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: at - Date().timeIntervalSince1970, repeats: false)))
+    }
+    static func reminders(_ list: [[String: Any]]) {
+        let old = UserDefaults.standard.stringArray(forKey: "reminders") ?? []
+        center.removePendingNotificationRequests(withIdentifiers: old)
+        center.removeDeliveredNotifications(withIdentifiers: old)
+        var ids: [String] = []
+        for x in list.prefix(40) {
+            guard let id = x["id"] as? String, let at = x["at"] as? [Int], at.count == 5 else { continue }
+            let c = UNMutableNotificationContent()
+            c.title = x["title"] as? String ?? ""; c.body = x["body"] as? String ?? ""; c.sound = .default
+            // By date and clock time, so it is right in every time zone and after the clocks change
+            let when = DateComponents(year: at[0], month: at[1], day: at[2], hour: at[3], minute: at[4])
+            ids.append("remind-" + id)
+            center.add(UNNotificationRequest(identifier: "remind-" + id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+        }
+        UserDefaults.standard.set(ids, forKey: "reminders")
+    }
+}
+
+// MARK: - The page
+
+final class PageController: UIViewController, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKURLSchemeHandler {
+    private var web: WKWebView!
+    private var player: AVAudioPlayer?
+    private var sleepTimer: Timer?
+    private let home = URL(string: "training://app/index.html")!
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let conf = WKWebViewConfiguration()
+        conf.setURLSchemeHandler(self, forURLScheme: "training")
+        conf.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "app")
+        web = WKWebView(frame: view.bounds, configuration: conf)
+        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        web.navigationDelegate = self
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.isOpaque = false
+        web.backgroundColor = UIColor(named: "Cream")
+        web.scrollView.backgroundColor = UIColor(named: "Cream")
+        web.allowsLinkPreview = false
+        #if DEBUG
+        if #available(iOS 16.4, *) { web.isInspectable = true }
+        #endif
+        view.backgroundColor = UIColor(named: "Cream")
+        view.addSubview(web)
+        web.load(URLRequest(url: home))
+    }
+
+    // The page's own files, and nothing from the internet
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        let root = Bundle.main.bundleURL.appendingPathComponent("web").standardizedFileURL
+        guard let url = task.request.url else { return task.didFailWithError(URLError(.badURL)) }
+        let file = root.appendingPathComponent(url.path).standardizedFileURL
+        guard file.path.hasPrefix(root.path + "/"), let data = try? Data(contentsOf: file) else { return task.didFailWithError(URLError(.fileDoesNotExist)) }
+        let type = ["html": "text/html", "js": "text/javascript", "css": "text/css", "webp": "image/webp", "woff2": "font/woff2"][file.pathExtension] ?? "application/octet-stream"
+        task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": type.hasPrefix("text") ? type + "; charset=utf-8" : type, "Content-Length": String(data.count)])!)
+        task.didReceive(data)
+        task.didFinish()
+    }
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        decisionHandler(action.request.url?.scheme == "training" ? .allow : .cancel)
+    }
+    // iOS can close the page in the background to free memory. Everything is saved, so just open it again.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.load(URLRequest(url: home)) }
+
+    // MARK: Calls from js/phone.js
+
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage, replyHandler reply: @escaping (Any?, String?) -> Void) {
+        guard let m = message.body as? [String: Any], let name = m["name"] as? String else { return reply(nil, "bad call") }
+        switch name {
+        case "save":
+            guard let path = m["path"] as? String, let text = m["text"] as? String else { return reply(nil, "bad call") }
+            do { try Files.save(path, text); reply(true, nil) } catch { reply(nil, error.localizedDescription) }
+        case "load":
+            do { reply(try Files.load(m["collection"] as? String ?? ""), nil) } catch { reply(nil, error.localizedDescription) }
+        case "alerts": Alerts.state { reply($0, nil) }
+        case "ask":
+            Alerts.center.requestAuthorization(options: [.alert, .sound]) { _, _ in Alerts.state { reply($0, nil) } }
+        case "settings":
+            if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+            reply(true, nil)
+        case "rest":
+            Alerts.rest(at: m["at"] as? Double, title: m["title"] as? String ?? "", body: m["body"] as? String ?? "", sound: m["sound"] as? Bool ?? true)
+            reply(true, nil)
+        case "reminders":
+            Alerts.reminders(m["list"] as? [[String: Any]] ?? [])
+            reply(true, nil)
+        case "opened":
+            reply(AppDelegate.opened, nil)
+            AppDelegate.opened = ""
+        case "beep": beep(); reply(true, nil)
+        case "awake": awake(m["on"] as? Bool ?? false); reply(true, nil)
+        case "share": share(m["file"] as? String ?? "backup.json", m["text"] as? String ?? "", reply)
+        default: reply(nil, "unknown call")
+        }
+    }
+
+    // Heard with silent mode on, like the iPhone's own timer. Music gets quieter for a moment and carries on.
+    private func beep() {
+        guard let url = Bundle.main.url(forResource: "beeps", withExtension: "wav") else { return }
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, options: [.mixWithOthers, .duckOthers])
+        try? session.setActive(true)
+        player = try? AVAudioPlayer(contentsOf: url)
+        player?.play()
+        AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) { [weak self] in
+            guard self?.player?.isPlaying != true else { return }
+            try? session.setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+
+    // The screen stays on during a workout, but not all night if the workout is forgotten
+    private func awake(_ on: Bool) {
+        sleepTimer?.invalidate()
+        UIApplication.shared.isIdleTimerDisabled = on
+        guard on else { return }
+        sleepTimer = Timer.scheduledTimer(withTimeInterval: 20 * 60, repeats: false) { _ in UIApplication.shared.isIdleTimerDisabled = false }
+    }
+
+    private func share(_ name: String, _ text: String, _ reply: @escaping (Any?, String?) -> Void) {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent((name as NSString).lastPathComponent)
+        do { try Data(text.utf8).write(to: file, options: .atomic) } catch { return reply(nil, error.localizedDescription) }
+        let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        sheet.completionWithItemsHandler = { _, done, _, _ in reply(done, nil) }
+        sheet.popoverPresentationController?.sourceView = view
+        present(sheet, animated: true)
+    }
+}

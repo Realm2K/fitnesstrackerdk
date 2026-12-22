@@ -1,0 +1,5 @@
+// node body3d/pictures.js  (needs Playwright; writes img/*.webp)
+const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+const s = http.createServer((q, r) => fs.readFile(path.join(root, q.url.split('?')[0]), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': /js$/.test(q.url) ? 'text/javascript' : 'text/html' }); r.end(b); })).listen(0, async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => console.log(e.stack)); await p.goto(`http://localhost:${s.address().port}/body3d/pictures.html`);
+  const o = await p.evaluate(() => pictures()); let n = 0; fs.mkdirSync(path.join(root, 'img'), { recursive: true }); for (const k in o) { const d = Buffer.from(o[k].split(',')[1], 'base64'); n += d.length; fs.writeFileSync(path.join(root, 'img', k + '.webp'), d); } console.log(Object.keys(o).length, 'pictures', n >> 10, 'KB'); await b.close(); s.close(); });

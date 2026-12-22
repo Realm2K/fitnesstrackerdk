@@ -1,0 +1,4 @@
+<body style="margin:0;background:#fbf4e3;font:13px sans-serif"><script src="../js/3d/three.js"></script><script src="../js/3d/body.js"></script><script src="../js/3d/rig.js"></script><script src="../js/3d/moves.js"></script><script src="../js/3d/stage.js"></script><div id="o"></div><script>
+window.go=()=>{const q=new URLSearchParams(location.search),c=document.createElement('canvas'),v=new Stage3D.View(c,true);v.size(440,440,1);const S=q.get('s')||'L';
+for(const id of q.get('ids').split(',')){const ex=Moves.LIST[id];v.setup(ex);for(const t of (q.get('t')||'0,1').split(',')){const s=Moves.at(id,+t);v.pose(s,s.dbs);const g=s.info[S].grip;for(const y of (q.get('y')||'0,90,180,270').split(',')){v.look(g.toArray(),+y,+(q.get('p')||10),+(q.get('d')||1.1));v.draw();const k=document.createElement('canvas');k.width=k.height=440;k.getContext('2d').drawImage(c,0,0);document.getElementById('o').append(k)}}}return 1}
+</script>
