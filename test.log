@@ -1,0 +1,156 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project TrainingLog.xcodeproj -configuration Debug -destination id=F7E99E4E-32F8-4695-93D3-B4D35D12D4BB CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES -scheme WidgetTest -derivedDataPath build-widget
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = -
+    CODE_SIGNING_ALLOWED = YES
+
+2026-12-23 07:29:36.138799+0000 WidgetTest-Runner[6669:25507] [Default] Running tests...
+2026-12-23 07:29:36.174436+0000 WidgetTest-Runner[6669:28127] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-23 07:29:36.217050+0000 WidgetTest-Runner[6669:28127] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-23 07:29:58.391.
+Test Suite 'WidgetTest.xctest' started at 2026-12-23 07:29:58.395.
+Test Suite 'WidgetTest' started at 2026-12-23 07:29:58.398.
+Test Case '-[WidgetTest.WidgetTest testWidget]' started.
+    t =     0.00s Start Test at 2026-12-23 07:29:58.401
+    t =     0.59s Set Up
+    t =     0.61s Open dk.fitnesstracker.traininglog
+    t =     0.61s     Launch dk.fitnesstracker.traininglog
+    t =     9.91s         Setting up automation session
+    t =    13.93s         Wait for dk.fitnesstracker.traininglog to idle
+    t =    16.78s Waiting 90.0s for "Workout A" StaticText to exist
+    t =    17.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Workout A" StaticText`
+    t =    17.86s         Checking existence of `"Workout A" StaticText`
+    t =    19.54s         Capturing element debug description
+    t =    19.85s     Checking `Expect predicate `existsNoRetry == 1` for object "Workout A" StaticText`
+    t =    19.86s         Checking existence of `"Workout A" StaticText`
+    t =    22.86s         Capturing element debug description
+    t =    23.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Workout A" StaticText`
+    t =    23.79s         Checking existence of `"Workout A" StaticText`
+    t =    28.54s Pressing Home button
+    t =    32.37s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =    35.31s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =    35.77s Get all elements bound by index for: Elements matching predicate '"Training log" IN identifiers'
+    t =    35.98s Find the "Training log" Icon
+    t =    36.33s Press "Training log" Icon for 1.5 seconds
+    t =    36.34s     Wait for com.apple.springboard to idle
+    t =    36.34s     Find the "Training log" Icon
+    t =    36.67s     Check for interrupting elements affecting "Training log" Icon
+    t =    36.90s     Synthesize event
+    t =    38.94s     Wait for com.apple.springboard to idle
+    t =    40.97s Waiting 5.0s for "Small widget" Button to exist
+    t =    42.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    42.01s         Checking existence of `"Small widget" Button`
+    t =    46.25s         Capturing element debug description
+    t =    46.26s     Checking existence of `"Small widget" Button`
+    t =    62.97s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    62.98s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    62.99s Waiting 5.0s for "Small widget" Button to exist
+    t =    64.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    64.00s         Checking existence of `"Small widget" Button`
+    t =    66.31s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    66.32s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    66.34s Waiting 5.0s for "Small widget" Button to exist
+    t =    67.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    67.35s         Checking existence of `"Small widget" Button`
+    t =    68.00s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    68.01s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    68.02s Waiting 5.0s for "Small widget" Button to exist
+    t =    69.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    69.05s         Checking existence of `"Small widget" Button`
+    t =    69.71s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    69.72s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    69.73s Waiting 5.0s for "Small widget" Button to exist
+    t =    70.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    70.77s         Checking existence of `"Small widget" Button`
+    t =    71.60s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    71.70s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    71.73s Waiting 5.0s for "Small widget" Button to exist
+    t =    72.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    72.77s         Checking existence of `"Small widget" Button`
+    t =    73.66s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    73.67s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    74.04s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =    77.78s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =    78.21s Find the "Small widget" Button
+    t =    79.13s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    79.15s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    79.19s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (149.0, 304.0)
+    t =    79.19s     Wait for com.apple.springboard to idle
+    t =    79.20s     Find the Application 'com.apple.springboard'
+    t =    79.45s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    79.47s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    79.49s     Check for interrupting elements affecting " " Application
+    t =    79.70s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    79.70s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    79.71s     Synthesize event
+    t =    79.72s         Find the Application 'com.apple.springboard'
+    t =    79.94s             Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    79.95s             Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    79.96s         Find the Application 'com.apple.springboard'
+    t =    80.19s             Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    80.20s             Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    80.22s         Find the Application 'com.apple.springboard'
+    t =    80.49s             Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    80.50s             Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =    80.89s     Wait for com.apple.springboard to idle
+    t =    87.39s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =    95.51s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =    99.24s Waiting 8.0s for Any (First Match) to exist
+    t =   100.25s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   100.25s         Checking existence of `Any (First Match)`
+    t =   101.14s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   101.17s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   101.20s Find the Any (First Match)
+    t =   103.55s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   103.82s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   105.23s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =   107.94s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =   108.46s Open dk.fitnesstracker.traininglog
+    t =   108.46s     Launch dk.fitnesstracker.traininglog
+    t =   108.47s         Terminate dk.fitnesstracker.traininglog:7838
+    t =   112.99s         Setting up automation session
+    t =   123.07s         Wait for dk.fitnesstracker.traininglog to idle
+    t =   151.14s Pressing Home button
+    t =   153.64s Waiting 8.0s for Any (First Match) to exist
+    t =   154.67s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   154.67s         Checking existence of `Any (First Match)`
+    t =   157.19s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   157.24s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   157.27s Find the Any (First Match)
+    t =   159.66s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   159.67s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   161.44s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =   167.11s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =   167.75s Tap "Still open, Workout A, Tap to continue" StaticText
+    t =   167.76s     Wait for com.apple.springboard to idle
+    t =   167.76s     Find the "Still open, Workout A, Tap to continue" StaticText
+    t =   169.07s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   169.07s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   169.12s     Check for interrupting elements affecting "Still open, Workout A, Tap to continue" StaticText
+    t =   169.35s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   169.36s Ignoring failure to get hierarchy for remote element in process 8441 (Error getting main window kAXErrorServerNotFound)
+    t =   169.45s     Synthesize event
+    t =   170.21s     Wait for com.apple.springboard to idle
+    t =   170.72s Wait for dk.fitnesstracker.traininglog to become Running Foreground
+    t =   185.60s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =   192.28s Requesting snapshot of accessibility hierarchy for app with pid 2717
+    t =   192.79s Tear Down
+Test Case '-[WidgetTest.WidgetTest testWidget]' passed (204.093 seconds).
+Test Suite 'WidgetTest' passed at 2026-12-23 07:33:22.502.
+	 Executed 1 test, with 0 failures (0 unexpected) in 204.093 (204.104) seconds
+Test Suite 'WidgetTest.xctest' passed at 2026-12-23 07:33:22.507.
+	 Executed 1 test, with 0 failures (0 unexpected) in 204.093 (204.112) seconds
+Test Suite 'All tests' passed at 2026-12-23 07:33:22.515.
+	 Executed 1 test, with 0 failures (0 unexpected) in 204.093 (204.124) seconds
+2026-12-23 07:33:26.854 xcodebuild[5106:20712] [MT] IDETestOperationsObserverDebug: 312.310 elapsed -- Testing started completed.
+2026-12-23 07:33:26.854 xcodebuild[5106:20712] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
+2026-12-23 07:33:26.854 xcodebuild[5106:20712] [MT] IDETestOperationsObserverDebug: 312.310 sec, +312.310 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-widget/Logs/Test/Test-WidgetTest-2026.12.23_07-28-11-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
