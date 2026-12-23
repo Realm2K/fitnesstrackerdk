@@ -1,10 +1,10 @@
 name: iPhone app
 on:
-  push: { branches: [main, test], paths-ignore: ['**.md'] }
+  push: { branches: [main, test, claude/project-thread-9glltb], paths-ignore: ['**.md'] }
   workflow_dispatch:
 permissions: { contents: read }
 # Pushes to the branch test build the same things, but leave the file people install (branch builds) alone
-env: { SUFFIX: "${{ github.ref_name != 'main' && '-test' || '' }}" }
+env: { SUFFIX: "${{ github.ref_name == 'main' && '' || github.ref_name == 'test' && '-test' || '-widget' }}" }
 concurrency: { group: 'iphone-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   rules:
@@ -34,6 +34,8 @@ jobs:
           cd ios
           xcodebuild -project TrainingLog.xcodeproj -scheme TrainingLog -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | grep -E "error|warning: |BUILD" 
           mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/TrainingLog.app Payload/
+          # A signature by nobody, only to carry ios/shared.entitlements: AltStore reads them from the program and puts them in its own signature
+          for x in Payload/TrainingLog.app/PlugIns/TrainingLogLive.appex Payload/TrainingLog.app; do codesign -f -s - --entitlements shared.entitlements $x && codesign -d --entitlements - $x 2>&1 | grep -q TEAMID.dk.fitnesstracker.traininglog.shared; done
           zip -qry TrainingLog.ipa Payload && ls -la TrainingLog.ipa && plutil -p Payload/TrainingLog.app/Info.plist && lipo -info Payload/TrainingLog.app/TrainingLog Payload/TrainingLog.app/PlugIns/TrainingLogLive.appex/TrainingLogLive
           plutil -p Payload/TrainingLog.app/PlugIns/TrainingLogLive.appex/Info.plist; otool -L Payload/TrainingLog.app/TrainingLog | grep ActivityKit
           mkdir out && cp TrainingLog.ipa out/
@@ -67,3 +69,48 @@ jobs:
           cd ios/shots && rm -rf .git && git init -q -b simulator$SUFFIX && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" simulator$SUFFIX
+  live:
+    if: github.ref_name == 'test'
+    strategy: { fail-fast: false, matrix: { os: [macos-26-intel, macos-15-intel, macos-26, macos-15] } }
+    runs-on: ${{ matrix.os }}
+    permissions: { contents: write }
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get XcodeGen
+        run: |
+          curl -sSLo /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  /tmp/x.zip" | shasum -a 256 -c
+          unzip -q /tmp/x.zip -d /tmp && echo /tmp/xcodegen/bin >> $GITHUB_PATH
+      - run: ios/bundle.sh && cd ios && xcodegen generate
+      - run: ios/simulator.sh live 2>&1 | tee sim.log; mv sim.log ios/shots/; grep -q FAILED ios/shots/sim.log && exit 1 || exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'live-${{ matrix.os }}', path: ios/shots }
+      - name: Put it on branch "simulator", one commit, replaced every time
+        if: always()
+        run: |
+          cd ios/shots && rm -rf .git && git init -q -b live-${{ matrix.os }} && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live-${{ matrix.os }}
+  # Puts the widget on the Home Screen of a simulator with a robot finger, and reads what it says
+  widget:
+    if: github.ref_name != 'main'
+    runs-on: macos-26-intel
+    permissions: { contents: write }
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get XcodeGen
+        run: |
+          curl -sSLo /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  /tmp/x.zip" | shasum -a 256 -c
+          unzip -q /tmp/x.zip -d /tmp && echo /tmp/xcodegen/bin >> $GITHUB_PATH
+      - run: ios/bundle.sh && cd ios && xcodegen generate
+      - run: ios/widget.sh
+      - name: Put it on branch "widget-shots", one commit, replaced every time
+        if: always()
+        run: |
+          cd /tmp/widget-shots && git init -q -b widget-shots && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" widget-shots

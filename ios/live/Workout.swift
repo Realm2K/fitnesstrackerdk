@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct Widgets: WidgetBundle {
+struct LiveBundle: WidgetBundle {
     var body: some Widget { WorkoutLive(); NextWidget() }
 }
 

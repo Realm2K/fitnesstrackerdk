@@ -11,6 +11,7 @@ const UI = (() => {
     swap: '<path d="M4 8.5h14M14.5 4.8l3.7 3.7-3.7 3.7M20 15.5H6M9.5 11.8l-3.7 3.7 3.7 3.7"/>', skip: '<path d="M5 6v12l8.5-6zM18 6v12"/>',
     pain: '<path d="M12 4l9 15.5H3z"/><path d="M12 10v4.2M12 16.7v.1"/>', run: '<circle cx="14.5" cy="4.5" r="2"/><path d="M6.5 10l3.5-2.5 4 2-2.5 4.5 3.5 2.5V21M11 14.5L9.5 18 5 19.5M14.5 10l1.5 2h3.5"/>',
     muscles: '<circle cx="12" cy="4.6" r="2.2"/><path d="M12 9c-3 0-5 .4-6.5 1.5L4 15M12 9c3 0 5 .4 6.5 1.5L20 15M8.5 10v5L8 21M15.5 10v5l.5 6M8.5 15h7"/>',
+    bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0111 0v5.5l1.7 1.7H4.8zM10 21h4"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', star: '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="currentColor"/>', undo: '<path d="M8 5L4 9l4 4M4.5 9H14a5.5 5.5 0 010 11H8"/>',
   };
   const icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;

@@ -66,6 +66,18 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  # Only for ios/widget.sh, never in the app people install
+  WidgetTest:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [widget-test]
+    dependencies: [{ target: TrainingLog }]
+    settings:
+      base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: dk.fitnesstracker.widgettest, TEST_TARGET_NAME: TrainingLog }
 schemes:
   TrainingLog:
     build: { targets: { TrainingLog: all } }
+  WidgetTest:
+    build: { targets: { TrainingLog: all, WidgetTest: [test] } }
+    test: { targets: [WidgetTest] }

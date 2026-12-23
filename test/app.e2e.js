@@ -17,11 +17,12 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
     if (prep) await prep(c); if (init) await c.addInitScript(init); await c.addInitScript(mock);
     const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(e.message)); await p.clock.install({ time: new Date(when) }); await p.goto(url); await p.waitForSelector('h1,.big'); return { c, p };
   };
-  const act = (p, a, x = '') => p.click(`[data-act="${a}"]${x}`), sync = async p => { await p.clock.runFor(1500); await p.waitForTimeout(80); };
+  // A new screen ignores taps for a moment (the second half of a double tap), so wait as a person would
+  const turns = ['warm', 'log', 'start', 'resume', 'finish', 'rate', 'skip', 'rest-skip'], act = async (p, a, x = '') => { await p.click(`[data-act="${a}"]${x}`); if (turns.includes(a)) await p.clock.runFor(450); }, sync = async p => { await p.clock.runFor(1500); await p.waitForTimeout(80); };
   const wide = async (p, n) => A.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ' is wider than the screen');
   const ok = m => console.log('ok  ' + m);
 
-  const part = process.argv[2] || 'all'; let c, p; // node test/app.e2e.js [flow|safety|plan|extra|phone|more]
+  const part = process.argv[2] || 'all'; let c, p; // node test/app.e2e.js [flow|safety|plan|extra|phone|more|train]
   if (part === 'all' || part === 'flow') {
   ({ c, p } = await open('2026-12-23T18:00:00'));
   await p.screenshot({ path: shots + '/1-today.png' }); await wide(p, 'today');
@@ -29,12 +30,12 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   await act(p, 'log'); await sync(p); await p.screenshot({ path: shots + '/4-rest.png' });
   A.equal(Object.values(cloud).find(d => d.entries).entries[0].sets.length, 1); ok('one tap logs a set and it reaches the online copy');
   await act(p, 'kg', '[data-n="1"]'); await act(p, 'reps', '[data-n="1"]');
-  await p.reload(); await p.waitForSelector('.big'); await act(p, 'resume');
+  await p.reload(); await p.waitForSelector('.chip.done');
   A.match(await p.textContent('[data-act=open-kg]'), /^16/); A.match(await p.textContent('[data-act=open-reps]'), /^9/); A.ok(await p.$('#rest')); ok('closing mid-set keeps the logged set, the half-chosen numbers and the rest timer');
   await p.clock.fastForward(95000); A.match(await p.textContent('#time'), /Next set/); await p.screenshot({ path: shots + '/5-over.png' });
   online = false; await act(p, 'log'); await sync(p); await p.evaluate(() => 0);
   const state = await c.storageState(); await c.close();
-  ({ c, p } = await open('2026-12-23T18:06:00', state)); await act(p, 'resume'); A.equal(await p.locator('.chip.done').count(), 2); ok('no internet: set survives a full close');
+  ({ c, p } = await open('2026-12-23T18:06:00', state)); A.equal(await p.locator('.chip.done').count(), 2); ok('no internet: set survives a full close');
   online = true; await p.clock.fastForward(60000); await sync(p); A.equal(Object.values(cloud).find(d => d.entries).entries[0].sets.length, 2); ok('it catches up online by itself');
   A.match(await p.textContent('[data-act=open-kg]'), /^16/); await p.clock.runFor(1000); await act(p, 'log'); await p.waitForSelector('.rate'); await p.screenshot({ path: shots + '/6-rate.png' }); await act(p, 'rate', '[data-v=good]');
   await p.clock.runFor(1000); // double tap
@@ -60,7 +61,7 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   // both lost, import
   for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-27T10:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import');
   await p.fill('#paste', '{"hello":1}'); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /not a backup/); 
-  const evil = JSON.parse(backup); evil.docs['sessions/bad'] = { id: 'bad', date: 'x' }; await p.fill('#paste', JSON.stringify(evil)); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /1 are damaged/); await act(p, 'do-import'); await sync(p); await p.click('nav [data-tab=today]'); A.match(await p.textContent('#app'), /2 of 16/); A.equal(cloud['meta/settings'].restLong, 105); ok('export and import bring everything back, and damaged items are left out'); await c.close();
+  const evil = JSON.parse(backup); evil.docs['sessions/bad'] = { id: 'bad', date: 'x' }; await p.fill('#paste', JSON.stringify(evil)); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /1 is damaged/); await act(p, 'do-import'); await sync(p); await p.click('nav [data-tab=today]'); A.match(await p.textContent('#app'), /2 of 16/); A.equal(cloud['meta/settings'].restLong, 105); ok('export and import bring everything back, and damaged items are left out'); await c.close();
 
   }
   if (part === 'all' || part === 'safety') {
@@ -100,7 +101,9 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   ['2026-11-26', '2026-12-03', '2026-12-10', '2026-12-17'].forEach((d, i) => lift(d, 'B', [['bulgarian-split-squat', 6, 8 + i], ['seated-shoulder-press', 10, 8 + i]]));
   const before = JSON.stringify(Object.entries(cloud)), text = () => p.textContent('#app');
   ({ c, p } = await open('2026-12-21T18:00:00')); await sync(p); await p.screenshot({ path: shots + '/20-today.png', fullPage: true }); await wide(p, 'today with history');
-  A.match(await text(), /Last week[^]*2 sessions, 15|Last week[^]*2 sessions/); A.match(await text(), /Up from/); ok('last week is summed up on Monday');
+  A.match(await text(), /Last week[^]*2 sessions, 15|Last week[^]*2 sessions/); A.match(await text(), /What improved/); ok('last week is summed up on Monday');
+  A.equal((await text()).match(/1 more rep than last time/g).length, 1); A.equal(await p.locator('.sheet-card .big').count(), 1); ok('a reason several exercises share is said once');
+  { const s = await c.storageState(), y = await open('2026-12-22T18:00:00', s); await sync(y.p); const t = await y.p.textContent('#app'); A.match(t, /Rest day/); A.match(t, /Next: Workout A, tomorrow/); A.doesNotMatch(t, /0 of 2|missed/); A.equal(await y.p.locator('.sheet-card .big').count(), 0); A.equal(await y.p.locator('.sheet-card [data-act=start]').count(), 3); await y.p.screenshot({ path: shots + '/20b-rest.png' }); await y.c.close(); ok('a day without a plan is a rest day, and you can still train'); }
   await p.click('nav [data-tab=plan]'); await p.screenshot({ path: shots + '/21-plan.png', fullPage: true }); await wide(p, 'plan'); A.match(await text(), /Monday 21 December/);
   await act(p, 'ask-move', '[data-key=A]'); await p.screenshot({ path: shots + '/22-move.png' }); A.doesNotMatch(await p.textContent('.panel'), /Tuesday|Friday/); await act(p, 'move', '[data-to="2026-12-23"]'); await sync(p); A.match(await text(), /Wednesday 23 December, moved by you/); A.equal(cloud['meta/moves'].A.to, '2026-12-23');
   await p.click('nav [data-tab=today]'); A.match(await text(), /Wednesday 23 December, moved by you/); ok('a session can be moved, never to a Tuesday or Friday');
@@ -139,7 +142,7 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   await p.click('nav [data-tab=today]'); A.match(await text(), /Push-up2 × 8/); await act(p, 'start', '[data-mode=short]'); A.match(await text(), /Push-up: 5 easy reps/); await act(p, 'warm'); A.equal(await p.locator('.dial').count(), 1); A.doesNotMatch(await p.textContent('.dock'), /Check the locks/); await p.screenshot({ path: shots + '/47-pushup.png' }); await act(p, 'log'); await sync(p); await act(p, 'edit-set'); A.equal(await p.locator('.panel .dial').count(), 1); await act(p, 'save-set'); await sync(p);
   A.deepEqual(Object.values(cloud).find(d => d.status === 'active').entries[0].sets.map(x => [x.kg, x.reps]), [[0, 8]]); A.doesNotMatch(await text(), /\b0 kg|\b0 ×/); ok('push-ups are logged with reps only');
   await act(p, 'leave'); await p.click('nav [data-tab=settings]'); await p.screenshot({ path: shots + '/48-settings.png', fullPage: true }); await act(p, 'export'); await p.waitForTimeout(50); await p.clock.runFor(3500); const bk = await p.inputValue('#backup'); await c.close();
-  for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-21T19:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import'); const bad = JSON.parse(bk); bad.docs['sessions/badrun'] = { ...bad.docs['sessions/' + r.id], id: 'badrun', km: 'five' }; await p.fill('#paste', JSON.stringify(bad)); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /1 are damaged/); await act(p, 'do-import'); await sync(p); A.equal(cloud['sessions/' + r.id].km, 5); A.ok(cloud['meta/easier']); ok('runs and easier weeks travel with the backup'); await c.close();
+  for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-21T19:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import'); const bad = JSON.parse(bk); bad.docs['sessions/badrun'] = { ...bad.docs['sessions/' + r.id], id: 'badrun', km: 'five' }; await p.fill('#paste', JSON.stringify(bad)); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /1 is damaged/); await act(p, 'do-import'); await sync(p); A.equal(cloud['sessions/' + r.id].km, 5); A.ok(cloud['meta/easier']); ok('runs and easier weeks travel with the backup'); await c.close();
   // the sixteenth session, and the one after it
   for (const k in cloud) delete cloud[k]; for (let i = 0; i < 15; i++) mk(new Date(Date.UTC(2026, 10, 2 + i * 3)).toISOString().slice(0, 10), i % 2 ? 'B' : 'A', [['goblet-squat', 14, 8, 8]]);
   for (const [day, head, bar] of [['2026-12-21', 'The rack is full.', /16 of 16 sessions/], ['2026-12-24', 'Session done.', /Round 2: 1 of 16/]]) {
@@ -210,7 +213,7 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   await p.click('nav [data-tab=settings]'); await act(p, 'export'); await p.waitForTimeout(50); await p.clock.runFor(3500); const bk = await p.inputValue('#backup'); A.ok(JSON.parse(bk).docs['meta/notes']); await c.close();
   A.equal(JSON.stringify(JSON.parse(had).map(([k]) => [k, cloud[k]])), had); ok('none of this touched the saved workouts');
   // Saturday extra, after both workouts of the week
-  done('2026-12-24', 'B', [['bulgarian-split-squat', 8, 12]]); ({ c, p } = await open('2026-12-26T10:00:00')); await sync(p); A.match(await text(), /Saturday is a free extra/); await p.locator('[data-act=extra]').scrollIntoViewIfNeeded(); await p.screenshot({ path: shots + '/73-saturday.png' }); const was = (await text()).match(/Planned for [^]*?December/)[0];
+  done('2026-12-24', 'B', [['bulgarian-split-squat', 8, 12]]); ({ c, p } = await open('2026-12-26T10:00:00')); await sync(p); A.match(await text(), /Saturday is a free extra/); await p.locator('[data-act=extra]').scrollIntoViewIfNeeded(); await p.screenshot({ path: shots + '/73-saturday.png' }); const was = (await text()).match(/Next: Workout [AB], [^]*?December/)[0];
   await act(p, 'extra'); await act(p, 'warm'); await p.screenshot({ path: shots + '/74-extra.png' }); await act(p, 'ask-swap'); await p.click('.panel .card >> nth=0'); A.equal(await p.locator('[data-act=swap-always]').count(), 0); await act(p, 'swap-today');
   for (let i = 0; i < 20 && !(await p.$('.dock [data-act=finish]')); i++) { await p.clock.fastForward(30000); if (await p.$('.rate')) await p.click('.rate [data-v=good]'); else await act(p, 'log'); }
   await p.click('.dock [data-act=finish]'); await sync(p); A.match(await text(), /14 of 16/); await p.click('nav [data-tab=today]'); A.match(await text(), /Workout A/); A.match(await text(), /Monday 28 December/); A.doesNotMatch(await text(), /Extra workout, /); await p.click('nav [data-tab=history]'); A.match(await text(), /Extra workout/); await act(p, 'month'); await act(p, 'tab', '[data-tab=history]'); ok('a Saturday extra trains what got the least work, counts, and leaves the plan alone'); await c.close();
@@ -219,6 +222,37 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   ({ c, p } = await open('2026-12-24T18:00:00')); await sync(p); A.match(await text(), /16 of 16 sessions/); await act(p, 'start', '[data-mode=short]'); await act(p, 'warm'); for (let i = 0; i < 3; i++) { await act(p, 'log'); await p.clock.runFor(1000); if (await p.$('.rate')) await p.click('.rate [data-v=good]'); } await act(p, 'ask-finish'); await act(p, 'finish'); await sync(p); A.match(await text(), /Round 2: 1 of 16/); await c.close();
   delete cloud['sessions/2026-10-12']; ({ c, p } = await open('2026-12-24T18:00:00', undefined)); await sync(p); A.match(await text(), /16 of 16 sessions/); await c.close(); ok('after 16 sessions round 2 starts and the history stays');
   for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-24T18:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import'); await p.evaluate(b => { document.querySelector('#paste').value = b; }, bk); await act(p, 'read-paste'); await act(p, 'do-import'); await sync(p); A.match(cloud['meta/notes']['goblet-squat'].text, /notch 3/); await c.close(); ok('notes travel with the backup');
+  for (const k in cloud) delete cloud[k];
+  }
+  if (part === 'all' || part === 'train') {
+  // Tired, one hand, interrupted: what goes wrong in a real workout must be easy to put right, and nothing may be lost
+  for (const k in cloud) delete cloud[k];
+  const text = () => p.textContent('#app'), live = () => Object.values(cloud).find(d => d.status === 'active'), chips = () => p.locator('.chips.now .chip.done').count(), wait = ms => p.clock.runFor(ms);
+  const twice = async sel => { const r = await p.locator(sel).first().boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await p.mouse.click(x, y); await p.mouse.click(x, y); };
+  const until = async done => { for (let i = 0; i < 40 && !(await done()); i++) { await p.clock.fastForward(30000); if (await p.$('.rate')) await p.click('.rate [data-v=good]'); else await act(p, 'log'); } };
+  ({ c, p } = await open('2026-12-28T23:40:00')); await act(p, 'start', '[data-mode=full]'); await twice('[data-act=warm]'); await sync(p); A.equal(await chips(), 0); await twice('[data-act=log]'); await sync(p); A.equal(await chips(), 1); ok('a double tap on Warm-up done or Log set never logs a set too many');
+  await act(p, 'edit-set'); await act(p, 'del-set'); A.equal(await chips(), 0); await act(p, 'undo'); await sync(p); A.equal(live().entries[0].sets.length, 1); A.deepEqual(live().gone, []);
+  await act(p, 'skip'); A.match(await p.textContent('h1'), /bench press/); await act(p, 'undo'); await sync(p); A.match(await p.textContent('h1'), /Goblet/); A.equal(await chips(), 1); A.ok(!live().entries[0].cut);
+  await act(p, 'skip'); await wait(8000); A.match(await text(), /1 set, then skipped/); await act(p, 'unskip', '[data-e="0"]'); A.match(await p.textContent('.lift'), /Set 2 of 3/); ok('a deleted set and a skipped exercise come back with one tap');
+  // Do now on the third exercise, then the phone closes the app
+  await act(p, 'jump', '[data-e="2"]'); await act(p, 'log'); await sync(p); await p.reload(); await p.waitForSelector('.chip.done'); A.match(await p.textContent('h1'), /One-arm row/); A.equal(await chips(), 1); A.ok(await p.$('#rest')); ok('closed and opened again mid-exercise: the same exercise, the same set, the same rest');
+  await p.clock.fastForward(25 * 60000); await wait(500); A.equal(live().date, '2026-12-28'); A.ok(await p.$('#rest.over') === null || (await p.textContent('#time')).length > 0); await act(p, 'log'); await sync(p); A.equal(live().date, '2026-12-28'); ok('after a long phone call and past midnight it is still the same workout and the same day');
+  // forgotten until the next evening
+  const st = await c.storageState(); await c.close(); ({ c, p } = await open('2026-12-29T18:00:00', st)); await sync(p); A.match(await text(), /Still open from Monday, 3 sets saved/); await p.screenshot({ path: shots + '/80-forgotten.png' });
+  await act(p, 'finish'); await sync(p); const id = Object.keys(cloud).find(k => k.startsWith('sessions/')); A.equal(cloud[id].status, 'done'); A.ok(Date.parse(cloud[id].endedAt) - Date.parse(cloud[id].startedAt) < 60 * 60000); A.equal(await p.locator('[data-act=go-on]').count(), 0); ok('a workout left open is finished with one tap, with the time of its last set');
+  await p.click('nav [data-tab=history]'); await act(p, 'open'); await act(p, 'edit-set'); await act(p, 'copy-set'); await sync(p); A.equal(cloud[id].entries.flatMap(e => e.sets).length, 4); await c.close(); ok('a set forgotten in an old workout can be added');
+  // finished too early
+  for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-28T18:00:00')); await act(p, 'start', '[data-mode=short]'); await act(p, 'warm'); let taps = 2; const plain = p.click.bind(p); p.click = (...a) => { taps++; return plain(...a); };
+  await until(() => p.$('.dock [data-act=finish]')); await act(p, 'finish'); await sync(p); A.ok(taps <= 14, taps + ' taps for a short workout'); A.match(await text(), /1 of 16/); await act(p, 'go-on'); await sync(p); A.equal(live().endedAt, undefined); A.match(await text(), /What you did/); await act(p, 'finish'); await sync(p); A.match(await text(), /1 of 16/); A.equal(Object.keys(cloud).filter(k => k.startsWith('sessions/')).length, 1); ok('finished by accident: go on with the same workout');
+  // a second tab in the same browser
+  await p.click('nav [data-tab=today]'); await act(p, 'pick', '[data-key=B]').catch(() => {}); await act(p, 'start', '[data-mode=full]'); await act(p, 'warm'); await sync(p); const q = await c.newPage(); await q.goto(url); await q.waitForSelector('[data-act=log]'); await act(p, 'log'); await q.waitForSelector('.chip.done'); await q.waitForTimeout(700); await q.click('[data-act=log]'); await p.waitForFunction(() => Store.list('sessions').some(s => s.status === 'active' && s.entries.flatMap(e => e.sets).length === 2)); ok('two tabs show and keep the same sets'); await q.close(); await c.close();
+  // a screen that breaks
+  ({ c, p } = await open('2026-12-28T20:00:00')); await sync(p); await p.evaluate(() => { window.reportError = () => {}; Engine.streak = () => { throw new Error('test'); }; }); await p.click('nav [data-tab=today]').catch(() => {}); A.match(await text(), /Everything you logged is still saved/); A.ok(await p.$('[data-act=export]')); await act(p, 'export'); await p.waitForTimeout(50); await wait(3500); A.match(await p.inputValue('#backup'), /"app":"training"/); ok('if a screen breaks, the backup is still within reach'); await c.close();
+  // a backup that was cut off
+  for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-28T20:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import'); await p.fill('#paste', '{"app":"training","format":1,\n"docs": {\n"sessions/a": ' + JSON.stringify({ id: 'a', type: 'lift', workout: 'A', mode: 'full', status: 'done', date: '2026-12-21', startedAt: '2026-12-21T18:00:00Z', entries: [{ ex: 'goblet-squat', sets: [{ kg: 14, reps: 8 }] }] }) + ',\n"sessions/b": {"id":"b","ty'); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /end of this backup is missing[^]*1 workout will be added/); await p.waitForTimeout(400); await p.screenshot({ path: shots + '/81-cut.png' }); await act(p, 'do-import'); await sync(p); A.ok(cloud['sessions/a']); ok('a backup that was cut off says so and brings in what is whole'); await c.close();
+  // the largest text size of the iPhone, on a small phone
+  for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-28T18:00:00', undefined, () => { const g = window.getComputedStyle, f = CSS.supports.bind(CSS); CSS.supports = (...a) => /apple/.test(a[1]) || f(...a); window.getComputedStyle = (e, x) => e.style.visibility === 'hidden' ? { fontSize: '23px' } : g(e, x); })); await p.setViewportSize({ width: 375, height: 667 }); A.ok(await p.$('html.large')); await wide(p, 'today, large text'); await act(p, 'start', '[data-mode=full]'); await act(p, 'warm'); await act(p, 'log'); await wide(p, 'set, large text'); await p.screenshot({ path: shots + '/82-large.png' });
+  A.ok(await p.evaluate(() => [...document.querySelectorAll('.dial')].pop().getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top), 'reps are hidden behind the timer with large text'); for (const t of ['plan', 'library', 'history', 'settings']) { if (t === 'plan') await act(p, 'leave'); await p.click(`nav [data-tab=${t}]`); await wide(p, t + ', large text'); } ok('the largest text fits on a small phone'); await c.close();
   for (const k in cloud) delete cloud[k];
   }
   A.deepEqual(errs, []); ok('no script errors, nothing wider than the screen'); await b.close(); srv.close();
