@@ -539,10 +539,10 @@ const Engine = (() => {
 
   // ---- exercises that stand still ----
   // No heavier weight, no better set and no better average than before for S.stuckAfter sessions, without a break, pain or a harder version
-  // that explains it. seen: { ex: the day you said "Keep it" }.
+  // that explains it. After a step down the count starts again, so climbing back is never called standing still. seen: { ex: the day you said "Keep it" }.
   function stuck(all, today, S, seen = {}, pain = {}) {
     return Object.keys(D.EXERCISES).filter(ex => {
-      const h = normal(ex, all), n = S.stuckAfter, late = h.slice(-n), old = h.slice(0, -n), t = p => p.target || {};
+      const every = normal(ex, all), h = every.slice(Math.max(0, every.findLastIndex(p => p.target && p.target.kind === 'down'))), n = S.stuckAfter, late = h.slice(-n), old = h.slice(0, -n), t = p => p.target || {};
       if (!n || h.length <= n || (pain[ex] && pain[ex].on) || (seen[ex] && daysBetween(seen[ex], today) < S.stuckPause)) return false;
       if (daysBetween(h[h.length - 1].date, today) >= S.comebackDays1 || late.some(p => p.pain || t(p).tip || t(p).pre || ['start', 'comeback', 'return'].includes(t(p).kind))) return false;
       if (late.some((p, i) => daysBetween((late[i - 1] || old[old.length - 1]).date, p.date) >= S.comebackDays1)) return false;
