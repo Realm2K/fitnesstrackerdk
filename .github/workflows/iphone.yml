@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 permissions: { contents: read }
 # Pushes to test build the same things, but leave the file people install (branch builds) alone. test-intel does it all on Intel Macs.
-env: { SUFFIX: "${{ github.ref_name == 'main' && '' || startsWith(github.ref_name, 'claude/') && '-widget' || format('-{0}', github.ref_name) }}" }
+env: { SUFFIX: "${{ github.ref_name != 'main' && (startsWith(github.ref_name, 'claude/') && '-widget' || format('-{0}', github.ref_name)) || '' }}" }
 concurrency: { group: 'iphone-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   rules:
