@@ -1,6 +1,7 @@
 // The rules. Pure functions: no screen, no storage, no clock. Dates are local "YYYY-MM-DD" strings.
 const Engine = (() => {
   const D = typeof module !== 'undefined' ? require('./data.js') : { LADDER, EXERCISES, DEFAULT_PLAN, DEFAULT_SETTINGS, NEVER };
+  const LIBRARY = typeof module !== 'undefined' ? require('./library.js').LIB : LIB;
   const DAY = 864e5, TOP = D.LADDER[D.LADDER.length - 1], LOW = D.LADDER[0];
 
   // ---- dates ----
@@ -78,6 +79,17 @@ const Engine = (() => {
   // Reps to expect after a jump, from the usual strength estimate, kept between 6 and 10.
   const afterJump = (kg, reps, next, S) => Math.max(S.afterJumpReps, Math.min(10, Math.floor(30 * (kg * (1 + reps / 30) / next - 1) + 1e-6)));
 
+  // First weight for an exercise you haven't done: if you are clearly stronger or weaker than the standard guess on an
+  // exercise for the same muscles, the guess moves along, and stays on the careful side.
+  function firstGuess(ex, all, today, S) {
+    const start = D.EXERCISES[ex] ? D.EXERCISES[ex].start : 8, group = (LIBRARY[ex] || {}).group;
+    const near = Object.keys(LIBRARY).filter(k => k !== ex && LIBRARY[k].group === group && !isBody(k)).map(k => ({ k, p: normal(k, all).filter(p => !p.pain && p.date <= today).pop() }))
+      .filter(x => x.p && daysBetween(x.p.date, today) < 2 * S.comebackDays2).sort((a, b) => a.p.date < b.p.date ? 1 : -1)[0];
+    if (!near || longestGap(near.p.date, today, all, S) >= S.comebackDays1) return { kg: start };
+    const ratio = score(best(near.p)) / (D.EXERCISES[near.k].start * (1 + S.startReps / 30)), kg = roundDown(start * ratio * (ratio > 1 ? S.guessPct / 100 : 1));
+    return ratio > 1 ? kg > start ? { kg, from: near.k } : { kg: start } : ratio < .9 && kg < start ? { kg, from: near.k } : { kg: start };
+  }
+
   // Returns { sets: [{kg, reps, min}], kind, reason, tip?, pre? }
   // hold: you reported pain, so nothing goes up. Easier suggestions still come through.
   // S.easyFrom: the day an easier week started, if you said yes to one.
@@ -121,9 +133,9 @@ const Engine = (() => {
     const hist = normal(ex, all);
     if (isBody(ex)) return bodyProgress(ex, hist, all, today, nSets, S);
     if (!hist.length) {
-      const reps = S.startReps;
-      return { kind: 'start', sets: fit([{ kg: info.start, reps, min: S.afterJumpReps }], nSets),
-        reason: `First time: a careful guess. Pick a weight you can lift for ${reps} good reps.` };
+      const reps = S.startReps, g = firstGuess(ex, all, today, S);
+      return { kind: 'start', sets: fit([{ kg: g.kg, reps, min: S.afterJumpReps }], nSets),
+        reason: `First time: a careful guess${g.from ? ` from your ${D.EXERCISES[g.from].name.toLowerCase()}` : ''}. Pick a weight you can lift for ${reps} good reps.` };
     }
     const last = hist[hist.length - 1], t = last.target || {};
     const out = (kind, sets, reason, extra) => ({ kind, sets: fit(sets, nSets), reason, ...extra });
@@ -153,7 +165,11 @@ const Engine = (() => {
       const minReps = Math.min(...did.map(s => s.reps));
       const lower = did.map(s => ({ kg: down(s.kg), reps: Math.max(S.floorReps, Math.min(s.reps, 12)), min: S.afterJumpReps }));
       const canDrop = did.some(s => s.kg > LOW);
-      if (t.kind === 'start' && canDrop) return out('down', lower, `The starting guess was heavy, so 2 kg lighter.`);
+      // Still looking for the first weight: go straight to one that fits, without trying the heavy one again
+      if (canDrop && hist.every(p => p.target && ['start', 'down'].includes(p.target.kind))) {
+        const max = sum(did.map(score)) / did.length, top = Math.max(...did.map(s => s.kg)), kg = Math.min(down(Math.min(...did.map(s => s.kg))), roundDown(max / (1 + S.startReps / 30)));
+        return out('down', did.map(() => ({ kg, reps: S.startReps, min: S.afterJumpReps })), `The starting guess was heavy, so ${top - kg} kg lighter.`);
+      }
       if (n >= 2) {
         if (jump && canDrop) {
           const top = Math.max(...did.map(s => s.kg));

@@ -152,6 +152,17 @@ test('back at the old weight after a break never asks for more reps than you had
   const h = [ses('2027-01-04', [en(G, 20, [6, 6, 6])])]; let t = next(h, '2027-01-20'); h.push(ses('2027-01-20', [en(G, 18, [8, 8, 8], { target: { ...t, sets: [0, 1, 2].map(() => ({ kg: 18, reps: 8, min: 6 })) } })]));
   t = next(h, '2027-01-27'); A.equal(t.kind, 'return'); A.deepEqual([kg(t), reps(t)], [[20, 20, 20], [6, 6, 6]]);
 });
+
+test('a first guess that is far too heavy is fixed in one go, not 2 kg at a time with repeats in between', () => {
+  const h = [ses('2027-01-04', [en(G, 14, [3, 3, 2], { rating: 'hard', ...T(14, [8, 8, 8], 6, 'start') })])]; let t = next(h, '2027-01-11'); A.equal(t.kind, 'down'); A.deepEqual(kg(t), [12, 12, 12]);
+  h.push(ses('2027-01-11', [en(G, 12, [4, 3, 3], { rating: 'hard', target: t })])); t = next(h, '2027-01-18'); A.equal(t.kind, 'down'); A.ok(kg(t)[0] < 12); A.match(t.reason, /starting guess was heavy/);
+  const x = E.suggest('db-hip-thrust', [ses('2027-01-04', [en('db-hip-thrust', 18, [1, 1, 1], { rating: 'hard', ...T(18, [8, 8, 8], 6, 'start') })])], '2027-01-11', 3, S); A.deepEqual(kg(x), [14, 14, 14]); A.equal(x.reason, 'The starting guess was heavy, so 4 kg lighter.');
+});
+test('a new exercise starts near what you lift on a similar one, on the careful side', () => {
+  const bench = (w, d = '2027-01-04') => [ses(d, [en('db-bench-press', w, [8, 8, 8])])], f = (h, d = '2027-01-11') => E.suggest('floor-press', h, d, 3, S);
+  A.deepEqual(kg(f(bench(24))), [20, 20, 20]); A.match(f(bench(24)).reason, /from your dumbbell bench press/); A.deepEqual(kg(f(bench(12))), [12, 12, 12]); A.deepEqual(kg(f(bench(8))), [8, 8, 8]);
+  A.deepEqual(kg(f(bench(24), '2027-02-01')), [12, 12, 12]); A.deepEqual(kg(E.suggest('calf-raise', bench(24), '2027-01-11', 3, S)), [14, 14, 14]);
+});
 // ---- swapping and pain ----
 const { LIB, GROUPS } = require('../js/library.js');
 test('library is complete', () => { A.deepEqual(Object.keys(LIB).sort(), Object.keys(EXERCISES).sort()); for (const [k, l] of Object.entries(LIB)) { A.ok(GROUPS[l.group], k); A.ok(l.cues.length >= 3 && l.cues.length <= 4 && l.mistakes.length >= 2 && l.setup && l.easier && l.harder && l.main.length && l.why, k); A.ok(LADDER.includes(EXERCISES[k].start), k); } });

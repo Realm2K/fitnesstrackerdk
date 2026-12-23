@@ -62,6 +62,7 @@ const DEFAULT_PLAN = {
 const DEFAULT_SETTINGS = {
   restLong: 90, restShort: 60, restPair: 20, restShortVersion: 60, sound: 1,
   ceilLight: 20, ceilMid: 15, ceilHeavy: 12, ceilBody: 20, // reps to reach before the next weight: up to 8 kg / 10-14 kg / 16 kg and up / no weight
+  guessPct: 85, // first weight for a new exercise, compared with what a similar one suggests
   startReps: 8, floorReps: 8, afterJumpReps: 6, addReps: 1, addRepsEasy: 2,
   comebackDays1: 14, comebackPct1: 10, comebackDays2: 28, comebackPct2: 20,
   shortExercises: 3, shortSets: 2, midMinutes: 30, fullMinutes: 45, fewChanges: 1, minSetsToCount: 3,
