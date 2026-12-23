@@ -1,6 +1,7 @@
 // The rules. Pure functions: no screen, no storage, no clock. Dates are local "YYYY-MM-DD" strings.
 const Engine = (() => {
   const D = typeof module !== 'undefined' ? require('./data.js') : { LADDER, EXERCISES, DEFAULT_PLAN, DEFAULT_SETTINGS, NEVER };
+  const LIBRARY = typeof module !== 'undefined' ? require('./library.js').LIB : LIB;
   const DAY = 864e5, TOP = D.LADDER[D.LADDER.length - 1], LOW = D.LADDER[0];
 
   // ---- dates ----
@@ -40,24 +41,61 @@ const Engine = (() => {
     if (gap >= S.comebackDays1) return { pct: S.comebackPct1, gap };
     return null;
   }
+  // Says what really happens: rounding down to a weight you have can be more than the percentage
+  function comebackText(cb, from, last, to, fewer) {
+    const real = Math.max(...to.map((s, i) => from[i].kg ? 100 - s.kg / from[i].kg * 100 : 0));
+    const what = !from.some(s => s.kg) ? `about ${cb.pct}% fewer reps` : to.every((s, i) => s.kg === last[i].kg) ? 'the same weight' : `about ${cb.pct}% lighter` + (real > cb.pct + 5 ? `, rounded down to ${kgText(to)}` : '');
+    return `After ${cb.gap} days off: ${what}${fewer ? `${what.includes(',') ? ',' : ' and'} one set less` : ''}.`;
+  }
 
   // ---- progression ----
   const sum = a => a.reduce((x, y) => x + y, 0);
   const fit = (sets, n) => Array.from({ length: n }, (_, i) => ({ ...(sets[i] || sets[sets.length - 1]) }));
-  const kgText = sets => [...new Set(sets.map(s => s.kg))].join(' and ') + ' kg';
+  const kgText = sets => [...new Set(sets.map(s => s.kg))].sort((a, b) => a - b).join(', ').replace(/, (\d+)$/, ' and $1') + ' kg';
 
   // A session was "bad" if it was too hard, or total reps fell below the minimum at the suggested weights.
+  // Sets that just moved up must also reach their own minimum, because the lighter sets would hide them.
   // Choosing a different weight yourself is never bad.
-  function wasBad(p) {
+  function wasBad(p, S = D.DEFAULT_SETTINGS) {
     if (p.pain) return false;
     if (p.rating === 'hard') return true;
     const t = p.target && p.target.sets;
     if (!t || p.sets.length < t.length) return false;
     if (t.some((x, i) => p.sets[i].kg !== x.kg)) return false;
+    const hi = Math.max(...t.map(x => x.kg));
+    if (t.some(x => x.kg < hi) && t.some((x, i) => x.kg === hi && p.sets[i].reps < Math.min(x.min ?? x.reps, S.afterJumpReps))) return true;
     return sum(p.sets.slice(0, t.length).map(s => s.reps)) < sum(t.map(x => x.min ?? x.reps));
   }
+  // One rep less than last time is normal from day to day, but never aim to accept fewer than 6
+  const least = (reps, S) => Math.max(1, Math.min(reps, S.afterJumpReps), reps - 1);
+  // Why the last session is repeated or eased, in the words you used yourself: "tough" only if you tapped Too hard
+  const again = (last, rest) => rest ? 'The same target as before the easier week.' : last.rating === 'hard' ? 'Last time was tough, so the same target again.' : 'A few reps short last time, so the same target again.';
+  const twice = (a, b, rest) => `${a.rating === 'hard' && b && b.rating === 'hard' ? 'Two tough sessions' : 'Two sessions short of the target'}${rest ? ' before the easier week' : ' in a row'}`;
+  // You kept training, but not this exercise: start where you left it instead of adding more
+  const longAgo = (date, today) => `Last done ${Math.round(daysBetween(date, today) / 7)} weeks ago, so the same as then.`;
+  // An easier week came after the last normal session
+  const rested = (ex, all, last) => perfs(ex, all).some(p => p.date > last.date);
   // Reps to expect after a jump, from the usual strength estimate, kept between 6 and 10.
   const afterJump = (kg, reps, next, S) => Math.max(S.afterJumpReps, Math.min(10, Math.floor(30 * (kg * (1 + reps / 30) / next - 1) + 1e-6)));
+
+  // Out of dumbbells: first slower, then a pause where the exercise is hardest, then a harder exercise
+  const SLOW = 'Take 3 seconds to lower each rep.', TOPHOLD = ['back', 'side', 'rear', 'biceps', 'calves'], isHold = ex => ex !== 'db-pullover' && (TOPHOLD.includes((LIBRARY[ex] || {}).group) || ['db-hip-thrust', 'glute-bridge', 'triceps-kickback'].includes(ex));
+  function harderTip(ex, tip) {
+    if (!tip) return SLOW;
+    const then = (D.EXERCISES[ex] || {}).then;
+    return tip === SLOW || !then ? `${isHold(ex) ? 'Hold 2 seconds at the top' : 'Pause 2 seconds at the bottom'} and keep the slow lowering.` : `Time to swap to ${D.EXERCISES[then].name.toLowerCase()}, which is harder.`;
+  }
+
+  // First weight for an exercise you haven't done: if you are clearly stronger or weaker than the standard guess on an
+  // exercise for the same muscles, the guess moves along, and stays on the careful side.
+  function firstGuess(ex, all, today, S) {
+    const start = D.EXERCISES[ex] ? D.EXERCISES[ex].start : 8, group = (LIBRARY[ex] || {}).group;
+    const near = Object.keys(LIBRARY).filter(k => k !== ex && LIBRARY[k].group === group && !isBody(k)).map(k => ({ k, p: normal(k, all).filter(p => !p.pain && p.date <= today).pop() }))
+      .filter(x => x.p && daysBetween(x.p.date, today) < 2 * S.comebackDays2).sort((a, b) => a.p.date < b.p.date ? 1 : -1)[0];
+    if (!near || longestGap(near.p.date, today, all, S) >= S.comebackDays1) return { kg: start };
+    const ratio = score(best(near.p)) / (D.EXERCISES[near.k].start * (1 + S.startReps / 30)), kg = roundDown(start * ratio * (ratio > 1 ? S.guessPct / 100 : 1));
+    return ratio > 1 ? kg > start ? { kg, from: near.k } : { kg: start } : ratio < .9 && kg < start ? { kg, from: near.k } : { kg: start };
+  }
 
   // Returns { sets: [{kg, reps, min}], kind, reason, tip?, pre? }
   // hold: you reported pain, so nothing goes up. Easier suggestions still come through.
@@ -65,15 +103,27 @@ const Engine = (() => {
   function suggest(ex, all, today, nSets, S, hold) {
     const t = progress(ex, all, today, nSets, S);
     if (easyOn(today, S) && !['start', 'comeback'].includes(t.kind)) {
-      const p = normal(ex, all).pop();
+      const p = usable(ex, all).pop();
       return { kind: 'easy', sets: fit(p.sets.map(s => ({ kg: s.kg, reps: Math.min(s.reps, Math.max(5, s.reps - 3)), min: 1 })), Math.min(2, nSets)), reason: 'Easier week: same weight, 2 sets, 3 fewer reps.' };
     }
-    if (!hold || ['start', 'comeback', 'repeat', 'down'].includes(t.kind)) return t;
-    const last = perfs(ex, all).pop();
-    return { kind: 'hold', sets: fit(last.sets.map(s => ({ kg: s.kg, reps: s.reps, min: 1 })), nSets), reason: 'You reported pain here, so nothing goes up until you say it feels fine.' };
+    const last = usable(ex, all).pop(), top = sets => Math.max(...sets.map(s => s.kg));
+    if (!hold || !last || (['comeback', 'repeat', 'down'].includes(t.kind) && top(t.sets) <= top(last.sets))) return t;
+    const { pre, why, tip } = last.target || {};
+    return { kind: 'hold', sets: fit(last.sets.map(s => ({ kg: s.kg, reps: s.reps, min: 1 })), nSets), ...(pre ? { pre } : {}), ...(why ? { why } : {}), ...(tip ? { tip } : {}), reason: 'Nothing goes up here until you say it feels fine again.' };
   }
   const easyOn = (today, S) => !!S.easyFrom && today >= S.easyFrom && daysBetween(S.easyFrom, today) < 7;
   // Sets from an easier week are kept in your history, but the next suggestion starts from the last normal session
+  // If you went on lighter after "This hurts", only the lighter sets count for what comes next
+  const lightest = p => { if (!p.pain) return p; const kg = Math.min(...p.sets.map(s => s.kg)); return { ...p, sets: p.sets.filter(s => s.kg === kg) }; };
+  const usable = (ex, all) => normal(ex, all).map(lightest);
+  // What you did before the pain, if you are now lighter than that
+  function beforePain(hist) {
+    let i = hist.length - 1; const held = p => p.pain || (p.target && p.target.kind === 'hold');
+    if (!held(hist[i])) return null;
+    const now = Math.max(...hist[i].sets.map(s => s.kg));
+    while (i >= 0 && held(hist[i])) i--;
+    return i >= 0 && Math.max(...hist[i].sets.map(s => s.kg)) > now ? hist[i].sets.map(s => ({ kg: s.kg, reps: s.reps })) : null;
+  }
   const normal = (ex, all) => perfs(ex, all).filter(p => !p.target || p.target.kind !== 'easy');
 
   // No weight to add, so only the reps move
@@ -84,25 +134,25 @@ const Engine = (() => {
     const cb = comebackLevel(longestGap(last.date, today, all, S), S);
     if (cb) {
       const sets = did.map(r => Math.max(1, Math.round(r * (1 - cb.pct / 100)))).map(r => ({ kg: 0, reps: r, min: Math.ceil(r / 2) }));
-      return { kind: 'comeback', sets: fit(sets, nSets > 2 ? nSets - 1 : nSets), reason: `First time back after ${cb.gap} days: about ${cb.pct}% fewer reps${nSets > 2 ? ' and one set less' : ''}.` };
+      return { kind: 'comeback', sets: fit(sets, nSets > 2 ? nSets - 1 : nSets), reason: comebackText(cb, last.sets, last.sets, sets, nSets > 2) };
     }
+    if (daysBetween(last.date, today) >= S.comebackDays2) return out('repeat', did.map(r => ({ reps: r, min: Math.ceil(r / 2) })), longAgo(last.date, today), keep);
     const bad = wasBad(last), before = hist[hist.length - 2];
-    if (bad && t.kind !== 'start' && !(before && wasBad(before) && t.kind !== 'down')) return out('repeat', t.sets || did.map(r => ({ reps: r, min: r })), 'Last time was tough, so the same target again.', keep);
-    if (bad) return out('down', did.map(r => { const x = Math.max(3, r - 2); return { reps: Math.max(1, Math.min(r, x)), min: Math.max(1, x - 2) }; }), t.kind === 'start' ? 'The first guess was a lot, so 2 fewer reps per set.' : 'Two tough sessions in a row, so 2 fewer reps per set.', keep);
-    if (did.length >= 2 && did.every(r => r >= S.ceilBody)) return t.tip
-      ? out('reps', did.map(r => ({ reps: r, min: S.floorReps })), 'You have outgrown this one. Try the harder version on its page.', keep)
-      : out('harder', did.map(() => ({ reps: 10, min: S.afterJumpReps })), `You reached ${S.ceilBody} reps on every set, so make each rep harder.`, { tip: 'Take 3 seconds to lower each rep.' });
+    const rest = rested(ex, all, last);
+    if (bad && t.kind !== 'start' && !(before && wasBad(before) && t.kind !== 'down')) return out('repeat', t.sets || did.map(r => ({ reps: r, min: least(r, S) })), again(last, rest), keep);
+    if (bad) return out('down', did.map(r => { const x = Math.max(3, r - 2); return { reps: Math.max(1, Math.min(r, x)), min: Math.max(1, x - 2) }; }), t.kind === 'start' ? 'The first guess was a lot, so 2 fewer reps per set.' : `${twice(last, before, rest)}, so 2 fewer reps per set.`, keep);
+    if (did.length >= 2 && did.every(r => r >= S.ceilBody)) return out('harder', did.map(() => ({ reps: 10, min: S.afterJumpReps })), `${S.ceilBody} reps on every set, so ${/swap/.test(harderTip(ex, t.tip)) ? 'you are ready for more' : 'make each rep harder'}.`, { tip: harderTip(ex, t.tip) });
     const add = last.rating === 'easy' ? S.addRepsEasy : S.addReps;
-    return out('reps', did.map(r => ({ reps: Math.max(r, Math.min(S.ceilBody, r + add)), min: r })), last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `${add} more rep${add > 1 ? 's' : ''} than last time.`, keep);
+    return out('reps', did.map(r => ({ reps: Math.max(r, Math.min(S.ceilBody, r + add)), min: least(r, S) })), last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `${add} more rep${add > 1 ? 's' : ''} than ${rest ? 'before the easier week' : 'last time'}.`, keep);
   }
   function progress(ex, all, today, nSets, S) {
     const info = D.EXERCISES[ex] || { start: 8 };
-    const hist = normal(ex, all);
+    const hist = usable(ex, all);
     if (isBody(ex)) return bodyProgress(ex, hist, all, today, nSets, S);
     if (!hist.length) {
-      const reps = S.startReps;
-      return { kind: 'start', sets: fit([{ kg: info.start, reps, min: S.afterJumpReps }], nSets),
-        reason: `First time: a careful guess. Pick a weight you can lift for ${reps} good reps.` };
+      const reps = S.startReps, g = firstGuess(ex, all, today, S);
+      return { kind: 'start', sets: fit([{ kg: g.kg, reps, min: S.afterJumpReps }], nSets),
+        reason: `First time: a careful guess${g.from ? ` from your ${D.EXERCISES[g.from].name.toLowerCase()}` : ''}. Pick a weight you can lift for ${reps} good reps.` };
     }
     const last = hist[hist.length - 1], t = last.target || {};
     const out = (kind, sets, reason, extra) => ({ kind, sets: fit(sets, nSets), reason, ...extra });
@@ -110,16 +160,20 @@ const Engine = (() => {
     // Comeback
     const cb = comebackLevel(longestGap(last.date, today, all, S), S);
     if (cb) {
-      const pre = t.pre || last.sets.map(s => ({ kg: s.kg, reps: s.reps }));
+      const pre = t.pre || beforePain(hist) || last.sets.map(s => ({ kg: s.kg, reps: s.reps }));
+      // A second break soon after the first starts from the weight before the first one, so breaks don't add up. Never more than last time.
+      const from = last.sets.map((s, i) => t.pre && t.why !== 'pain' && !wasBad(last) ? { kg: Math.max(s.kg, (t.pre[i] || t.pre[t.pre.length - 1]).kg) } : s);
       const n = nSets > 2 ? nSets - 1 : nSets;
-      const sets = last.sets.map(s => { const r = Math.max(S.floorReps, Math.min(12, s.reps)); return { kg: roundDown(s.kg * (1 - cb.pct / 100)), reps: r, min: Math.min(r, S.afterJumpReps) }; });
-      return { kind: 'comeback', sets: fit(sets, n), pre, reason: `First time back after ${cb.gap} days: about ${cb.pct}% lighter${n < nSets ? ' and one set less' : ''}.` };
+      const sets = last.sets.map((s, i) => { const r = Math.max(S.floorReps, Math.min(12, s.reps)); return { kg: Math.min(s.kg, roundDown(from[i].kg * (1 - cb.pct / 100))), reps: r, min: Math.min(r, S.afterJumpReps) }; });
+      return { kind: 'comeback', sets: fit(sets, n), pre, reason: comebackText(cb, from, last.sets, sets, n < nSets) };
     }
 
     const did = last.sets.map(s => ({ kg: s.kg, reps: s.reps }));
     const keep = t.tip ? { tip: t.tip } : {};
+    if (daysBetween(last.date, today) >= S.comebackDays2) return out('repeat', did.map(s => ({ ...s, min: Math.min(s.reps, S.afterJumpReps) })), longAgo(last.date, today), { ...keep, ...(t.pre ? { pre: t.pre } : {}) });
     if (wasBad(last)) {
       // count bad sessions in a row at this level; a step down starts a new count
+      const rest = rested(ex, all, last), before = hist[hist.length - 2];
       let n = 0, jump = false;
       for (let i = hist.length - 1; i >= 0 && wasBad(hist[i]); i--) {
         n++;
@@ -130,55 +184,65 @@ const Engine = (() => {
       const minReps = Math.min(...did.map(s => s.reps));
       const lower = did.map(s => ({ kg: down(s.kg), reps: Math.max(S.floorReps, Math.min(s.reps, 12)), min: S.afterJumpReps }));
       const canDrop = did.some(s => s.kg > LOW);
-      if (t.kind === 'start' && canDrop) return out('down', lower, `The starting guess was heavy, so 2 kg lighter.`);
+      // Still looking for the first weight: go straight to one that fits, without trying the heavy one again
+      if (canDrop && hist.every(p => p.target && ['start', 'down'].includes(p.target.kind))) {
+        const max = sum(did.map(score)) / did.length, top = Math.max(...did.map(s => s.kg)), kg = Math.min(down(Math.min(...did.map(s => s.kg))), roundDown(max / (1 + S.startReps / 30)));
+        return out('down', did.map(() => ({ kg, reps: S.startReps, min: S.afterJumpReps })), `The starting guess was heavy, so ${top - kg} kg lighter.`);
+      }
       if (n >= 2) {
         if (jump && canDrop) {
           const top = Math.max(...did.map(s => s.kg));
           const back = did.map(s => ({ kg: s.kg === top ? down(s.kg) : s.kg, reps: 10, min: S.floorReps }));
-          return out('down', back, `${top} kg is still a big jump. Back to ${kgText(back)}, made harder with slow lowering.`, { tip: 'Take 3 seconds to lower each rep.' });
+          return out('down', back, `${top} kg is still a big jump. Back to ${kgText(back)}, but lowered slowly.`, { tip: 'Take 3 seconds to lower each rep.' });
         }
-        if (minReps < S.floorReps && canDrop) return out('down', lower, `Two tough sessions in a row, so 2 kg lighter.`, keep);
+        if (minReps < S.floorReps && canDrop) return out('down', lower, `${twice(last, before, rest)}, so 2 kg lighter.`, keep);
         const fewer = did.map(s => { const r = Math.max(S.afterJumpReps, s.reps - 2); return { kg: s.kg, reps: r, min: Math.max(1, r - 2) }; });
-        return out('down', fewer, `Two tough sessions in a row, so 2 fewer reps per set.`, keep);
+        return out('down', fewer, `${twice(last, before, rest)}, so 2 fewer reps per set.`, keep);
       }
       // repeat: the same target, unless you changed the weight yourself
       const same = t.sets && t.sets.every((x, i) => !last.sets[i] || last.sets[i].kg === x.kg);
-      return out('repeat', same ? t.sets : did.map(s => ({ ...s, min: s.reps })), `Last time was tough, so the same target again.`, { ...keep, ...(t.pre ? { pre: t.pre } : {}) });
+      return out('repeat', same ? t.sets : did.map(s => ({ ...s, min: least(s.reps, S) })), again(last, rest), { ...keep, ...(t.pre ? { pre: t.pre } : {}) });
     }
 
-    // Back towards the weights from before a break
-    if (t.pre) {
-      const next = did.map((s, i) => { const p = t.pre[i] || t.pre[t.pre.length - 1]; return s.kg < p.kg ? { kg: Math.min(p.kg, up(s.kg)), reps: Math.max(S.floorReps, Math.min(p.reps - 2, 12)), min: S.afterJumpReps } : { ...s, min: s.reps }; });
+    // Back towards the weights from before a break, or before pain that is over
+    const old = beforePain(hist), pre = old || t.pre, why = old ? 'pain' : t.why;
+    if (pre) {
+      const next = did.map((s, i) => { const p = pre[i] || pre[pre.length - 1]; return s.kg < p.kg ? { kg: Math.min(p.kg, up(s.kg)), reps: Math.max(S.afterJumpReps, Math.min(p.reps, Math.max(S.floorReps, Math.min(p.reps - 2, 12)))), min: S.afterJumpReps } : { kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps), min: least(s.reps, S) }; });
       if (next.some((s, i) => s.kg !== did[i].kg)) {
-        const done = next.every((s, i) => s.kg >= (t.pre[i] || t.pre[t.pre.length - 1]).kg);
-        return out('return', next, done ? `Back to ${kgText(next)}, where you were before the break.` : `Working back up after the break.`, done ? {} : { pre: t.pre });
+        const done = next.every((s, i) => s.kg >= (pre[i] || pre[pre.length - 1]).kg), then = why === 'pain' ? 'pain' : 'break';
+        return out('return', next, done ? `Back to ${kgText(next)}, where you were before the ${then}.` : `Working back up after the ${then}.`, { ...(done ? {} : { pre }), ...(why ? { why } : {}) });
       }
     }
 
     if (t.kind === 'start' && last.rating === 'easy' && did.every(s => s.kg >= 10 && s.kg < TOP))
       return out('start', did.map(s => ({ kg: up(s.kg), reps: Math.max(s.reps, S.afterJumpReps), min: S.afterJumpReps })), `The starting guess felt easy, so 2 kg more.`);
 
+    // Sets you left out last time keep the target they had
+    const tail = t.sets && did.length < t.sets.length && did.every((s, i) => s.kg === t.sets[i].kg) ? t.sets.slice(did.length).filter(s => s.kg <= Math.max(...did.map(x => x.kg))) : [];
+
     // Ready for the next weight?
     const kgs = did.map(s => s.kg), lo = Math.min(...kgs), hi = Math.max(...kgs);
     const full = s => s.reps >= ceil(s.kg, S);
     if (did.length >= 2) {
       if (lo === hi && did.every(full)) {
-        if (lo >= TOP) return out('harder', did.map(s => ({ kg: s.kg, reps: S.floorReps, min: S.afterJumpReps })), `You have outgrown ${TOP} kg for this one, so make each rep harder.`,
-          { tip: t.tip ? 'Pause 2 seconds at the bottom and keep the slow lowering, or try a one-sided version.' : 'Take 3 seconds to lower each rep.' });
+        if (lo >= TOP) return out('harder', did.map(s => ({ kg: s.kg, reps: S.floorReps, min: S.afterJumpReps })), `You have outgrown ${TOP} kg here${/swap/.test(harderTip(ex, t.tip)) ? ', even the hard way' : ', so make each rep harder'}.`,
+          { tip: harderTip(ex, t.tip) });
         const jumpSet = s => ({ kg: up(s.kg), reps: afterJump(s.kg, s.reps, up(s.kg), S), min: S.afterJumpReps });
-        if (lo >= 16) return out('up', did.map(jumpSet), `You reached ${ceil(lo, S)} reps on every set. All sets go up to ${up(lo)} kg; ${S.afterJumpReps} good reps is fine.`);
-        return out('up', did.map((s, i) => i === 0 ? jumpSet(s) : { ...s, min: S.floorReps }), `You reached ${ceil(lo, S)} reps on every set. First set goes up to ${up(lo)} kg; ${S.afterJumpReps} good reps is fine.`);
+        if (lo >= 16) return out('up', did.map(jumpSet), `${ceil(lo, S)} reps on every set, so all go up to ${up(lo)} kg. ${S.afterJumpReps} good reps is fine.`);
+        return out('up', did.map((s, i) => i === 0 ? jumpSet(s) : { ...s, min: S.floorReps }), `${ceil(lo, S)} reps on every set, so the first goes up to ${up(lo)} kg. ${S.afterJumpReps} good reps is fine.`);
       }
-      // Part-way: some sets are on the new weight, the rest still at the top of the old one
-      if (hi - lo === 2 && lo <= 14 && did.every(s => s.kg === hi ? s.reps >= S.floorReps : full(s))) {
-        const i = kgs.indexOf(lo);
-        return out('up', did.map((s, j) => j === i ? { kg: hi, reps: afterJump(s.kg, s.reps, hi, S), min: S.afterJumpReps } : { ...s, min: Math.min(s.reps, S.floorReps) }), `The ${hi} kg sets went well, so one more set moves up.`);
+      // Different weights: part-way to the next one, or you chose them yourself. The lightest sets follow the heavier ones.
+      if (lo < hi && did.every(s => full(s) || (s.kg === hi && s.reps >= S.floorReps))) {
+        const i = kgs.indexOf(lo), move = (s, j) => lo >= 16 ? s.kg === lo : j === i;
+        return out('up', [...did.map((s, j) => move(s, j) ? { kg: up(s.kg), reps: afterJump(s.kg, s.reps, up(s.kg), S), min: S.afterJumpReps } : { ...s, min: Math.min(s.reps, S.floorReps) }), ...tail],
+          lo >= 16 ? `Every set went well, so the ${lo} kg sets go up to ${up(lo)} kg.` : hi - lo === 2 ? `The ${hi} kg sets went well, so one more set moves up.` : `Every set went well, so the first ${lo} kg set goes up to ${up(lo)} kg.`);
       }
     }
     // Otherwise add reps
     const add = last.rating === 'easy' ? S.addRepsEasy : S.addReps;
-    const next = did.map(s => ({ kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps, Math.min(ceil(s.kg, S), s.reps + add)), min: s.reps }));
-    return out('reps', next, last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `Same weight, ${add} more rep${add > 1 ? 's' : ''} than last time.`, keep);
+    const next = did.map(s => ({ kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps, Math.min(ceil(s.kg, S), s.reps + add)), min: lo < hi && s.kg === hi ? S.afterJumpReps : least(s.reps, S) }));
+    const all3 = [...next, ...tail], more = fit(all3, nSets).some((s, i) => s.reps > (did[i] || did[did.length - 1]).reps);
+    return out('reps', all3, !more ? `Same again. With ${ceil(lo, S)} reps on every set, the weight goes up.` : last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `Same weight, ${add} more rep${add > 1 ? 's' : ''} than ${rested(ex, all, last) ? 'before the easier week' : 'last time'}.`, keep);
   }
 
   // ---- phases, streak and goal ----
@@ -230,7 +294,8 @@ const Engine = (() => {
       return h.length === 3 && h[1].date > since && daysBetween(h[2].date, today) < 14 && dropped(h[2], h[1]) && dropped(h[1], h[0]);
     });
     if (lifts.length >= S.dropLifts) return { kind: 'drop', lifts, reason: `${lifts.length} exercises went down two sessions in a row.` };
-    const m = weeks(all, S), ok = w => (m[w] || 0) >= S.sessionsPerWeek && w > since, cur = weekStart(today);
+    const from = declined > since ? declined : since; // after "Not now" the count starts again
+    const m = weeks(all, S), ok = w => (m[w] || 0) >= S.sessionsPerWeek && w > from, cur = weekStart(today);
     let n = ok(cur) ? 1 : 0; for (let w = addDays(cur, -7); ok(w); w = addDays(w, -7)) n++;
     return n >= S.easierAfterWeeks ? { kind: 'weeks', weeks: n, reason: `${n} steady weeks in a row.` } : null;
   }
@@ -323,12 +388,13 @@ const Engine = (() => {
 
   // ---- building a workout ----
   function build(key, mode, all, today, plan, S, pain = {}) {
-    const w = plan.workouts[key], easy = mode === 'full' && isEasyWeek(all, today, S);
+    const w = plan.workouts[key], easy = mode !== 'short' && isEasyWeek(all, today, S);
     let items = mode === 'short' ? w.items.slice(0, S.shortExercises) : w.items;
-    let sets = items.map((it, i) => mode === 'short' ? S.shortSets : easy && i >= 3 ? Math.min(2, it.sets) : it.sets);
+    let sets = items.map((it, i) => mode === 'short' ? S.shortSets : easy ? Math.min(S.easyWeekSets, it.sets) : it.sets);
     const make = () => items.map((it, i) => ({ ex: it.ex, ...(it.pair ? { pair: it.pair } : {}), target: suggest(it.ex, all, today, sets[i], S, pain[it.ex] && pain[it.ex].on), sets: [], rating: null, skipped: false }));
     const limit = mode === 'short' ? Infinity : mode === 'mid' ? S.midMinutes : S.fullMinutes;
-    let out = make();
+    const order = e => S.fewChanges ? fewerChanges(e) : e;
+    let out = order(make());
     // Too long for the time you have: the last exercises give way first, the first ones stay.
     while (minutes(out, mode, S) > limit) {
       let i = sets.length - 1; while (i >= 3 && sets[i] <= 2) i--;
@@ -336,9 +402,9 @@ const Engine = (() => {
       else if (items.length > 3) { items = items.slice(0, -1); sets = sets.slice(0, -1); }
       else if ((i = sets.findLastIndex(n => n > 2)) >= 0) sets[i]--;
       else break;
-      out = make();
+      out = order(make());
     }
-    return S.fewChanges ? fewerChanges(out) : out;
+    return out;
   }
 
   // ---- fewer weight changes ----
@@ -394,9 +460,11 @@ const Engine = (() => {
 
   // ---- swapping ----
   // Up to three exercises for the same muscles that are not already in the workout
-  function alternatives(ex, inUse, lib, max = 3) {
+  // Ones you reported pain on come last. pain: { ex: { on } }
+  function alternatives(ex, inUse, lib, max = 3, pain = {}) {
     const g = lib[ex] && lib[ex].group, same = Object.keys(lib).filter(k => lib[k].group === g), also = Object.keys(lib).filter(k => (lib[k].fits || []).includes(g));
-    return [...same, ...also].filter(k => k !== ex && !inUse.includes(k)).slice(0, max);
+    const hurts = k => (pain[k] && pain[k].on ? 1 : 0);
+    return [...same, ...also].filter(k => k !== ex && !inUse.includes(k)).sort((a, b) => hurts(a) - hurts(b)).slice(0, max);
   }
   // Sets already done stay with the old exercise; the new one takes over the sets that are left.
   function swapEntry(entries, i, ex, all, today, S, pain = {}) {
@@ -432,11 +500,13 @@ const Engine = (() => {
         taken.push(ex); used[ex] = (used[ex] || 0) + 1;
         items.push({ ex, sets: goal === 'habit' ? 2 : goal === 'strength' && items.length < 2 ? 4 : 3 });
       }
+      // 15 minutes is the same as the short version: three exercises, 2 sets each
+      if (time <= 15) items.splice(0, items.length, ...items.slice(0, S.shortExercises).map(x => ({ ...x, sets: Math.min(x.sets, S.shortSets) })));
       const bi = items.find(x => lib[x.ex].group === 'biceps'), tr = items.find(x => lib[x.ex].group === 'triceps');
       if (bi && tr && Math.abs(items.indexOf(bi) - items.indexOf(tr)) === 1) bi.pair = tr.pair = 'arms';
       const mode = time <= 15 ? 'short' : time <= 30 ? 'mid' : 'full', est = () => minutes(items.map(x => ({ ...x, target: { sets: Array(x.sets).fill({ kg: 10, reps: 8 }) }, sets: [] })), mode, S);
-      while (est() > Math.max(time, 15) && items.length > 2) { const long = items.findLastIndex(x => x.sets > 2); if (long >= 3) items[long].sets--; else { const gone = items.pop(); if (gone.pair) items.forEach(x => { if (x.pair === gone.pair) delete x.pair; }); } }
-      while (est() > Math.max(time, 15) && items.some(x => x.sets > 2)) items[items.findLastIndex(x => x.sets > 2)].sets--;
+      while (est() > Math.max(time, 16) && items.length > 2) { const long = items.findLastIndex(x => x.sets > 2); if (long >= 3) items[long].sets--; else { const gone = items.pop(); if (gone.pair) items.forEach(x => { if (x.pair === gone.pair) delete x.pair; }); } }
+      while (est() > Math.max(time, 16) && items.some(x => x.sets > 2)) items[items.findLastIndex(x => x.sets > 2)].sets--;
       plan.order.push(key); plan.workouts[key] = { name: 'Workout ' + key, day, items };
     });
     return plan;
@@ -539,10 +609,10 @@ const Engine = (() => {
 
   // ---- exercises that stand still ----
   // No heavier weight, no better set and no better average than before for S.stuckAfter sessions, without a break, pain or a harder version
-  // that explains it. seen: { ex: the day you said "Keep it" }.
+  // that explains it. After a step down the count starts again, so climbing back is never called standing still. seen: { ex: the day you said "Keep it" }.
   function stuck(all, today, S, seen = {}, pain = {}) {
     return Object.keys(D.EXERCISES).filter(ex => {
-      const h = normal(ex, all), n = S.stuckAfter, late = h.slice(-n), old = h.slice(0, -n), t = p => p.target || {};
+      const every = normal(ex, all), h = every.slice(Math.max(0, every.findLastIndex(p => p.target && p.target.kind === 'down'))), n = S.stuckAfter, late = h.slice(-n), old = h.slice(0, -n), t = p => p.target || {};
       if (!n || h.length <= n || (pain[ex] && pain[ex].on) || (seen[ex] && daysBetween(seen[ex], today) < S.stuckPause)) return false;
       if (daysBetween(h[h.length - 1].date, today) >= S.comebackDays1 || late.some(p => p.pain || t(p).tip || t(p).pre || ['start', 'comeback', 'return'].includes(t(p).kind))) return false;
       if (late.some((p, i) => daysBetween((late[i - 1] || old[old.length - 1]).date, p.date) >= S.comebackDays1)) return false;

@@ -92,10 +92,10 @@ test('streak: this week never breaks it, short counts, a quiet week keeps the be
   A.deepEqual(E.streak(h, '2027-01-18', plain), { now: 2, best: 2, thisWeek: 0, spare: 0, saved: [] });
   A.deepEqual(E.streak(h, '2027-01-26', plain), { now: 0, best: 2, thisWeek: 0, spare: 0, saved: [] });
 });
-test('weeks 3 and 4 have fewer sets at the end and week 5 is normal again', () => {
+test('weeks 3 and 4 have 2 sets of everything and week 5 is normal again', () => {
   const h = []; for (let i = 0; i < 5; i++) h.push(w(E.addDays('2027-01-04', 7 * i), 'A'), w(E.addDays('2027-01-07', 7 * i), 'B'));
   const sets = d => E.build('A', 'full', h.filter(s => s.date < d), d, P, S).map(e => e.target.sets.length);
-  A.deepEqual(sets('2027-01-11'), [3, 3, 3, 3, 3]); A.deepEqual(sets('2027-01-18'), [3, 3, 3, 2, 2]); A.deepEqual(sets('2027-02-01'), [3, 3, 3, 3, 3]);
+  A.deepEqual(sets('2027-01-11'), [3, 3, 3, 3, 3]); A.deepEqual(sets('2027-01-18'), [2, 2, 2, 2, 2]); A.deepEqual(sets('2027-02-01'), [3, 3, 3, 3, 3]);
 });
 test('time: full fits 45 minutes, short about 15', () => {
   for (const k of ['A', 'B']) { A.ok(E.minutes(E.build(k, 'full', [], '2027-01-04', P, S), 'full', S) <= 45); const m = E.minutes(E.build(k, 'short', [], '2027-01-04', P, S), 'short', S); A.ok(m <= 16, 'short ' + m); }
@@ -106,6 +106,110 @@ test('records: weight and rep records, none the first time', () => {
   A.deepEqual(E.records(a, [a]), []); A.equal(E.records(b, [a, b])[0].kind, 'reps'); A.equal(E.records(c, [a, b, c])[0].kind, 'weight');
 });
 test('dates survive the clock change and new year', () => { A.equal(E.daysBetween('2027-03-22', '2027-03-29'), 7); A.equal(E.weekStart('2027-01-01'), '2026-12-28'); });
+
+// ---- found by simulating a year of training ----
+test('one rep less than last time and tapped Good is not a tough session', () => {
+  const h = [ses('2027-01-04', [en(G, 14, [10, 10, 10])])], t = next(h, '2027-01-11');
+  h.push(ses('2027-01-11', [en(G, 14, [10, 9, 9], { target: t })])); const u = next(h, '2027-01-18'); A.equal(u.kind, 'reps'); A.deepEqual(reps(u), [11, 10, 10]);
+  h[1].entries[0].rating = 'hard'; A.equal(next(h, '2027-01-18').kind, 'repeat');
+});
+test('"tough" is only said after Too hard, and an easier week in between is named', () => {
+  const h = [ses('2027-01-04', [en(G, 16, [10, 10, 10])]), ses('2027-01-11', [en(G, 16, [8, 7, 7], T(16, [11, 11, 11], 9))])];
+  A.match(next(h, '2027-01-18').reason, /^A few reps short last time/); h[1].entries[0].rating = 'hard'; A.match(next(h, '2027-01-18').reason, /^Last time was tough/);
+  h.push(ses('2027-01-18', [en(G, 16, [8, 8], T(16, [8, 8], 1, 'easy')), en('db-bench-press', 10, [8, 8])])); A.match(next(h, '2027-01-25').reason, /before the easier week/);
+  h[1].entries[0] = en(G, 16, [11, 11, 11], T(16, [11, 11, 11], 9)); A.equal(next(h, '2027-01-25').reason, 'Same weight, 1 more rep than before the easier week.');
+});
+test('a first set that keeps failing at the new weight is noticed, although the lighter sets go well', () => {
+  const L = 'lateral-raise', h = [ses('2027-01-04', [en(L, 4, [20, 20, 20])])], ask = d => E.suggest(L, h, d, 3, S); let t = ask('2027-01-11'); A.deepEqual(kg(t), [6, 4, 4]);
+  h.push(ses('2027-01-11', [en(L, [6, 4, 4], [4, 20, 20], { target: t })])); t = ask('2027-01-18'); A.equal(t.kind, 'repeat'); A.deepEqual(kg(t), [6, 4, 4]);
+  h.push(ses('2027-01-18', [en(L, [6, 4, 4], [4, 20, 20], { target: t })])); t = ask('2027-01-25'); A.equal(t.kind, 'down'); A.deepEqual(kg(t), [4, 4, 4]); A.match(t.tip, /3 seconds/);
+});
+
+test('comeback says what really changes, also when rounding makes it more', () => {
+  const L = 'lateral-raise', h = [ses('2027-01-04', [en(L, 4, [15, 15, 15]), en(G, 20, [10, 10, 10]), en('db-curl', 2, [9, 9, 9])])], r = (ex, d) => E.suggest(ex, h, d, 3, S).reason;
+  A.equal(r(L, '2027-01-20'), 'After 16 days off: about 10% lighter, rounded down to 2 kg, one set less.');
+  A.equal(r(G, '2027-01-20'), 'After 16 days off: about 10% lighter and one set less.');
+  A.equal(r('db-curl', '2027-01-20'), 'After 16 days off: the same weight and one set less.');
+  h.push(ses('2027-01-20', [en('db-squat', 14, [8, 8, 8])])); A.match(r(L, '2027-01-23'), /^After 16 days off: /);
+});
+test('two breaks close together do not add up', () => {
+  const h = [ses('2027-01-04', [en(G, 16, [10, 10, 10])])]; let t = next(h, '2027-01-18'); A.deepEqual(kg(t), [14, 14]);
+  h.push(ses('2027-01-18', [en(G, 14, [10, 10], { target: t }), en('db-curl', 8, [8])])); t = next(h, '2027-02-22'); A.deepEqual(kg(t), [12, 12]); A.deepEqual(t.pre.map(s => s.kg), [16, 16, 16]);
+  h.push(ses('2027-02-22', [en(G, 12, [10, 10], { target: t }), en('db-curl', 8, [8])])); t = next(h, '2027-03-10'); A.deepEqual(kg(t), [12, 12], 'never more than last time'); A.match(t.reason, /the same weight/);
+  h[2].entries[0].rating = 'hard'; A.deepEqual(kg(next(h, '2027-03-10')), [10, 10], 'too hard, so lighter');
+});
+test('an exercise you left out for 4 weeks while training on starts where you left it', () => {
+  const h = [ses('2027-01-04', [en(G, 14, [15, 15, 15]), en('push-up', 0, [12, 12, 12])]), ...[11, 18, 25].map(d => ses(`2027-01-${d}`, [en('db-squat', 14, [8, 8, 8])])), ses('2027-02-01', [en('db-squat', 14, [8, 8, 8])])];
+  let t = next(h, '2027-02-04'); A.equal(t.kind, 'repeat'); A.deepEqual([kg(t), reps(t)], [[14, 14, 14], [15, 15, 15]]); A.match(t.reason, /^Last done 4 weeks ago/);
+  A.deepEqual(reps(E.suggest('push-up', h, '2027-02-04', 3, S)), [12, 12, 12]); A.equal(next(h.slice(0, 3), '2027-01-25').kind, 'up');
+});
+
+test('sets with different weights never get stuck: the lightest ones follow', () => {
+  const t = (w, r) => next([ses('2027-01-04', [en(G, w, r)])], '2027-01-11');
+  A.deepEqual(kg(t([10, 12, 14], [15, 15, 15])), [12, 12, 14]); A.deepEqual(kg(t([18, 16, 16], [12, 12, 12])), [18, 18, 18]); A.deepEqual(kg(t([20, 16, 16], [9, 12, 12])), [20, 18, 18]);
+  A.deepEqual(kg(t([18, 16, 16], [12, 12, 11])), [18, 16, 16]);
+});
+test('stopping after one set of the new weight does not move the other sets up', () => {
+  const up1 = T(0, [9, 15, 15], 6, 'up'); up1.target.sets.forEach((s, i) => s.kg = i ? 14 : 16);
+  const t = next([ses('2027-01-04', [en(G, 14, [15, 15, 15])]), ses('2027-01-11', [en(G, [16], [9], up1), en('db-squat', 10, [8, 8])])], '2027-01-18'); A.deepEqual(kg(t), [16, 14, 14]); A.deepEqual(reps(t), [10, 15, 15]);
+});
+test('never promises more reps when the target is the same', () => {
+  const t = next([ses('2027-01-04', [en(G, 16, [12, 12, 11])])], '2027-01-11', 2); A.deepEqual(reps(t), [12, 12]); A.equal(t.reason, 'Same again. With 12 reps on every set, the weight goes up.');
+});
+test('back at the old weight after a break never asks for more reps than you had there', () => {
+  const h = [ses('2027-01-04', [en(G, 20, [6, 6, 6])])]; let t = next(h, '2027-01-20'); h.push(ses('2027-01-20', [en(G, 18, [8, 8, 8], { target: { ...t, sets: [0, 1, 2].map(() => ({ kg: 18, reps: 8, min: 6 })) } })]));
+  t = next(h, '2027-01-27'); A.equal(t.kind, 'return'); A.deepEqual([kg(t), reps(t)], [[20, 20, 20], [6, 6, 6]]);
+});
+
+test('a first guess that is far too heavy is fixed in one go, not 2 kg at a time with repeats in between', () => {
+  const h = [ses('2027-01-04', [en(G, 14, [3, 3, 2], { rating: 'hard', ...T(14, [8, 8, 8], 6, 'start') })])]; let t = next(h, '2027-01-11'); A.equal(t.kind, 'down'); A.deepEqual(kg(t), [12, 12, 12]);
+  h.push(ses('2027-01-11', [en(G, 12, [4, 3, 3], { rating: 'hard', target: t })])); t = next(h, '2027-01-18'); A.equal(t.kind, 'down'); A.ok(kg(t)[0] < 12); A.match(t.reason, /starting guess was heavy/);
+  const x = E.suggest('db-hip-thrust', [ses('2027-01-04', [en('db-hip-thrust', 18, [1, 1, 1], { rating: 'hard', ...T(18, [8, 8, 8], 6, 'start') })])], '2027-01-11', 3, S); A.deepEqual(kg(x), [14, 14, 14]); A.equal(x.reason, 'The starting guess was heavy, so 4 kg lighter.');
+});
+test('a new exercise starts near what you lift on a similar one, on the careful side', () => {
+  const bench = (w, d = '2027-01-04') => [ses(d, [en('db-bench-press', w, [8, 8, 8])])], f = (h, d = '2027-01-11') => E.suggest('floor-press', h, d, 3, S);
+  A.deepEqual(kg(f(bench(24))), [20, 20, 20]); A.match(f(bench(24)).reason, /from your dumbbell bench press/); A.deepEqual(kg(f(bench(12))), [12, 12, 12]); A.deepEqual(kg(f(bench(8))), [8, 8, 8]);
+  A.deepEqual(kg(f(bench(24), '2027-02-01')), [12, 12, 12]); A.deepEqual(kg(E.suggest('calf-raise', bench(24), '2027-01-11', 3, S)), [14, 14, 14]);
+});
+
+test('pain: a set at the weight that hurt is not suggested again if you went on lighter', () => {
+  const h = [ses('2027-01-04', [en(G, 20, [10, 10, 10])]), ses('2027-01-11', [en(G, [20, 12, 12], [6, 8, 8], { pain: true })])];
+  A.deepEqual(kg(E.suggest(G, h, '2027-01-18', 3, S, true)), [12, 12, 12]); A.deepEqual(kg(E.suggest(G, h, '2027-01-18', 2, { ...S, easyFrom: '2027-01-18' }, true)), [12, 12]);
+  A.deepEqual(kg(E.suggest(G, [ses('2027-01-04', [en(G, 14, [8, 8, 8], { rating: 'easy', pain: true, ...T(14, [8, 8, 8], 6, 'start') })])], '2027-01-11', 3, S, true)), [14, 14, 14], 'an easy first guess does not go up either');
+});
+test('pain that is over: 2 kg a session back to where you were, and nothing goes up before you say so', () => {
+  const h = [ses('2027-01-04', [en(G, 20, [10, 10, 10])]), ses('2027-01-11', [en(G, 14, [8, 8, 8], { pain: true })])]; let t = E.suggest(G, h, '2027-01-18', 3, S, true); A.equal(t.kind, 'hold'); A.deepEqual(kg(t), [14, 14, 14]);
+  h.push(ses('2027-01-18', [en(G, 14, [8, 8, 8], { target: t })])); const seen = [];
+  for (const d of ['2027-01-25', '2027-02-01', '2027-02-08']) { t = next(h, d); seen.push(t.reason, kg(t)[0]); h.push(ses(d, [en(G, kg(t)[0], reps(t), { target: t })])); }
+  A.deepEqual(seen, ['Working back up after the pain.', 16, 'Working back up after the pain.', 18, 'Back to 20 kg, where you were before the pain.', 20]); A.equal(next(h, '2027-02-15').kind, 'reps');
+});
+test('pain in the middle of coming back from a break does not lose the way back', () => {
+  const h = [ses('2027-01-04', [en(G, 20, [10, 10, 10])])]; let t = next(h, '2027-02-04'); h.push(ses('2027-02-04', [en(G, 16, [10, 10, 10], { target: t })]));
+  t = E.suggest(G, h, '2027-02-11', 3, S, true); A.deepEqual(kg(t), [16, 16, 16]); h.push(ses('2027-02-11', [en(G, 16, [10, 10, 10], { target: t })])); A.deepEqual(kg(next(h, '2027-02-18')), [18, 18, 18]);
+});
+
+test('weeks 3 and 4 take about half an hour, and no exercise is dropped', () => {
+  const h = []; for (let i = 0; i < 2; i++) h.push(ses(E.addDays('2027-01-04', 7 * i), three), ses(E.addDays('2027-01-07', 7 * i), three, { workout: 'B' }));
+  for (const [k, d] of [['A', '2027-01-18'], ['B', '2027-01-21']]) { const e = E.build(k, 'full', h, d, P, S); A.equal(e.length, P.workouts[k].items.length); A.ok(E.minutes(e, 'full', S) <= 32, k + E.minutes(e, 'full', S)); A.ok(E.minutes(E.build(k, 'mid', h, d, P, S), 'mid', S) <= E.minutes(e, 'full', S), 'medium is never longer than full'); }
+});
+test('the time limit also holds when a pair is split because the weights differ', () => {
+  const p = structuredClone(P); p.workouts.B.items.forEach(i => i.sets = 5); const h = [ses('2027-01-04', [en('db-curl', 8, [9, 9, 9]), en('overhead-triceps', 12, [9, 9, 9])], { workout: 'B' })];
+  for (const [m, max] of [['full', 45], ['mid', 30]]) A.ok(E.minutes(E.build('B', m, h, '2027-01-11', p, S), m, S) <= max);
+  const q = structuredClone(P); q.workouts.B.items = [{ ex: 'db-curl', sets: 5, pair: 'a' }, { ex: 'overhead-triceps', sets: 5, pair: 'a' }, { ex: 'squeeze-press', sets: 5 }, { ex: 'calf-raise', sets: 5 }];
+  const e = E.build('B', 'mid', h, '2027-01-11', q, S); A.ok(e.some(x => x.split)); A.ok(E.minutes(e, 'mid', S) <= 30);
+});
+
+test('easier week: after "Not now" a steady trainee is not asked every two weeks', () => {
+  const h = [], asked = []; let no; for (let i = 0; i < 40; i++) for (const d of [0, 3]) { const day = E.addDays('2027-01-04', i * 7 + d); if (E.easierWeek(h, day, S, no)) { asked.push(day); no = day; } h.push(ses(day, [en(G, 14, [8 + i % 3, 9, 9])])); }
+  A.ok(asked.length >= 3 && asked.length <= 4, asked.join());
+});
+
+test('outgrown: slower, then a pause where it is hard, then a named harder exercise, and always a next step', () => {
+  const tips = ex => { const h = [], out = []; let d = '2027-01-04'; for (let i = 0; i < 30; i++) { const t = E.suggest(ex, h, d, 3, S), kg = E.isBody(ex) ? 0 : 32; if (t.kind === 'harder') out.push(t.tip); h.push(ses(d, [en(ex, kg, E.isBody(ex) ? [20, 20, 20] : [12, 12, 12], { target: t })])); d = E.addDays(d, 7); } return [...new Set(out)]; };
+  A.deepEqual(tips(G), ['Take 3 seconds to lower each rep.', 'Pause 2 seconds at the bottom and keep the slow lowering.', 'Time to swap to dumbbell squat, which is harder.']);
+  A.match(tips('one-arm-row')[1], /^Hold 2 seconds at the top/); A.match(tips('push-up')[2], /dumbbell bench press/);
+  for (const [k, x] of Object.entries(EXERCISES)) { A.ok(!x.then || (EXERCISES[x.then] && x.then !== k), k); A.ok(tips(k).length >= 2, k); }
+});
 // ---- swapping and pain ----
 const { LIB, GROUPS } = require('../js/library.js');
 test('library is complete', () => { A.deepEqual(Object.keys(LIB).sort(), Object.keys(EXERCISES).sort()); for (const [k, l] of Object.entries(LIB)) { A.ok(GROUPS[l.group], k); A.ok(l.cues.length >= 3 && l.cues.length <= 4 && l.mistakes.length >= 2 && l.setup && l.easier && l.harder && l.main.length && l.why, k); A.ok(LADDER.includes(EXERCISES[k].start), k); } });
@@ -145,7 +249,7 @@ test('generator: every combination is valid, fits the time, respects equipment a
     const g = GEN({ goal, days, time, bench, focus }), n = JSON.stringify({ goal, days, time, bench, focus }); A.ok(E.validPlan(g), n); A.equal(g.order.length, days.length);
     for (const wo of Object.values(g.workouts)) { const ids = wo.items.map(i => i.ex); A.equal(new Set(ids).size, ids.length, n); if (!bench) A.ok(!ids.some(i => NEEDS_BENCH.includes(i)), n);
       if (focus.length) A.equal(LIB[ids[0]].group === focus[0] || focus.includes(LIB[ids[0]].group), true, n + ids);
-      const mode = time === 15 ? 'short' : time === 30 ? 'mid' : 'full', m = E.minutes(wo.items.map(x => ({ ...x, target: { sets: Array(x.sets).fill({ kg: 10, reps: 8 }) }, sets: [] })), mode, S); A.ok(m <= time, n + ' ' + m); } }
+      const mode = time === 15 ? 'short' : time === 30 ? 'mid' : 'full', m = E.minutes(wo.items.map(x => ({ ...x, target: { sets: Array(x.sets).fill({ kg: 10, reps: 8 }) }, sets: [] })), mode, S); A.ok(m <= Math.max(time, 16), n + ' ' + m); } }
 });
 test('week summary counts sessions and finds what improved', () => {
   const h = [ses('2027-01-04', [en(G, 14, [8, 8, 8])], { endedAt: '2027-01-04T18:40:00Z' }), ses('2027-01-11', [en(G, 14, [10, 9, 9])], { endedAt: '2027-01-11T18:35:00Z' }), ses('2027-01-14', [en('db-curl', 8, [8, 8])], { mode: 'short' })];
@@ -163,6 +267,14 @@ test('move choices play the move out: B shifts along, and the order holds', () =
 });
 test('a new plan starts with its first workout', () => {
   const h = [ses('2026-12-14', [en(G, 14, [10, 10, 10])])]; A.equal(E.next(h, '2026-12-17', P, S).workout, 'B'); A.equal(E.next(h, '2026-12-17', { ...P, newAt: '2026-12-15T10:00:00.000Z' }, S).workout, 'A');
+});
+
+// ---- found by simulating: plans and swaps ----
+test('a 15 minute plan is three exercises with 2 sets, so legs, push and pull are all in it', () => {
+  for (const w of Object.values(GEN({ time: 15 }).workouts)) { A.deepEqual(w.items.map(i => i.sets), [2, 2, 2]); const g = w.items.map(i => LIB[i.ex].group); A.ok(g.includes('squat') && g.includes('back') && (g.includes('chest') || g.includes('press')), g.join()); }
+});
+test('swaps you reported pain on come last', () => {
+  const a = E.alternatives(G, [], LIB, 3); A.deepEqual(E.alternatives(G, [], LIB, 3, { [a[0]]: { on: true } }).slice(0, 2), a.slice(1, 3)); A.ok(E.alternatives(G, [], LIB, 20, { [a[0]]: { on: true } }).includes(a[0])); A.deepEqual(E.alternatives(G, [], LIB, 3, { [a[0]]: { on: false } }), a);
 });
 
 // ---- stage 5 ----
@@ -308,4 +420,9 @@ test('a Saturday extra counts as a session but never changes whose turn it is', 
   A.deepEqual([b.workout, b.date], [a.workout, a.date]); A.deepEqual([b.workout, b.date], ['A', '2027-01-11']); A.equal(E.counted([...h, sat], S).length, 3);
   const c = E.next([w('2027-01-04', 'A'), w('2027-01-07', 'B'), w('2027-01-11', 'A'), w('2027-01-14', 'B'), w('2027-01-16', E.EXTRA)], '2027-01-18', P, S); A.deepEqual([c.workout, c.date], ['A', '2027-01-18']);
   A.equal(E.next([sat], '2027-01-10', P, S).workout, 'A'); A.ok(!E.reminders([...h, sat], '2027-01-10', P, S).some(x => x.workout === E.EXTRA));
+});
+test('standing still: climbing back after a step down is progress, stopping there is not', () => {
+  const L = 'lateral-raise', at = (i, kg, reps, kind) => ses(E.addDays('2027-01-04', 7 * i), [en(L, kg, reps, T(kg, reps, 6, kind))]), start = at(0, 4, [7, 6, 6], 'start');
+  const up = [start, at(1, 2, [8, 8, 8], 'down'), ...[10, 12, 14, 16].map((r, i) => at(i + 2, 2, [r, r, r]))]; for (let n = 1; n <= up.length; n++) A.deepEqual(E.stuck(up.slice(0, n), E.addDays('2027-01-06', 7 * (n - 1)), S), []);
+  A.deepEqual(E.stuck([start, at(1, 2, [8, 8, 8], 'down'), ...[2, 3, 4, 5].map(i => at(i, 2, [8, 8, 8]))], '2027-02-10', S), [L]);
 });
