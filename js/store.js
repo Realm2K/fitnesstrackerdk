@@ -32,7 +32,9 @@ const Store = (() => {
   const UPGRADES = [
     d => { if (Array.isArray(d.entries)) for (const e of d.entries) { e.sets = e.sets || []; e.target = e.target || { sets: e.sets.map(s => ({ kg: s.kg, reps: s.reps })), kind: 'old', reason: '' }; } },
   ];
-  function upgrade(d) { const o = clone(d); for (let v = o.v || 0; v < VERSION; v++) UPGRADES[v](o); if ((o.v || 0) < VERSION) o.v = VERSION; return o; }
+  // A set list without targets is still a workout: the sets themselves stand in
+  function targets(d) { if (Array.isArray(d.entries)) for (const e of d.entries) if (!e.target || !Array.isArray(e.target.sets)) e.target = { kind: 'old', reason: '', ...e.target, sets: e.sets.map(s => ({ kg: s.kg, reps: s.reps })) }; return d; }
+  function upgrade(d) { const o = clone(d); for (let v = o.v || 0; v < VERSION; v++) UPGRADES[v](o); if ((o.v || 0) < VERSION) o.v = VERSION; return targets(o); }
   const isDate = t => typeof t === 'string' && /^\d{4}-\d\d-\d\d$/.test(t), isSet = s => !!s && Number.isFinite(s.kg) && Number.isFinite(s.reps);
   // Can the screens show this without falling over? One broken document must never hide the others.
   function usable(p, d) {

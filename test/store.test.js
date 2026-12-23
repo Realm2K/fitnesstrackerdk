@@ -117,6 +117,10 @@ test('damaged and impossible items in a backup are left out, the rest comes in',
   w('2026-12-01-x', d => { d.entries[0].sets = [{ kg: 60, reps: 5 }]; }); w('2026-12-02-x', d => { d.entries[0] = null; }); w('2026-12-03-x', d => { d.date = 'soon'; }); b.docs['meta/easier'] = { from: 12 }; b.docs['other/x'] = {}; b.docs['sessions/no'] = null;
   const r = n.S.readBackup(JSON.stringify(b)); A.equal(r.add.length, 3); A.equal(r.bad.length, 6);
 });
+test('a workout without targets is still a workout', async () => {
+  const d = { ...workout(), v: 1, updatedAt: at() }; d.entries[0] = { ex: 'goblet-squat', target: null, sets: [{ kg: 14, reps: 8, at: at() }] }; d.entries[1] = { ex: 'db-bench-press', sets: [] };
+  const t = await open(browser(), database({ [P]: d })); A.equal(t.S.damaged.length, 0); A.deepEqual(copy(t.S.get(P).entries[0].target.sets), [{ kg: 14, reps: 8 }]);
+});
 test('a backup from the first version, without the newer fields, comes in and is upgraded', async () => {
   const n = await open(browser(), database()), d = { id: 'old', type: 'lift', workout: 'A', mode: 'full', status: 'done', date: '2026-10-05', startedAt: '2026-10-05T18:00:00Z', entries: [{ ex: 'goblet-squat', sets: [{ kg: 20, reps: 10 }] }, { ex: 'gone-exercise', sets: [{ kg: 10, reps: 9 }] }] };
   const r = n.S.readBackup(JSON.stringify({ app: 'training', format: 1, docs: { 'sessions/old': d } })); A.equal(r.add.length, 1); n.S.applyBackup(r); A.equal(n.S.get('sessions/old').entries[0].target.sets.length, 1);
