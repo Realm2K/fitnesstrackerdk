@@ -652,16 +652,17 @@
     close: () => sheet(null),
   };
   Object.assign(ACT, X.acts);
-  let turned = { at: 0 }, touched = false;
+  let turned = { at: -1e4 }, touched = false;
   addEventListener('click', ev => {
     touched = true;
     if (ev.target.id === 'sheet') return sheet(null);
     const b = ev.target.closest('[data-act]'); if (!b) return;
-    // These bring new buttons to the same place, so the second half of a double tap is not a choice
-    const act = b.dataset.act, now = Date.now(); if (ev.detail && now - turned.at < 400 && Math.hypot(ev.clientX - turned.x, ev.clientY - turned.y) < 44) return;
+    // These bring new buttons to the same place, so the second half of a double tap is not a choice.
+    // timeStamp is when the finger touched, also when drawing the new screen took longer than the double tap
+    const act = b.dataset.act, now = ev.timeStamp; if (ev.detail && now - turned.at < 400 && Math.hypot(ev.clientX - turned.x, ev.clientY - turned.y) < 44) return;
     if (['warm', 'log', 'start', 'resume', 'finish', 'rate', 'skip', 'rest-skip'].includes(act)) turned = { at: now, x: ev.clientX, y: ev.clientY };
     // A double tap must never log the same set twice
-    if (b.dataset.act === 'log') { const t = Date.now(); if (t - (log.t || 0) < 600) return; log.t = t; }
+    if (b.dataset.act === 'log') { const t = ev.timeStamp; if (t - (log.t || -1e4) < 600) return; log.t = t; }
     ACT[b.dataset.act](b.dataset);
   });
   addEventListener('input', ev => { const k = ev.target.dataset && ev.target.dataset.run; if (k && ui.run) ui.run[k] = ev.target.value; });
