@@ -1,6 +1,6 @@
 // Extra screens and lines around the main app: weeks off, "Not today?", your own notes, records as you log, warm-up sets,
 // the month page, exercises that stand still, and a workout you forgot to log. The rules are in engine.js.
-// Saved: meta/notes { ex: { text, at } }, meta/seen { month, stuck: { ex: day } }.
+// Saved: meta/notes { ex: { text, at } }, meta/seen { month, hint: day, stuck: { ex: day } }.
 const Extra = h => {
   const { E, ui, esc, info, low, today, settings, sessions, plan, pain, upNext, moves, fmtDay, amount, planUse, toast, render, sheet, open, start } = h, U = UI;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -17,7 +17,7 @@ const Extra = h => {
   function goalText(total) {
     const S = settings(), r = E.round(total, S); if (!total || !r.full) return null;
     const first = E.counted(sessions(), S)[(r.n - 1) * S.goalSessions], w = first ? Math.floor(E.daysBetween(E.weekStart(first.date), today()) / 7) + 1 : 0;
-    return { title: `${total} sessions. You did it.`, text: `${r.n === 1 ? 'That was the goal you set at the start' : `That was round ${r.n}`}${w && w <= S.goalWeeks ? `, and it took you ${plural(w, 'week')}` : ''}. The next session starts round ${r.n + 1}, in a new colour. Everything you did stays in your history.` };
+    return { title: 'The rack is full.', text: `${total} sessions, you did it. ${r.n === 1 ? 'That was the goal you set at the start' : `That was round ${r.n}`}${w && w <= S.goalWeeks ? `, and it took you ${plural(w, 'week')}` : ''}. The next session starts round ${r.n + 1}, in a new colour. Everything you did stays in your history.` };
   }
 
   // One line at the top of Today, when nothing more important is there
@@ -30,7 +30,8 @@ const Extra = h => {
     const last = E.addMonths(E.month(d), -1);
     return +d.slice(8) <= 7 && seen().month !== last && hadMonth(last) ? `<div class="list">${U.go(`Look back at ${monthName(last)}`, `data-act="month" data-m="${last}"`, 'plan')}</div>` : '';
   }
-  const stillTip = d => { const ex = still(d)[0]; return ex ? stillNote(ex) : ''; };
+  // At most one hint every four weeks here, whatever you answered. The month page has the others.
+  const stillTip = d => { const ex = E.daysBetween(seen().hint || '2000-01-01', d) >= settings().stuckPause && still(d)[0]; return ex ? stillNote(ex) : ''; };
 
   // ---- another day ----
   const later = (nx, d) => nx.date === d && !nx.doneToday ? `<button class="plain" data-act="later" data-key="${esc(nx.workout)}">Not today?</button>` : '';
@@ -63,7 +64,7 @@ const Extra = h => {
 
   // ---- exercises that stand still ----
   const still = d => E.stuck(sessions(), d, settings(), seen().stuck || {}, pain()).filter(ex => planUse(ex).length && LIB[ex]);
-  const stillNote = ex => `<div class="note"><p><b>${esc(info(ex).name)} has stood still for ${settings().stuckAfter} sessions.</b> That happens to everyone. A similar exercise for a few weeks can get it moving again.</p><div class="pair" style="margin-top:10px"><button class="second" data-act="ask-swap-plan" data-ex="${esc(ex)}" data-key="${esc(planUse(ex)[0])}">See swaps</button><button class="second" data-act="stuck-keep" data-ex="${esc(ex)}">Keep it</button></div></div>`;
+  const stillNote = ex => `<div class="note"><p><b>${esc(info(ex).name)} has stood still for ${settings().stuckAfter} sessions.</b> That happens to everyone. A similar exercise for a few weeks can get it moving again.</p><div class="pair" style="margin-top:10px"><button class="second" data-act="stuck-swap" data-ex="${esc(ex)}" data-key="${esc(planUse(ex)[0])}">See swaps</button><button class="second" data-act="stuck-keep" data-ex="${esc(ex)}">Keep it</button></div></div>`;
 
   // ---- month ----
   function viewMonth() {
@@ -81,7 +82,7 @@ const Extra = h => {
       ${x.sets || x.runs ? `<p>${x.kg ? `You lifted <b>${Math.round(x.kg).toLocaleString('en-GB')} kg</b> in total. ` : ''}${x.runs ? `${plural(x.runs, 'run')}, ${x.km} km. ` : ''}${against.length ? `${against.slice(0, 2).join(' and ')} more than in ${name}.` : ''}</p>` : '<p class="soft">Nothing here yet.</p>'}
       ${x.better.length ? `<div class="section"><h2>What got stronger</h2><ul class="lifts">${x.better.slice(0, 6).map(b => `<li><p class="row"><b>${esc(info(b.ex).name)}</b><span class="num">${amount(b.to)}</span></p><p class="small soft">Up from ${amount(b.from)}</p></li>`).join('')}</ul></div>` : ''}
       ${m === now && g.n >= 2 && g.pct >= 1 ? `<div class="section"><h2>Since you started</h2><p><b>About ${g.pct}% stronger</b>, on average over ${g.n} exercises.</p><p class="small soft">An estimate from weight and reps together, for exercises you did at least 3 times.</p></div>` : ''}
-      ${m === now ? still(d).map(stillNote).join('') : ''}
+      ${m === now ? still(d).slice(0, 2).map(stillNote).join('') : ''}
       <div class="pair">${m > first ? go(E.addMonths(m, -1), monthName(E.addMonths(m, -1))) : '<span></span>'}${m < now ? go(E.addMonths(m, 1), monthName(E.addMonths(m, 1))) : ''}</div></div>`;
   }
 
@@ -100,7 +101,8 @@ const Extra = h => {
     extra: () => start(E.EXTRA, 'short', { name: 'Extra workout', entries: E.extra(sessions(), today(), LIB, plan(), settings(), pain()).entries }),
     note: d => sheet({ type: 'note', ex: d.ex }),
     'note-save': d => { const text = document.getElementById('note').value.trim().slice(0, 140); ui.sheet = null; Store.put('meta/notes', { ...Store.get('meta/notes'), [d.ex]: { text, at: new Date().toISOString() } }); toast(text ? 'Note saved' : 'Note removed'); },
-    'stuck-keep': d => { const s = seen(); Store.put('meta/seen', { ...s, stuck: { ...s.stuck, [d.ex]: today() } }); toast('It stays in your plan'); },
+    'stuck-swap': d => { ui.sheet = { type: 'swap', e: null, ex: d.ex, key: d.key, stay: true }; Store.put('meta/seen', { ...seen(), hint: today() }); },
+    'stuck-keep': d => { const s = seen(); Store.put('meta/seen', { ...s, hint: today(), stuck: { ...s.stuck, [d.ex]: today() } }); toast('It stays in your plan'); },
     month: d => { const m = d.m || E.month(today()); ui.view = 'month'; ui.month = m; ui.tab = 'history'; scrollTo(0, 0); render(); if (m < E.month(today()) && (seen().month || '') < m) Store.put('meta/seen', { ...seen(), month: m }); },
     forgot: () => sheet({ type: 'forgot', key: plan().order[0] }),
     'forgot-key': d => sheet({ ...ui.sheet, key: d.key }),
