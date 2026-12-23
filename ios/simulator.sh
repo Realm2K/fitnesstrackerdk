@@ -16,13 +16,16 @@ step() {
   sleep 1; xcrun simctl io "$ID" screenshot "shots/$1.png" >/dev/null 2>&1
   echo "== $1 at $(date -u +%T): $(cat "$DOCS/$1.txt" 2>/dev/null || echo 'FAILED | no answer')"; grep -q '^ok' "$DOCS/$1.txt" 2>/dev/null || FAIL=1
 }
-step today; step exercise; step muscles; step beep; step looks; step workout; rm -f "$DOCS/waiting-alerts.txt" "$DOCS/island-open.txt"
+[ "${1:-}" = live ] || { step today; step exercise; step muscles; step beep; step looks; }; step workout; rm -f "$DOCS/waiting-alerts.txt" "$DOCS/island-open.txt"
 xcrun simctl launch "$ID" com.apple.Preferences >/dev/null; sleep 5
 for _ in $(seq 1 100); do [ -s "$DOCS/waiting-alerts.txt" ] && break; sleep 1; done; echo "== waiting alerts"; cat "$DOCS/waiting-alerts.txt"; echo
 grep -q '| rest | Rest is over |' "$DOCS/waiting-alerts.txt" || { echo "FAILED: no rest alert waiting"; FAIL=1; }
 grep -q '| remind-' "$DOCS/waiting-alerts.txt" || { echo "FAILED: no reminders waiting"; FAIL=1; }
-echo "== live"; cat "$DOCS/live.txt"; echo; grep -q '^active | Workout A | Goblet squat | Set 2 of 3' "$DOCS/live.txt" || { echo "FAILED: the workout is not on the Lock Screen"; FAIL=1; }
+xcrun simctl spawn "$ID" log show --last 4m --style compact --predicate 'process == "liveactivitiesd" OR process == "chronod" OR process BEGINSWITH "TrainingLog" OR eventMessage CONTAINS[c] "traininglog"' 2>/dev/null | tail -4000 > shots/live.log
+cp ~/Library/Logs/DiagnosticReports/TrainingLog* shots/ 2>/dev/null
+echo "== live history"; cat "$DOCS/live-history.txt"; echo; echo "== live"; cat "$DOCS/live.txt"; echo; grep -q '^active | Workout A | Goblet squat | Set 2 of 3' "$DOCS/live.txt" || { echo "FAILED: the workout is not on the Lock Screen"; FAIL=1; }
 shot island; for _ in $(seq 1 30); do [ -f "$DOCS/island-open.txt" ] && break; sleep 0.5; done; for i in 1 2 3 4; do shot island-open-$i; done
+[ "${1:-}" = live ] && { cp "$DOCS"/*.txt shots/; exit $FAIL; }
 # The Lock Screen, if this Mac lets a script use the simulator's menu
 echo "== lock: $(press Lock)"; sleep 4; shot lock-1; echo "== wake: $(press Lock)"; sleep 3; shot lock-2
 sleep 150; shot away; sleep 20

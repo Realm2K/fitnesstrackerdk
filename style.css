@@ -1,5 +1,5 @@
 /* One cream theme on purpose, also when the phone is in dark mode. Edges are drawn with crisp lines and solid steps, never blurry shadows or thin type: easier to read with astigmatism. */
-:root{color-scheme:light;--bg:#fbf4e3;--card:#fffdf6;--ink:#26231d;--soft:#5c5546;--line:#e2d5b8;--edge:#d3c39c;--blue:#1d4f91;--blue-deep:#163e73;--blue-soft:#e3eaef;--gold:#f4cf78;--gold-soft:#fdeec4;--gold-deep:#8a5a00;--ok:#2c6b45;--ok-soft:#dcead9;--warn:#9c3412;--r:18px;
+:root{--half:50vw;color-scheme:light;--bg:#fbf4e3;--card:#fffdf6;--ink:#26231d;--soft:#5c5546;--line:#e2d5b8;--edge:#d3c39c;--blue:#1d4f91;--blue-deep:#163e73;--blue-soft:#e3eaef;--gold:#f4cf78;--gold-soft:#fdeec4;--gold-deep:#8a5a00;--ok:#2c6b45;--ok-soft:#dcead9;--warn:#9c3412;--r:18px;
 --tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232c6b45' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.6 4.6L19 7.5'/%3E%3C/svg%3E");--cross:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239c3412' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -88,7 +88,7 @@ h1+p+.stats{margin-top:14px}
 .switch::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
 [aria-checked=true] .switch{background:var(--ok)}[aria-checked=true] .switch::after{transform:translateX(20px)}
 /* today */
-.rack{margin:0 calc(50% - 50vw) 18px;background:var(--gold);padding:14px max(18px,calc(50vw - 262px)) 14px;border-bottom:3px solid #dcb14e}
+.rack{margin:0 calc(50% - var(--half)) 18px;background:var(--gold);padding:14px max(18px,calc(var(--half) - 262px)) 14px;border-bottom:3px solid #dcb14e}
 .rack svg{display:block;width:100%;height:auto}
 .rackline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:11px}
 .rackline b{font-size:21px;font-weight:800;line-height:1.2}
@@ -143,7 +143,7 @@ h1+p+.stats{margin-top:14px}
 .lift h1{font-size:27px}
 .lift .soft{margin-top:3px}
 .how{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;padding:0;color:var(--blue);font-weight:600;font-size:15px}
-.stage{margin:0 calc(50% - 50vw);background:var(--card);border-bottom:1px solid var(--line);padding:10px max(18px,calc(50vw - 262px)) 0;position:relative}
+.stage{margin:0 calc(50% - var(--half));background:var(--card);border-bottom:1px solid var(--line);padding:10px max(18px,calc(var(--half) - 262px)) 0;position:relative}
 .stage .round{position:absolute;left:14px;top:10px;z-index:2}
 .live{position:relative;aspect-ratio:6/5;width:100%}
 .live .fig,.live canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
@@ -235,4 +235,14 @@ body:not(.working) #toast{top:auto;bottom:calc(80px + env(safe-area-inset-bottom
 .cal .full{color:var(--ok);font-weight:800;font-size:20px}
 .light{margin-top:6px}
 /* On a short screen the reps must stay above the Log button, also with a note and a light set */
-@media(max-height:700px){.own{margin-top:6px;padding:3px 12px;min-height:34px}.light{margin-top:3px}p:has(+.own+.light){display:none}}
+@media(max-height:700px){.own{margin-top:6px;padding:3px 12px;min-height:34px}.light{margin-top:3px}}
+/* undo, and text as large as the iPhone's own setting */
+#toast.undo{pointer-events:auto;display:flex;align-items:center;gap:16px;padding:6px 8px 6px 20px}
+#toast button{min-height:44px;padding:0 16px;border-radius:12px;background:#fffaf0;color:var(--ink);font-weight:800}
+.panel:focus{outline:none}
+#app,#nav,#sheet,#toast{zoom:var(--zoom,1)}
+.rest{min-height:58px}.rest.over{grid-template-columns:1fr}.rest.over button{display:none}
+#toast button{flex:none}
+.large{--half:calc(50vw / var(--zoom))}
+.large .chips{gap:6px}.large .chip{min-width:0;flex:1 1 0;padding:6px 4px;font-size:16px}.large .chip .ico{width:15px}.large .rest{padding-left:10px;gap:5px}.large .rest .t{font-size:27px}.large .rest button{min-width:44px;padding:4px 7px}
+.large .dial{grid-template-columns:62px minmax(0,1fr) 62px}.large .dial small{font-size:14px;margin-left:3px}.large .dial .val{font-size:42px;white-space:nowrap}.large .lift{grid-template-columns:minmax(0,1fr) 84px}
