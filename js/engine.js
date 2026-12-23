@@ -276,7 +276,8 @@ const Engine = (() => {
       return h.length === 3 && h[1].date > since && daysBetween(h[2].date, today) < 14 && dropped(h[2], h[1]) && dropped(h[1], h[0]);
     });
     if (lifts.length >= S.dropLifts) return { kind: 'drop', lifts, reason: `${lifts.length} exercises went down two sessions in a row.` };
-    const m = weeks(all, S), ok = w => (m[w] || 0) >= S.sessionsPerWeek && w > since, cur = weekStart(today);
+    const from = declined > since ? declined : since; // after "Not now" the count starts again
+    const m = weeks(all, S), ok = w => (m[w] || 0) >= S.sessionsPerWeek && w > from, cur = weekStart(today);
     let n = ok(cur) ? 1 : 0; for (let w = addDays(cur, -7); ok(w); w = addDays(w, -7)) n++;
     return n >= S.easierAfterWeeks ? { kind: 'weeks', weeks: n, reason: `${n} steady weeks in a row.` } : null;
   }
