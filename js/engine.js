@@ -171,7 +171,7 @@ const Engine = (() => {
 
     // Back towards the weights from before a break
     if (t.pre) {
-      const next = did.map((s, i) => { const p = t.pre[i] || t.pre[t.pre.length - 1]; return s.kg < p.kg ? { kg: Math.min(p.kg, up(s.kg)), reps: Math.max(S.floorReps, Math.min(p.reps - 2, 12)), min: S.afterJumpReps } : { ...s, min: s.reps }; });
+      const next = did.map((s, i) => { const p = t.pre[i] || t.pre[t.pre.length - 1]; return s.kg < p.kg ? { kg: Math.min(p.kg, up(s.kg)), reps: Math.max(S.afterJumpReps, Math.min(p.reps, Math.max(S.floorReps, Math.min(p.reps - 2, 12)))), min: S.afterJumpReps } : { ...s, min: least(s.reps, S) }; });
       if (next.some((s, i) => s.kg !== did[i].kg)) {
         const done = next.every((s, i) => s.kg >= (t.pre[i] || t.pre[t.pre.length - 1]).kg);
         return out('return', next, done ? `Back to ${kgText(next)}, where you were before the break.` : `Working back up after the break.`, done ? {} : { pre: t.pre });
@@ -180,6 +180,9 @@ const Engine = (() => {
 
     if (t.kind === 'start' && last.rating === 'easy' && did.every(s => s.kg >= 10 && s.kg < TOP))
       return out('start', did.map(s => ({ kg: up(s.kg), reps: Math.max(s.reps, S.afterJumpReps), min: S.afterJumpReps })), `The starting guess felt easy, so 2 kg more.`);
+
+    // Sets you left out last time keep the target they had
+    const tail = t.sets && did.length < t.sets.length && did.every((s, i) => s.kg === t.sets[i].kg) ? t.sets.slice(did.length) : [];
 
     // Ready for the next weight?
     const kgs = did.map(s => s.kg), lo = Math.min(...kgs), hi = Math.max(...kgs);
@@ -192,16 +195,18 @@ const Engine = (() => {
         if (lo >= 16) return out('up', did.map(jumpSet), `You reached ${ceil(lo, S)} reps on every set. All sets go up to ${up(lo)} kg; ${S.afterJumpReps} good reps is fine.`);
         return out('up', did.map((s, i) => i === 0 ? jumpSet(s) : { ...s, min: S.floorReps }), `You reached ${ceil(lo, S)} reps on every set. First set goes up to ${up(lo)} kg; ${S.afterJumpReps} good reps is fine.`);
       }
-      // Part-way: some sets are on the new weight, the rest still at the top of the old one
-      if (hi - lo === 2 && lo <= 14 && did.every(s => s.kg === hi ? s.reps >= S.floorReps : full(s))) {
-        const i = kgs.indexOf(lo);
-        return out('up', did.map((s, j) => j === i ? { kg: hi, reps: afterJump(s.kg, s.reps, hi, S), min: S.afterJumpReps } : { ...s, min: Math.min(s.reps, S.floorReps) }), `The ${hi} kg sets went well, so one more set moves up.`);
+      // Different weights: part-way to the next one, or you chose them yourself. The lightest sets follow the heavier ones.
+      if (lo < hi && did.every(s => full(s) || (s.kg === hi && s.reps >= S.floorReps))) {
+        const i = kgs.indexOf(lo), move = (s, j) => lo >= 16 ? s.kg === lo : j === i;
+        return out('up', [...did.map((s, j) => move(s, j) ? { kg: up(s.kg), reps: afterJump(s.kg, s.reps, up(s.kg), S), min: S.afterJumpReps } : { ...s, min: Math.min(s.reps, S.floorReps) }), ...tail],
+          lo >= 16 ? `Every set went well, so the ${lo} kg sets go up to ${up(lo)} kg.` : hi - lo === 2 ? `The ${hi} kg sets went well, so one more set moves up.` : `Every set went well, so the first ${lo} kg set goes up to ${up(lo)} kg.`);
       }
     }
     // Otherwise add reps
     const add = last.rating === 'easy' ? S.addRepsEasy : S.addReps;
     const next = did.map(s => ({ kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps, Math.min(ceil(s.kg, S), s.reps + add)), min: lo < hi && s.kg === hi ? S.afterJumpReps : least(s.reps, S) }));
-    return out('reps', next, last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `Same weight, ${add} more rep${add > 1 ? 's' : ''} than last time.`, keep);
+    const all3 = [...next, ...tail], more = fit(all3, nSets).some((s, i) => s.reps > (did[i] || did[did.length - 1]).reps);
+    return out('reps', all3, !more ? `Same again. With ${ceil(lo, S)} reps on every set, the weight goes up.` : last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `Same weight, ${add} more rep${add > 1 ? 's' : ''} than last time.`, keep);
   }
 
   // ---- phases, streak and goal ----

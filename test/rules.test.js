@@ -135,6 +135,23 @@ test('an exercise you left out for 4 weeks while training on starts where you le
   let t = next(h, '2027-02-04'); A.equal(t.kind, 'repeat'); A.deepEqual([kg(t), reps(t)], [[14, 14, 14], [15, 15, 15]]); A.match(t.reason, /^Last done 4 weeks ago/);
   A.deepEqual(reps(E.suggest('push-up', h, '2027-02-04', 3, S)), [12, 12, 12]); A.equal(next(h.slice(0, 3), '2027-01-25').kind, 'up');
 });
+
+test('sets with different weights never get stuck: the lightest ones follow', () => {
+  const t = (w, r) => next([ses('2027-01-04', [en(G, w, r)])], '2027-01-11');
+  A.deepEqual(kg(t([10, 12, 14], [15, 15, 15])), [12, 12, 14]); A.deepEqual(kg(t([18, 16, 16], [12, 12, 12])), [18, 18, 18]); A.deepEqual(kg(t([20, 16, 16], [9, 12, 12])), [20, 18, 18]);
+  A.deepEqual(kg(t([18, 16, 16], [12, 12, 11])), [18, 16, 16]);
+});
+test('stopping after one set of the new weight does not move the other sets up', () => {
+  const up1 = T(0, [9, 15, 15], 6, 'up'); up1.target.sets.forEach((s, i) => s.kg = i ? 14 : 16);
+  const t = next([ses('2027-01-04', [en(G, 14, [15, 15, 15])]), ses('2027-01-11', [en(G, [16], [9], up1), en('db-squat', 10, [8, 8])])], '2027-01-18'); A.deepEqual(kg(t), [16, 14, 14]); A.deepEqual(reps(t), [10, 15, 15]);
+});
+test('never promises more reps when the target is the same', () => {
+  const t = next([ses('2027-01-04', [en(G, 16, [12, 12, 11])])], '2027-01-11', 2); A.deepEqual(reps(t), [12, 12]); A.equal(t.reason, 'Same again. With 12 reps on every set, the weight goes up.');
+});
+test('back at the old weight after a break never asks for more reps than you had there', () => {
+  const h = [ses('2027-01-04', [en(G, 20, [6, 6, 6])])]; let t = next(h, '2027-01-20'); h.push(ses('2027-01-20', [en(G, 18, [8, 8, 8], { target: { ...t, sets: [0, 1, 2].map(() => ({ kg: 18, reps: 8, min: 6 })) } })]));
+  t = next(h, '2027-01-27'); A.equal(t.kind, 'return'); A.deepEqual([kg(t), reps(t)], [[20, 20, 20], [6, 6, 6]]);
+});
 // ---- swapping and pain ----
 const { LIB, GROUPS } = require('../js/library.js');
 test('library is complete', () => { A.deepEqual(Object.keys(LIB).sort(), Object.keys(EXERCISES).sort()); for (const [k, l] of Object.entries(LIB)) { A.ok(GROUPS[l.group], k); A.ok(l.cues.length >= 3 && l.cues.length <= 4 && l.mistakes.length >= 2 && l.setup && l.easier && l.harder && l.main.length && l.why, k); A.ok(LADDER.includes(EXERCISES[k].start), k); } });
