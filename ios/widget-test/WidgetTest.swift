@@ -55,8 +55,9 @@ final class WidgetTest: XCTestCase {
         let before = pid
         // Slow Macs take the tap on "Edit" for a tap on what is still moving under it, so this has a few tries
         for turn in 0..<4 {
-            XCUIDevice.shared.press(.home); sleep(3)
-            if !home.buttons["Edit"].firstMatch.exists { hold("Files"); press(["Edit Home Screen"]); sleep(10) }
+            // Twice: the first leaves an app, the second goes to the first page, where Settings is
+            XCUIDevice.shared.press(.home); sleep(3); XCUIDevice.shared.press(.home); sleep(3)
+            if !home.buttons["Edit"].firstMatch.exists { hold("Settings"); press(["Edit Home Screen"]); sleep(10) }
             press(["Edit"]); if home.buttons["Add Widget"].firstMatch.waitForExistence(timeout: 10) { break }
             note("no-menu-\(turn)")
         }
