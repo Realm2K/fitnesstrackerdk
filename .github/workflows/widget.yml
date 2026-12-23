@@ -1,7 +1,7 @@
 name: Home Screen widget
 # Puts the widget on the Home Screen of a simulator with a robot finger, and reads what it says. Pictures on branches widget-shots-home, -home-older and -plain.
 on:
-  push: { branches: [test, claude/project-thread-9glltb], paths-ignore: ['**.md'] }
+  push: { branches: [test], paths-ignore: ['**.md'] }
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: 'widget-${{ github.ref_name }}', cancel-in-progress: true }
@@ -27,7 +27,7 @@ jobs:
       - run: ios/widget.sh ${{ matrix.part }}
       - name: Put the pictures on branch "widget-shots-...", one commit, replaced every time
         if: always()
-        env: { PART: "${{ matrix.name }}${{ startsWith(github.ref_name, 'claude/') && '-try' || '' }}" } # a try-out never replaces the pictures of branch test
+        env: { PART: '${{ matrix.name }}' }
         run: |
           cd /tmp/widget-shots && git init -q -b widget-shots-$PART && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
