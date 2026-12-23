@@ -260,6 +260,7 @@
   function finish(s) {
     edit(s.id, x => { const at = x.entries.flatMap(e => e.sets.map(s => s.at || '')).sort().pop(), old = at && Date.now() - Date.parse(at) > 36e5; x.status = 'done'; x.endedAt = old ? at : new Date().toISOString(); x.rest = null; x.draft = null; });
     letSleep(); ui.view = 'finish'; ui.id = s.id; ui.focus = null; ui.sheet = null; scrollTo(0, 0); render(); Store.flush();
+    if (Phone.on) Phone.backup(today().slice(0, 7), Store.exportAll());
   }
   function viewFinish(s) {
     const S = settings(), all = sessions(), ok = E.counts(s, S), total = E.counted(all, S).length, recs = E.records(s, all), nx = upNext(), ph = E.phase(all, today(), S), st = E.streak(all, today(), S);

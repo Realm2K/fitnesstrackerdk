@@ -30,6 +30,7 @@ put; step restart; echo "== live after the restart"; cat "$DOCS/live-after-resta
 echo "== shown while away (in the background since $(cat "$DOCS/background-at.txt"))"; cat "$DOCS/delivered-before-restart.txt"; echo
 grep -q '| rest | Rest is over |' "$DOCS/delivered-before-restart.txt" || { echo "FAILED: the rest alert never came"; FAIL=1; }
 grep -q '1 set logged' "$DOCS/restart.txt" || { echo "FAILED: the set is gone"; FAIL=1; }
-step settings; step finish; echo "== live after finishing (should be empty)"; cat "$DOCS/live-after-finish.txt"
+step settings; step finish; echo "== backup for the Files app"; ls -la "$DOCS"/training-backup-*.json || { echo "FAILED: no backup"; FAIL=1; }
+ echo "== live after finishing (should be empty)"; cat "$DOCS/live-after-finish.txt"
 grep -q '^active' "$DOCS/live-after-finish.txt" && { echo "FAILED: still on the Lock Screen after finishing"; FAIL=1; }
 cp "$DOCS"/*.txt shots/; exit $FAIL

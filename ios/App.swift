@@ -66,11 +66,20 @@ enum Files {
         try Data(text.utf8).write(to: u, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
     static func load(_ collection: String) throws -> [[String]] {
+        // A file that can't be read makes the whole call fail: js/store.js writes nothing before it has seen everything
         try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil).compactMap { u in
-            guard u.pathExtension == "json", let path = u.deletingPathExtension().lastPathComponent.removingPercentEncoding, path.hasPrefix(collection + "/"),
-                  let text = try? String(contentsOf: u, encoding: .utf8) else { return nil }
-            return [String(path.dropFirst(collection.count + 1)), text]
+            guard u.pathExtension == "json", let path = u.deletingPathExtension().lastPathComponent.removingPercentEncoding, path.hasPrefix(collection + "/") else { return nil }
+            return [String(path.dropFirst(collection.count + 1)), String(decoding: try Data(contentsOf: u), as: UTF8.self)]
         }
+    }
+}
+
+extension Files {
+    // In the folder the Files app shows. Earlier months stay as they are.
+    static func backup(_ month: String, _ text: String) throws {
+        guard month.range(of: "^\\d{4}-\\d\\d$", options: .regularExpression) != nil else { throw CocoaError(.fileWriteInvalidFileName) }
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        try Data(text.utf8).write(to: docs.appendingPathComponent("training-backup-\(month).json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 }
 
@@ -204,6 +213,8 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
             do { try Files.save(path, text); reply(true, nil) } catch { reply(nil, error.localizedDescription) }
         case "load":
             do { reply(try Files.load(m["collection"] as? String ?? ""), nil) } catch { reply(nil, error.localizedDescription) }
+        case "backup":
+            do { try Files.backup(m["month"] as? String ?? "", m["text"] as? String ?? ""); reply(true, nil) } catch { reply(nil, error.localizedDescription) }
         case "alerts": Alerts.state { reply($0, nil) }
         case "ask":
             Alerts.center.requestAuthorization(options: [.alert, .sound]) { _, _ in Alerts.state { reply($0, nil) } }
