@@ -17,9 +17,14 @@ final class WidgetTest: XCTestCase {
         }
         note("no-" + names[0]); XCTFail("no button \(names)")
     }
-    func says(_ text: String, _ seconds: Double = 40) -> XCUIElement {
+    // The new widget can land on the first or the second page
+    @discardableResult func look(for text: String) -> XCUIElement {
         let x = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
-        XCTAssertTrue(x.waitForExistence(timeout: seconds), "the Home Screen never said \(text)")
+        for turn in 0..<8 {
+            if x.waitForExistence(timeout: 8) && x.isHittable { return x }
+            if turn % 2 == 0 { home.swipeLeft() } else { home.swipeRight() }
+        }
+        note("never-said"); XCTFail("the Home Screen never said \(text)")
         return x
     }
 
@@ -34,12 +39,13 @@ final class WidgetTest: XCTestCase {
         let search = home.searchFields.firstMatch; XCTAssertTrue(search.waitForExistence(timeout: 15)); search.tap(); search.typeText("Training"); sleep(3); note("found")
         let mine = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Training log' AND elementType != %d", XCUIElement.ElementType.icon.rawValue)).allElementsBoundByIndex.last { $0.isHittable }
         XCTAssertNotNil(mine, "the widget is not in the gallery"); mine?.tap(); sleep(3); note("chosen")
-        press(["Add Widget", " Add Widget"]); sleep(2); press(["Done"]); sleep(3); note("added")
-        _ = says("exercises, about"); note("next-workout")
+        press(["Add Widget", " Add Widget"]); sleep(3)
+        if home.buttons["Done"].firstMatch.exists { home.buttons["Done"].firstMatch.tap(); sleep(2) }
+        look(for: "exercises, about"); note("next-workout")
 
         // A workout is started in the app: the widget has to change by itself
-        app.launchArguments = ["-selftest", "workout"]; app.launch(); sleep(25); XCUIDevice.shared.press(.home)
-        let open = says("Still open", 60); note("still-open")
+        app.launchArguments = ["-selftest", "workout"]; app.launch(); sleep(25); XCUIDevice.shared.press(.home); sleep(2)
+        let open = look(for: "Still open"); note("still-open")
         open.tap(); XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20)); sleep(3); note("tapped")
     }
 }
