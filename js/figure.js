@@ -7,11 +7,11 @@ const Figure = (() => {
   const live = (id, t, turn, label = '') => `<div class="live${turn ? ' turn' : ''}" data-live="${id}" data-t="${t}"${turn ? ` tabindex="0" role="img" aria-label="${label}. Drag to turn."` : ' aria-hidden="true"'}>${still(id, t === 1 ? 1 : 0, 'now')}</div>`;
   const map = (colors, attrs = '') => `<div class="live map turn" tabindex="0" role="img" ${attrs} data-map='${JSON.stringify(colors)}'>${flat(id => colors[id])}</div>`;
 
-  // One repetition: lowering is slower than lifting, with a short stop at each end
-  const lower = 1700, lift = 1000, stop = 450, all = lower + lift + 2 * stop;
+  // One repetition: two seconds down, one up, with a short stop at each end. Exercises that ask for a pause (hold, in ms) show it.
+  const lower = 2000, lift = 1100, stop = 450, all = id => lower + lift + stop + (Moves.LIST[id].hold || stop);
   function phase(id, ms) {
-    const x = ms % all, e = k => (1 - Math.cos(Math.PI * k)) / 2, a = Moves.LIST[id].first === 'lower' ? lower : lift, b = all - 2 * stop - a;
-    return x < stop ? 0 : x < stop + a ? e((x - stop) / a) : x < 2 * stop + a ? 1 : 1 - e((x - 2 * stop - a) / b);
+    const x = ms % all(id), e = k => (1 - Math.cos(Math.PI * k)) / 2, m = Moves.LIST[id], a = m.first === 'lower' ? lower : lift, b = lower + lift - a, end = stop + a + (m.hold || stop);
+    return x < stop ? 0 : x < stop + a ? e((x - stop) / a) : x < end ? 1 : 1 - e((x - end) / b);
   }
 
   let view = null, canvas = null, off = false, shown = '', setUp = '', what = '', turn = 0, colors = '', loading = false, started = 0, lost = 0, back = false;
@@ -36,7 +36,7 @@ const Figure = (() => {
     const box = el.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight || !box.width) return;
     const id = el.dataset.live, is = id || 'map'; if (what !== is) { what = is; turn = 0; started = now; }
     if (!id && !Stage3D.View.atlas) { if (!loading) { loading = true; Stage3D.atlas().catch(() => { off = true; }).finally(() => { loading = false; }); } return; }
-    const w = Math.round(box.width), h = Math.round(box.height), px = Math.min(devicePixelRatio || 1, w < 200 ? 3 : 2), mode = el.dataset.t, t = !id ? 0 : mode === 'move' ? phase(id, now - started) : +mode, side = mode === 'move' && Math.floor((now - started) / all) % 2 ? -1 : 1;
+    const w = Math.round(box.width), h = Math.round(box.height), px = Math.min(devicePixelRatio || 1, w < 200 ? 3 : 2), mode = el.dataset.t, t = !id ? 0 : mode === 'move' ? phase(id, now - started) : +mode, side = mode === 'move' && Math.floor((now - started) / all(id)) % 2 ? -1 : 1;
     const key = [is, t, side, turn, w, h, px, el.dataset.map].join(); if (key === shown && canvas.parentNode === el) return;
     if (canvas.parentNode !== el) el.append(canvas);
     const size = [w, h, px].join(); if (canvas.dataset.size !== size) { canvas.dataset.size = size; view.size(w, h, px); }
@@ -61,6 +61,6 @@ const Figure = (() => {
     return `<svg viewBox="-56 -2 216 220" ${attrs}>` + side(0, el('front', 21, 40, 6, 7, 20) + el('side', 29, 44, 4.6, 8.5, -12) + el('chest', 9.5, 51, 9, 8) + el('biceps', 32, 63, 4.8, 9, -12) + arms + `<rect x="-8" y="62" width="16" height="33" rx="6" fill="${fill('core')}"/>` + el('quads', 11, 126, 8, 19, -2), 'Front')
       + side(104, `<path d="M0 36L17 44L11 74L0 80L-11 74L-17 44Z" fill="${fill('back')}" stroke-linejoin="round"/><rect x="-8" y="82" width="16" height="11" rx="4" fill="${fill('lower')}"/>` + el('rear', 23.5, 41, 7, 6, 25) + el('triceps', 31.5, 61, 4.8, 10, -12) + arms + el('glutes', 9, 104, 8.6, 8.5) + el('hams', 11.5, 131, 7.6, 16) + el('calves', 12, 166, 6, 13), 'Back') + '</svg>';
   }
-  return { thumb, still, live, map, phase, tick, state: () => ({ on: !!view && !off, shown, shadows: view ? view.shadows : null, lost }) };
+  return { thumb, still, live, map, phase, rep: all, tick, state: () => ({ on: !!view && !off, shown, shadows: view ? view.shadows : null, lost }) };
 })();
 if (typeof module !== 'undefined') module.exports = Figure;

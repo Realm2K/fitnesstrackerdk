@@ -13,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --test test/rules.test.js test/figure.test.js
+      - run: node --test --test-force-exit test/store.test.js
       - run: node test/form.test.js
   # GitHub is short of Apple silicon Macs, so the Intel ones do the work
   ipa:
