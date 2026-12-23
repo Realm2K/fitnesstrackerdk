@@ -46,13 +46,14 @@ const EXERCISES = {
   'dead-bug':         { name: 'Dead bug', load: 'body', perSide: true, start: 6, rest: 'short', cue: 'Lower back stays on the floor. Opposite arm and leg, slowly.' },
 };
 
+// Bench press and lateral raise have 4 sets: nothing else in the week trains the chest and the side of the shoulders (RESEARCH.md).
 // "pair" joins two exercises that alternate set by set.
 const DEFAULT_PLAN = {
   v: 1,
   workouts: {
     A: { name: 'Workout A', day: 0, items: [
-      { ex: 'goblet-squat', sets: 3 }, { ex: 'db-bench-press', sets: 3 }, { ex: 'one-arm-row', sets: 3 },
-      { ex: 'romanian-deadlift', sets: 3 }, { ex: 'lateral-raise', sets: 3 } ] },
+      { ex: 'goblet-squat', sets: 3 }, { ex: 'db-bench-press', sets: 4 }, { ex: 'one-arm-row', sets: 3 },
+      { ex: 'romanian-deadlift', sets: 3 }, { ex: 'lateral-raise', sets: 4 } ] },
     B: { name: 'Workout B', day: 3, items: [
       { ex: 'bulgarian-split-squat', sets: 3 }, { ex: 'seated-shoulder-press', sets: 3 }, { ex: 'two-arm-row', sets: 3 },
       { ex: 'db-hip-thrust', sets: 3 }, { ex: 'db-curl', sets: 3, pair: 'arms' }, { ex: 'overhead-triceps', sets: 3, pair: 'arms' } ] },
@@ -68,7 +69,7 @@ const DEFAULT_SETTINGS = {
   startReps: 8, floorReps: 8, afterJumpReps: 6, addReps: 1, addRepsEasy: 3,
   leftEasy: 4, leftGood: 2, spareReps: 3, // good reps left that Easy and Good stand for, and how far past the target the last set counts as easy
   comebackDays1: 14, comebackPct1: 10, comebackDays2: 28, comebackPct2: 20,
-  comebackExtra: 100, // when rounding down cuts more than the percentage plus this many points, keep the weight and do fewer reps. 100 = always round down
+  comebackExtra: 15, // when rounding down cuts more than the percentage plus this many points, keep the weight and do fewer reps. 100 = always round down
   shortExercises: 3, shortSets: 2, midMinutes: 30, fullMinutes: 45, fewChanges: 1, minSetsToCount: 3,
   sessionsPerWeek: 2, goalSessions: 16, goalWeeks: 8,
   easyWeekFrom: 3, easyWeekTo: 4, easyWeekSets: 2, // weeks 3 and 4 are short on purpose: at most this many sets per exercise

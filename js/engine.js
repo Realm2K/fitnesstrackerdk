@@ -173,11 +173,11 @@ const Engine = (() => {
     if (cb) {
       const pre = t.pre || beforePain(hist) || last.sets.map(s => ({ kg: s.kg, reps: s.reps }));
       // A second break soon after the first starts from the weight before the first one, so breaks don't add up. Never more than last time.
-      const from = last.sets.map((s, i) => t.pre && t.why !== 'pain' && !wasBad(last) ? { kg: Math.max(s.kg, (t.pre[i] || t.pre[t.pre.length - 1]).kg) } : s);
+      const from = last.sets.map((s, i) => t.pre && t.why !== 'pain' && !wasBad(last) ? { kg: Math.max(s.kg, (t.pre[i] || t.pre[t.pre.length - 1]).kg), reps: (t.pre[i] || t.pre[t.pre.length - 1]).reps } : s);
       const n = nSets > 2 ? nSets - 1 : nSets;
       const sets = last.sets.map((s, i) => { const r = Math.max(S.floorReps, Math.min(12, s.reps)); const kg = Math.min(s.kg, roundDown(from[i].kg * (1 - cb.pct / 100)));
         // On light dumbbells one step down can be half the weight. Then fewer reps do the same job: 1 rep is about 3% of your strength.
-        if (100 - kg / s.kg * 100 > cb.pct + S.comebackExtra) { const f = Math.max(S.afterJumpReps, Math.min(12, s.reps - Math.round(cb.pct * .3))); return { kg: s.kg, reps: f, min: Math.min(f, S.afterJumpReps) }; }
+        if (100 - kg / s.kg * 100 > cb.pct + S.comebackExtra) { const f = Math.max(S.afterJumpReps, Math.min(12, s.reps, from[i].reps - Math.round(cb.pct * .3))); return { kg: s.kg, reps: f, min: Math.min(f, S.afterJumpReps) }; }
         return { kg, reps: r, min: Math.min(r, S.afterJumpReps) }; });
       return { kind: 'comeback', sets: fit(sets, n), pre, reason: comebackText(cb, from, last.sets, sets, n < nSets) };
     }
@@ -221,7 +221,9 @@ const Engine = (() => {
     // Back towards the weights from before a break, or before pain that is over
     const old = beforePain(hist), pre = old || t.pre, why = old ? 'pain' : t.why;
     if (pre) {
-      const next = did.map((s, i) => { const p = pre[i] || pre[pre.length - 1]; return s.kg < p.kg ? { kg: Math.min(p.kg, up(s.kg)), reps: Math.max(S.afterJumpReps, Math.min(p.reps, Math.max(S.floorReps, Math.min(p.reps - 2, 12)))), min: S.afterJumpReps } : { kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps), min: least(s.reps, S) }; });
+      const next = did.map((s, i) => { const p = pre[i] || pre[pre.length - 1]; return s.kg < p.kg ? { kg: Math.min(p.kg, up(s.kg)), reps: Math.max(S.afterJumpReps, Math.min(p.reps, Math.max(S.floorReps, Math.min(p.reps - 2, 12)))), min: S.afterJumpReps } : { kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps, s.kg === p.kg ? Math.min(p.reps, s.reps + S.addRepsEasy) : 0), min: least(s.reps, S) }; });
+      // Same weight as before the break: only the reps have to come back
+      if (next.every((s, i) => s.kg === did[i].kg) && next.some((s, i) => s.reps > did[i].reps)) return out('return', next, 'Same weight, working the reps back up after the break.', next.some((s, i) => s.reps < (pre[i] || pre[pre.length - 1]).reps) ? { pre, ...(why ? { why } : {}) } : {});
       if (next.some((s, i) => s.kg !== did[i].kg)) {
         const done = next.every((s, i) => s.kg >= (pre[i] || pre[pre.length - 1]).kg), then = why === 'pain' ? 'pain' : 'break';
         return out('return', next, done ? `Back to ${kgText(next)}, where you were before the ${then}.` : `Working back up after the ${then}.`, { ...(done ? {} : { pre }), ...(why ? { why } : {}) });
@@ -528,7 +530,7 @@ const Engine = (() => {
         const ex = FIRST[key].find(k => lib[k].group === g && !taken.includes(k) && (bench || !needsBench.includes(k))) || pick(g, taken);
         if (!ex) continue;
         taken.push(ex); used[ex] = (used[ex] || 0) + 1;
-        items.push({ ex, sets: goal === 'habit' ? 2 : goal === 'strength' && items.length < 2 ? 4 : 3 });
+        items.push({ ex, sets: goal === 'habit' ? 2 : (goal === 'strength' && items.length < 2) || (goal === 'muscle' && days.length < 3 && ['chest', 'side'].includes(g)) ? 4 : 3 });
       }
       // 15 minutes is the same as the short version: three exercises, 2 sets each
       if (time <= 15) items.splice(0, items.length, ...items.slice(0, S.shortExercises).map(x => ({ ...x, sets: Math.min(x.sets, S.shortSets) })));

@@ -11,6 +11,8 @@ The short version: growth comes from enough hard sets, each ending close to your
 | Last set | Same target | May go past it, 1 rep left (2 on presses) | Shows what you can do without an extra question. 3 reps past the target counts as easy. |
 | Sets with uneven reps | Each set 1 more rep | Earlier sets first catch up with a better later set | A later, more tired set shows what the earlier ones can do. |
 | Reps expected at a new weight | From the dumbbell alone | Your own body counts too | 2 kg more is little in a squat, where most of you is lifted, and a lot in a lateral raise. |
+| Bench press and lateral raise | 3 sets | 4 sets | Counting a helping muscle as half a set, about 4 sets a week is the least that gives a measurable effect, and 5 to 10 the most efficient range [10]. Chest and side shoulders got 3 (glutes 12, back 7.5, legs and arms 6). Workout A stays under 45 minutes. |
+| Light weights after a break | Always rounded down, so 4 kg became 2 kg | Same weight, 3 or 6 fewer reps, when rounding would cut over 15 points more than the 10% or 20% | Half the weight is far more than a break costs [13, 14]. 1 rep is about 3% of your strength. |
 | Rest after small lifts | 60 s | 75 s | A small advantage above 60 s, none clear beyond 90 s [4]. |
 
 ## Kept, because the research agrees
@@ -21,10 +23,6 @@ The short version: growth comes from enough hard sets, each ending close to your
 - **Lighter weeks 3 and 4, and never a forced easier week.** They are there for the habit. A full week off in the middle of nine did not help growth [11].
 - **Slow lowering only when a weight is too light or the next too heavy.** Tempo by itself makes hardly any difference [12]. It just makes a light weight harder.
 - **Breaks cost little.** Up to 4 weeks off showed no clear strength loss, on thin evidence [13], and after 10 weeks off muscle came back quickly [14].
-
-## Suggested, not switched on
-- **A fourth set for bench press and lateral raise.** Counting a helping muscle as half a set, about 4 sets a week is the least that gives a measurable effect, and 5 to 10 the most efficient range [10]. The starting plan gives chest 3 and side shoulders 3 (glutes 12, back 7.5, legs and arms 6).
-- **After a break, keep a light weight and do fewer reps** when rounding down would cut far more than planned (4 to 2 kg is half). `comebackExtra: 15` turns it on.
 
 ## How sure is this
 - Made-up lifters, not people, checked the rules: 200 per exercise, with a strength and body the app does not know. Sets ending 0 to 4 reps from the limit went from 74% to 88% in the first 8 weeks and from 83% to 92% over 24. The lifters follow the same strength formula as the app, so real life will be messier.
