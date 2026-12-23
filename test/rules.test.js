@@ -9,9 +9,10 @@ const G = 'goblet-squat', next = (h, d, sets = 3) => E.suggest(G, h, d, sets, S)
 const kg = t => t.sets.map(s => s.kg), reps = t => t.sets.map(s => s.reps);
 
 test('first time gives a guess at 8 reps', () => { const t = next([], '2027-01-04'); A.equal(t.kind, 'start'); A.deepEqual(reps(t), [8, 8, 8]); });
-test('Good adds one rep, Easy adds two, never past the ceiling', () => {
+test('Good adds one rep, Easy adds three, never past the ceiling', () => {
   A.deepEqual(reps(next([ses('2027-01-04', [en(G, 14, [10, 10, 9])])], '2027-01-11')), [11, 11, 10]);
-  A.deepEqual(reps(next([ses('2027-01-04', [en(G, 14, [10, 10, 14], { rating: 'easy' })])], '2027-01-11')), [12, 12, 15]);
+  A.deepEqual(reps(E.suggest('db-bench-press', [ses('2027-01-04', [en('db-bench-press', 14, [9, 9, 9], { rating: 'easy' })])], '2027-01-11', 3, S)), [12, 12, 12]);
+  A.deepEqual(reps(E.suggest('db-bench-press', [ses('2027-01-04', [en('db-bench-press', 14, [9, 9, 14])])], '2027-01-11', 3, S)), [14, 14, 14]);
 });
 test('ceilings: 20 at 8 kg, 15 at 10-14, 12 at 16+', () => { A.deepEqual([2, 8, 10, 14, 16, 32].map(k => E.ceil(k, S)), [20, 20, 15, 15, 12, 12]); });
 test('16+ moves every set together', () => { const t = next([ses('2027-01-04', [en(G, 16, [12, 12, 12])])], '2027-01-11'); A.deepEqual(kg(t), [18, 18, 18]); A.ok(reps(t).every(r => r >= 6)); });
@@ -209,6 +210,39 @@ test('outgrown: slower, then a pause where it is hard, then a named harder exerc
   A.deepEqual(tips(G), ['Take 3 seconds to lower each rep.', 'Pause 2 seconds at the bottom and keep the slow lowering.', 'Time to swap to dumbbell squat, which is harder.']);
   A.match(tips('one-arm-row')[1], /^Hold 2 seconds at the top/); A.match(tips('push-up')[2], /dumbbell bench press/);
   for (const [k, x] of Object.entries(EXERCISES)) { A.ok(!x.then || (EXERCISES[x.then] && x.then !== k), k); A.ok(tips(k).length >= 2, k); }
+});
+// ---- effort: sets close enough to the limit to grow (RESEARCH.md) ----
+test('Easy goes up to the next weight early, but only if that still leaves a normal set', () => {
+  const t = (ex, w, r, o = { rating: 'easy' }) => E.suggest(ex, [ses('2027-01-04', [en(ex, w, r, o)])], '2027-01-11', 3, S), B = 'db-bench-press';
+  let x = t(G, 14, [10, 10, 10]); A.equal(x.kind, 'up'); A.deepEqual(kg(x), [16, 16, 16]); A.match(x.reason, /^It felt easy, so all sets go up to 16 kg/); A.ok(reps(x).every(r => r >= 8 && r <= 10));
+  x = t(B, 12, [9, 9, 9]); A.deepEqual([kg(x), reps(x)], [[12, 12, 12], [12, 12, 12]], 'a big step for the arms: more reps first'); A.deepEqual(kg(t(B, 12, [13, 13, 13])), [14, 14, 14]);
+  A.deepEqual(kg(t('lateral-raise', 4, [12, 12, 12])), [4, 4, 4]); A.deepEqual(kg(t(G, 32, [10, 10, 10])), [32, 32, 32]); A.deepEqual(kg(t(G, 14, [10, 10, 10], { rating: 'good' })), [14, 14, 14]);
+});
+test('a last set well past its target counts as easy, unless it was Too hard or another weight', () => {
+  const o = { ...T(14, [9, 9, 9], 8) }, t = (r, more = {}) => next([ses('2027-01-04', [en(G, 14, r, { ...o, ...more })])], '2027-01-11');
+  let x = t([9, 9, 13]); A.deepEqual(kg(x), [16, 16, 16]); A.match(x.reason, /reps to spare on the last set/); A.equal(t([9, 9, 13], { rating: 'hard' }).kind, 'repeat');
+  x = t([9, 9, 11]); A.deepEqual([kg(x), reps(x)], [[14, 14, 14], [11, 11, 11]]); A.match(x.reason, /the others catch up/);
+  A.deepEqual(reps(next([ses('2027-01-04', [en(G, 12, [9, 9, 9], o)])], '2027-01-11')), [10, 10, 10]);
+});
+test('after a jump the reps fit the exercise: a squat lifts you as well, a lateral raise hardly', () => {
+  const t = (ex, w, r) => reps(E.suggest(ex, [ses('2027-01-04', [en(ex, w, [r, r, r])])], '2027-01-11', 3, S))[0];
+  A.equal(t(G, 16, 12), 10); A.equal(t('db-bench-press', 16, 12), 7); A.equal(t('lateral-raise', 4, 20), 7); A.equal(t('lateral-raise', 2, 20), 6);
+  for (const [k, x] of Object.entries(EXERCISES)) A.ok(x.load === 'body' ? x.own === undefined : x.own > 0, k);
+});
+test('comebackExtra: a light dumbbell can keep its weight after a break and lose reps instead (off unless changed)', () => {
+  const h = [ses('2027-01-04', [en('lateral-raise', 4, [15, 15, 15]), en(G, 20, [10, 10, 10])])], f = (ex, d, o) => E.suggest(ex, h, d, 3, { ...S, ...o }), on = { comebackExtra: 15 };
+  A.deepEqual(kg(f('lateral-raise', '2027-01-20')), [2, 2]); let t = f('lateral-raise', '2027-01-20', on); A.deepEqual([kg(t), reps(t)], [[4, 4], [12, 12]]); A.equal(t.reason, 'After 16 days off: the same weight, fewer reps, one set less.');
+  A.deepEqual(kg(f(G, '2027-01-20', on)), [18, 18]); t = f('lateral-raise', '2027-02-04', on); A.deepEqual([kg(t), reps(t)], [[4, 4], [9, 9]]);
+});
+test('made-up lifters: most sets end 0 to 4 reps from the limit, and hardly any fall under 6 reps', () => {
+  let seed = 5, n = 0, near = 0, low = 0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (const ex of [G, 'db-bench-press', 'one-arm-row', 'lateral-raise', 'bulgarian-split-squat', 'db-curl']) for (let k = 0; k < 40; k++) {
+    // How strong they really are, and how much of their body really counts, is not what the app assumes
+    const own = EXERCISES[ex].own * (.7 + .9 * rnd()), h = []; let max = (EXERCISES[ex].start + own) * 1.27 * (.92 + .5 * rnd()), d = '2027-01-04';
+    for (let i = 0; i < 16; i++) { const t = E.suggest(ex, h, d, 3, S); let left, tired = 0;
+      const sets = t.sets.map((x, j) => { const can = Math.max(1, Math.floor(30 * (max / (x.kg + own) - 1) - tired)); let r = Math.min(x.reps, can); if (j === 2 && i && can - r > 2) r = can - 2 - Math.floor(rnd() * 2); left = can - r; tired += left < 4 ? 1 : .4; if (i > 1) { n++; near += left <= 4; low += r < 6; } return { kg: x.kg, reps: r }; });
+      h.push(ses(d, [{ ex, target: t, sets, rating: left >= 4 ? 'easy' : left ? 'good' : 'hard' }])); d = E.addDays(d, 7); max *= 1.008; } }
+  A.ok(near / n > .85, 'near the limit: ' + near / n); A.ok(low / n < .03, 'under 6 reps: ' + low / n);
 });
 // ---- swapping and pain ----
 const { LIB, GROUPS } = require('../js/library.js');

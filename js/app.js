@@ -168,6 +168,8 @@
     if (!s.rest || Date.now() - s.rest.endsAt > 9e5) return '';
     return `<div class="rest" id="rest"><span class="fill" id="fill"></span><span class="t" id="time" role="timer"></span><button data-act="rest" data-n="-15" aria-label="15 seconds less">−15</button><button data-act="rest" data-n="15" aria-label="15 seconds more">+15</button><button data-act="rest-skip">Skip</button></div>`;
   }
+  // The last set may go past its target: that shows the rules what you can do. Not on a first try, after a break, in an easier week or with pain.
+  const goOnReps = (e, cur, n) => n > 1 && cur.set === n - 1 && ['reps', 'repeat', 'up', 'harder', 'return'].includes(e.target.kind) && !e.target.pre && !hurts(e.ex);
   function viewWorkout(s) {
     const S = settings(), cur = E.current(s.entries, ui.focus), rate = toRate(s);
     const head = `<div class="top"><button class="back" data-act="leave">${U.icon('back')}Back</button><span class="soft">${esc(wname(s))}${{ short: ', short', mid: ', medium' }[s.mode] || ''}</span><button class="mini" data-act="ask-finish">Finish</button></div>
@@ -176,8 +178,8 @@
       <ul class="lifts steps">${[...WARMUP[s.mode] || WARMUP.full, warmSet(s)].map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <p class="note gap">You train without a spotter. On every set, stop while you still have 1 or 2 good reps left.</p>
       <div class="dock"><div><button class="big" data-act="warm">Warm-up done</button></div></div>`;
-    if (rate.length) return `${head}${rate.map(i => `<h1>How was ${esc(low(s.entries[i].ex))}?</h1><p class="soft">${esc(setsText(s.entries[i].sets))}</p>
-      <div class="rate">${[['easy', 'Easy'], ['good', 'Good'], ['hard', 'Too hard']].map(([v, l], n) => `<button data-act="rate" data-e="${i}" data-v="${v}">${U.level(n + 1)}${l}</button>`).join('')}</div>`).join('')}
+    if (rate.length) return `${head}${rate.map(i => `<h1>How was ${esc(low(s.entries[i].ex))}?</h1><p class="soft">${esc(setsText(s.entries[i].sets))}. How many good reps were left at the end?</p>
+      <div class="rate">${[['easy', 'Easy', '4+ left'], ['good', 'Good', '1–3 left'], ['hard', 'Too hard', '0 left']].map(([v, l, left], n) => `<button data-act="rate" data-e="${i}" data-v="${v}">${U.level(n + 1)}${l}<small>${left}</small></button>`).join('')}</div>`).join('')}
       <div class="chips">${rate.flatMap(i => s.entries[i].sets.map((x, j) => chip(s, i, j))).join('')}</div>
       <p class="small soft">Tap a set to correct it.</p><div class="pair gap"><button class="second" data-act="add-set" data-e="${rate[0]}">Do one more set</button><button class="second" data-act="no-rate">Skip this question</button></div>
       ${s.rest ? `<div class="dock"><div>${dockRest(s)}</div></div>` : ''}`;
@@ -196,7 +198,7 @@
       ${cur.set || !e.target.reason ? '' : `<p class="small soft cue">${esc(e.target.reason)}</p>`}<p class="small soft cue">${esc(x.cue)}</p>
       ${cur.set ? '' : X.noteAdd(e.ex)}
       <div class="three"><button data-act="ask-swap" data-e="${cur.e}">${U.icon('swap')}Swap</button><button data-act="skip" data-e="${cur.e}">${U.icon('skip')}Skip</button>${hurts(e.ex) ? `<button data-act="fine" data-ex="${esc(e.ex)}">${U.icon('check')}Feels fine</button>` : `<button data-act="ask-pain" data-e="${cur.e}">${U.icon('pain')}This hurts</button>`}</div>${others(s, cur.e)}
-      <div class="dock"><div>${dockRest(s)}<p class="small">${check ? `<b>${check}</b> ` : ''}${!x.press ? 'Stop 1–2 reps early.' : check ? 'Stop 2 reps early.' : 'No spotter: stop 2 reps early.'}</p><button class="big" data-act="log">Log set</button></div></div>`;
+      <div class="dock"><div>${dockRest(s)}<p class="small">${check ? `<b>${check}</b> ` : ''}${goOnReps(e, cur, n) ? `Last set: more reps are fine. Stop ${x.press ? '2 reps' : '1 rep'} early.` : !x.press ? 'Stop 1–2 reps early.' : check ? 'Stop 2 reps early.' : 'No spotter: stop 2 reps early.'}</p><button class="big" data-act="log">Log set</button></div></div>`;
   }
   const dial = (act, v, unit, open) => `<div class="dial"><button class="pm" data-act="${act}" data-n="-1" aria-label="Less, ${unit}">−</button><button class="val" ${open ? `data-act="${open}"` : 'tabindex="-1"'} aria-label="${v} ${unit}">${v}<small>${unit}</small></button><button class="pm" data-act="${act}" data-n="1" aria-label="More, ${unit}">+</button></div>`;
   function others(s, cur) {
@@ -442,6 +444,7 @@
   const NUMBERS = [
     ['Rest', [['restLong', 'Big lifts, seconds', 15, 30, 300], ['restShort', 'Small lifts, seconds', 15, 15, 300], ['restPair', 'Between paired exercises', 5, 0, 120], ['restShortVersion', 'Longest rest in the short version', 15, 15, 180]]],
     ['Reps before the next weight', [['ceilLight', 'Up to 8 kg', 1, 8, 30], ['ceilMid', '10 to 14 kg', 1, 8, 30], ['ceilHeavy', '16 kg and up', 1, 6, 30], ['ceilBody', 'Without weight', 1, 8, 60], ['afterJumpReps', 'Fine right after moving up', 1, 3, 12]]],
+    ['When it was easy', [['addRepsEasy', 'More reps next time', 1, 1, 5], ['spareReps', 'Reps past the target that count as easy', 1, 2, 10]]],
     ['After a break', [['comebackDays1', 'Days off before it gets lighter', 1, 7, 60], ['comebackPct1', 'Percent lighter', 5, 0, 50], ['comebackDays2', 'Days off for the bigger step', 1, 14, 120], ['comebackPct2', 'Percent lighter, bigger step', 5, 0, 60]]],
     ['Easier week', [['easyWeekSets', 'Sets per exercise in weeks 3 and 4', 1, 1, 5], ['dropLifts', 'Suggest after this many exercises drop twice', 1, 1, 10], ['easierAfterWeeks', 'Suggest after steady weeks', 1, 4, 26]]],
     ['Streak', [['spareEvery', 'Full weeks that earn a week off, 0 for never', 1, 0, 12], ['spareMax', 'Weeks off you can save up', 1, 0, 6]]],

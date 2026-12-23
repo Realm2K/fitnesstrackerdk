@@ -44,7 +44,7 @@ const Engine = (() => {
   // Says what really happens: rounding down to a weight you have can be more than the percentage
   function comebackText(cb, from, last, to, fewer) {
     const real = Math.max(...to.map((s, i) => from[i].kg ? 100 - s.kg / from[i].kg * 100 : 0));
-    const what = !from.some(s => s.kg) ? `about ${cb.pct}% fewer reps` : to.every((s, i) => s.kg === last[i].kg) ? 'the same weight' : `about ${cb.pct}% lighter` + (real > cb.pct + 5 ? `, rounded down to ${kgText(to)}` : '');
+    const what = !from.some(s => s.kg) ? `about ${cb.pct}% fewer reps` : to.every((s, i) => s.kg === last[i].kg) ? `the same weight${to.every((s, i) => s.reps < last[i].reps) ? ', fewer reps' : ''}` : `about ${cb.pct}% lighter` + (real > cb.pct + 5 ? `, rounded down to ${kgText(to)}` : '');
     return `After ${cb.gap} days off: ${what}${fewer ? `${what.includes(',') ? ',' : ' and'} one set less` : ''}.`;
   }
 
@@ -75,8 +75,19 @@ const Engine = (() => {
   const longAgo = (date, today) => `Last done ${Math.round(daysBetween(date, today) / 7)} weeks ago, so the same as then.`;
   // An easier week came after the last normal session
   const rested = (ex, all, last) => perfs(ex, all).some(p => p.date > last.date);
-  // Reps to expect after a jump, from the usual strength estimate, kept between 6 and 10.
-  const afterJump = (kg, reps, next, S) => Math.max(S.afterJumpReps, Math.min(10, Math.floor(30 * (kg * (1 + reps / 30) / next - 1) + 1e-6)));
+  // Reps to expect at another weight, from the usual strength estimate. Your own body is lifted too, so it counts on both sides.
+  const repsAt = (ex, kg, reps, next) => { const own = (D.EXERCISES[ex] || {}).own || 0; return Math.floor(30 * ((kg + own) * (1 + reps / 30) / (next + own) - 1) + 1e-6); };
+  // Never fewer than 6, and never so many that the weight after this one is already due
+  const between = (reps, kg, S) => Math.max(S.afterJumpReps, Math.min(reps, ceil(kg, S) - 2));
+  const afterJump = (ex, kg, reps, next, S) => between(repsAt(ex, kg, reps, next), next, S);
+  // Far from your limit: you tapped Easy, or the last set went well past its target without being too hard
+  function roomLeft(p, S) {
+    if (p.rating === 'hard' || p.pain) return null;
+    if (p.rating === 'easy') return { easy: true, max: p.sets.map(s => s.reps + S.leftEasy) };
+    const t = p.target && p.target.sets, n = p.sets.length - 1, end = p.sets[n];
+    if (!t || t.length !== n + 1 || p.sets.some((s, i) => s.kg !== t[i].kg) || end.reps - t[n].reps < S.spareReps) return null;
+    return { easy: false, max: p.sets.map(s => Math.max(s.reps, s.kg === end.kg ? end.reps : 0) + S.leftGood) }; // the sets before it had at least as much left
+  }
 
   // Out of dumbbells: first slower, then a pause where the exercise is hardest, then a harder exercise
   const SLOW = 'Take 3 seconds to lower each rep.', TOPHOLD = ['back', 'side', 'rear', 'biceps', 'calves'], isHold = ex => ex !== 'db-pullover' && (TOPHOLD.includes((LIBRARY[ex] || {}).group) || ['db-hip-thrust', 'glute-bridge', 'triceps-kickback'].includes(ex));
@@ -164,7 +175,10 @@ const Engine = (() => {
       // A second break soon after the first starts from the weight before the first one, so breaks don't add up. Never more than last time.
       const from = last.sets.map((s, i) => t.pre && t.why !== 'pain' && !wasBad(last) ? { kg: Math.max(s.kg, (t.pre[i] || t.pre[t.pre.length - 1]).kg) } : s);
       const n = nSets > 2 ? nSets - 1 : nSets;
-      const sets = last.sets.map((s, i) => { const r = Math.max(S.floorReps, Math.min(12, s.reps)); return { kg: Math.min(s.kg, roundDown(from[i].kg * (1 - cb.pct / 100))), reps: r, min: Math.min(r, S.afterJumpReps) }; });
+      const sets = last.sets.map((s, i) => { const r = Math.max(S.floorReps, Math.min(12, s.reps)); const kg = Math.min(s.kg, roundDown(from[i].kg * (1 - cb.pct / 100)));
+        // On light dumbbells one step down can be half the weight. Then fewer reps do the same job: 1 rep is about 3% of your strength.
+        if (100 - kg / s.kg * 100 > cb.pct + S.comebackExtra) { const f = Math.max(S.afterJumpReps, Math.min(12, s.reps - Math.round(cb.pct * .3))); return { kg: s.kg, reps: f, min: Math.min(f, S.afterJumpReps) }; }
+        return { kg, reps: r, min: Math.min(r, S.afterJumpReps) }; });
       return { kind: 'comeback', sets: fit(sets, n), pre, reason: comebackText(cb, from, last.sets, sets, n < nSets) };
     }
 
@@ -222,27 +236,34 @@ const Engine = (() => {
 
     // Ready for the next weight?
     const kgs = did.map(s => s.kg), lo = Math.min(...kgs), hi = Math.max(...kgs);
-    const full = s => s.reps >= ceil(s.kg, S);
+    const full = s => s.reps >= ceil(s.kg, S), room = roomLeft(last, S), felt = room && (room.easy ? 'It felt easy' : 'You had reps to spare on the last set');
     if (did.length >= 2) {
+      // Too far from your limit to grow much: go up now if the next weight still leaves a normal set, with 2 good reps to spare
+      if (room && lo < TOP) {
+        const to = lo < hi ? hi : up(lo), now = did.map((s, i) => s.kg === lo ? repsAt(ex, s.kg, room.max[i], to) - S.leftGood : Infinity);
+        if (now.every(r => r >= S.floorReps)) return out('up', did.map((s, i) => s.kg === lo ? { kg: to, reps: between(now[i], to, S), min: S.afterJumpReps } : { ...s, min: Math.min(s.reps, S.floorReps) }), `${felt}, so ${lo < hi ? `the ${lo} kg sets go` : 'all sets go'} up to ${to} kg.`);
+      }
       if (lo === hi && did.every(full)) {
         if (lo >= TOP) return out('harder', did.map(s => ({ kg: s.kg, reps: S.floorReps, min: S.afterJumpReps })), `You have outgrown ${TOP} kg here${/swap/.test(harderTip(ex, t.tip)) ? ', even the hard way' : ', so make each rep harder'}.`,
           { tip: harderTip(ex, t.tip) });
-        const jumpSet = s => ({ kg: up(s.kg), reps: afterJump(s.kg, s.reps, up(s.kg), S), min: S.afterJumpReps });
+        const jumpSet = s => ({ kg: up(s.kg), reps: afterJump(ex, s.kg, s.reps, up(s.kg), S), min: S.afterJumpReps });
         if (lo >= 16) return out('up', did.map(jumpSet), `${ceil(lo, S)} reps on every set, so all go up to ${up(lo)} kg. ${S.afterJumpReps} good reps is fine.`);
         return out('up', did.map((s, i) => i === 0 ? jumpSet(s) : { ...s, min: S.floorReps }), `${ceil(lo, S)} reps on every set, so the first goes up to ${up(lo)} kg. ${S.afterJumpReps} good reps is fine.`);
       }
       // Different weights: part-way to the next one, or you chose them yourself. The lightest sets follow the heavier ones.
       if (lo < hi && did.every(s => full(s) || (s.kg === hi && s.reps >= S.floorReps))) {
         const i = kgs.indexOf(lo), move = (s, j) => lo >= 16 ? s.kg === lo : j === i;
-        return out('up', [...did.map((s, j) => move(s, j) ? { kg: up(s.kg), reps: afterJump(s.kg, s.reps, up(s.kg), S), min: S.afterJumpReps } : { ...s, min: Math.min(s.reps, S.floorReps) }), ...tail],
+        return out('up', [...did.map((s, j) => move(s, j) ? { kg: up(s.kg), reps: afterJump(ex, s.kg, s.reps, up(s.kg), S), min: S.afterJumpReps } : { ...s, min: Math.min(s.reps, S.floorReps) }), ...tail],
           lo >= 16 ? `Every set went well, so the ${lo} kg sets go up to ${up(lo)} kg.` : hi - lo === 2 ? `The ${hi} kg sets went well, so one more set moves up.` : `Every set went well, so the first ${lo} kg set goes up to ${up(lo)} kg.`);
       }
     }
     // Otherwise add reps
-    const add = last.rating === 'easy' ? S.addRepsEasy : S.addReps;
-    const next = did.map(s => ({ kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps, Math.min(ceil(s.kg, S), s.reps + add)), min: lo < hi && s.kg === hi ? S.afterJumpReps : least(s.reps, S) }));
+    const add = room ? S.addRepsEasy : S.addReps;
+    // A later set with more reps at the same weight shows what the sets before it can do: they catch up first
+    const shown = did.map((s, i) => Math.max(...did.slice(i).filter(x => x.kg === s.kg).map(x => x.reps))), level = !room && last.rating !== 'hard' && shown.some((r, i) => r > did[i].reps + add);
+    const next = did.map((s, i) => ({ kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps, Math.min(ceil(s.kg, S), level ? shown[i] : Math.max(shown[i], s.reps + add))), min: lo < hi && s.kg === hi ? S.afterJumpReps : least(s.reps, S) }));
     const all3 = [...next, ...tail], more = fit(all3, nSets).some((s, i) => s.reps > (did[i] || did[did.length - 1]).reps);
-    return out('reps', all3, !more ? `Same again. With ${ceil(lo, S)} reps on every set, the weight goes up.` : last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `Same weight, ${add} more rep${add > 1 ? 's' : ''} than ${rested(ex, all, last) ? 'before the easier week' : 'last time'}.`, keep);
+    return out('reps', all3, !more ? `Same again. With ${ceil(lo, S)} reps on every set, the weight goes up.` : room ? `${felt}, so more reps per set.` : level ? 'Your last set had the most reps, so the others catch up.' : `Same weight, ${add} more rep${add > 1 ? 's' : ''} than ${rested(ex, all, last) ? 'before the easier week' : 'last time'}.`, keep);
   }
 
   // ---- phases, streak and goal ----

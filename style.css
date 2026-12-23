@@ -133,8 +133,9 @@ h1+p+.stats{margin-top:14px}
 .rest button{min-height:44px;min-width:50px;border-radius:11px;background:var(--card);border:1px solid #e0c071;font-weight:600;padding:4px 10px}
 .rest.over{background:var(--ok-soft);border-color:#a9c9a7}.rest.over .fill{display:none}.rest.over .t{font-size:22px}
 .rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 20px}.rate.flat{margin:0}
-.rate button{min-height:92px;border-radius:var(--r);background:var(--card);border:2px solid var(--line);border-bottom-width:4px;font-weight:800;font-size:18px;display:grid;justify-items:center;align-content:center;gap:7px}
+.rate button{min-height:104px;padding:10px 4px;border-radius:var(--r);background:var(--card);border:2px solid var(--line);border-bottom-width:4px;font-weight:800;font-size:18px;display:grid;justify-items:center;align-content:center;gap:5px;line-height:1.2}
 .rate .ico{width:30px;height:30px;stroke:none;fill:#d9caa4;color:var(--blue)}
+.rate small{font-weight:600;font-size:15px;color:var(--soft)}.rate button[aria-pressed=true] small{color:#fff}
 .rate button:active{border-color:var(--blue);background:var(--blue-soft)}
 .rate button[aria-pressed=true]{background:var(--blue);border-color:var(--blue-deep);color:#fff}.rate button[aria-pressed=true] .ico{color:#fff;fill:#7fa0cb}
 /* figures and exercise pages */
