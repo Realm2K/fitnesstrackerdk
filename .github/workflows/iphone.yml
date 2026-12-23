@@ -1,10 +1,10 @@
 name: iPhone app
 on:
-  push: { branches: [main, test], paths-ignore: ['**.md'] }
+  push: { branches: [main, test, test-intel], paths-ignore: ['**.md'] }
   workflow_dispatch:
 permissions: { contents: read }
-# Pushes to the branch test build the same things, but leave the file people install (branch builds) alone
-env: { SUFFIX: "${{ github.ref_name != 'main' && '-test' || '' }}" }
+# Pushes to test build the same things, but leave the file people install (branch builds) alone. test-intel does it all on Intel Macs.
+env: { SUFFIX: "${{ github.ref_name != 'main' && format('-{0}', github.ref_name) || '' }}" }
 concurrency: { group: 'iphone-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   rules:
@@ -46,7 +46,8 @@ jobs:
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds$SUFFIX
   simulator:
-    runs-on: macos-26 # macos-26-intel also works when these are not to be had, but it is slow and drops the live notification
+    # Intel Macs are easier to get, but slow, and the live notification disappears there after some seconds
+    runs-on: ${{ github.ref_name == 'test-intel' && 'macos-26-intel' || 'macos-26' }}
     permissions: { contents: write }
     timeout-minutes: 40
     steps:
