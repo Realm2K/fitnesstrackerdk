@@ -52,10 +52,14 @@ final class WidgetTest: XCTestCase {
     // so an Apple widget goes first: if that one does it too, it is not ours.
     func addFromGallery(_ name: String, _ search: String) -> Bool {
         let before = pid
-        XCUIDevice.shared.press(.home); sleep(2); hold("Files")
-        press(["Edit Home Screen"]); sleep(2); press(["Edit"]); sleep(3)
-        if !home.buttons["Add Widget"].firstMatch.exists { note("no-menu-yet"); press(["Edit"]); sleep(3) }
-        press(["Add Widget"]); sleep(4)
+        // Slow Macs take the tap on "Edit" for a tap on what is still moving under it, so this has a few tries
+        for turn in 0..<4 {
+            XCUIDevice.shared.press(.home); sleep(3)
+            if !home.buttons["Edit"].firstMatch.exists { hold("Files"); press(["Edit Home Screen"]); sleep(10) }
+            press(["Edit"]); if home.buttons["Add Widget"].firstMatch.waitForExistence(timeout: 10) { break }
+            note("no-menu-\(turn)")
+        }
+        sleep(3); press(["Add Widget"]); sleep(4)
         let field = home.searchFields.firstMatch; XCTAssertTrue(field.waitForExistence(timeout: 15)); field.tap(); field.typeText(search); sleep(3)
         let row = home.cells[name].firstMatch; XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap(); sleep(3); note("gallery-" + search)
         press(["Add Widget", " Add Widget"]); sleep(8); note("gallery-added-" + search)
