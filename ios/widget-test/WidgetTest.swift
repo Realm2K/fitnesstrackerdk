@@ -12,7 +12,8 @@ final class WidgetTest: XCTestCase {
     }
     func press(_ names: [String]) {
         for _ in 0..<20 {
-            for x in names { let b = home.buttons[x].firstMatch; if b.exists && !b.frame.isEmpty { return b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } }
+            // Its place is read once and then tapped: some of these buttons are gone the moment the finger lands
+            for x in names { if let f = try? home.buttons[x].firstMatch.snapshot().frame, !f.isEmpty { return home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap() } }
             sleep(1)
         }
         note("no-" + names[0]); XCTFail("no button \(names)")
@@ -48,24 +49,6 @@ final class WidgetTest: XCTestCase {
 
     func hold(_ icon: String) { home.icons.matching(identifier: icon).allElementsBoundByIndex.last { $0.isHittable }?.press(forDuration: 1.5); sleep(2) }
 
-    // The other way in: the widget gallery. On a slow Mac the simulator's Home Screen has restarted right after "Add Widget",
-    // so an Apple widget goes first: if that one does it too, it is not ours.
-    func addFromGallery(_ name: String, _ search: String) -> Bool {
-        let before = pid
-        XCUIDevice.shared.press(.home); sleep(2); hold("Files")
-        press(["Edit Home Screen"]); sleep(2); press(["Edit"]); sleep(2); press(["Add Widget"]); sleep(4)
-        let field = home.searchFields.firstMatch; XCTAssertTrue(field.waitForExistence(timeout: 15)); field.tap(); field.typeText(search); sleep(3)
-        let row = home.cells[name].firstMatch; XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap(); sleep(3); note("gallery-" + search)
-        press(["Add Widget", " Add Widget"]); sleep(8); note("gallery-added-" + search)
-        let same = before == pid
-        try? "\(name): Home Screen \(same ? "kept running" : "restarted")\n".write(toFile: "/tmp/widget-shots/gallery-\(search).txt", atomically: true, encoding: .utf8)
-        if home.buttons["Done"].firstMatch.exists { press(["Done"]); sleep(2) }
-        return same
-    }
-    var pid: String { home.debugDescription.components(separatedBy: "pid: ").dropFirst().first?.components(separatedBy: ",").first ?? "" }
-    func testZGallery() {
-        continueAfterFailure = false
-        let apple = addFromGallery("Reminders", "Reminders"), ours = addFromGallery("Training log", "Training")
-        XCTAssertTrue(ours || !apple, "the Home Screen restarts with our widget but not with Apple's")
-    }
+    // Not tested: adding it from the widget gallery. After "Add Widget" there the simulator's Home Screen (iOS 26.5, Intel Mac) restarts,
+    // with Apple's own Reminders widget as well as with this one.
 }

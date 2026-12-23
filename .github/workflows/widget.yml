@@ -1,7 +1,7 @@
 name: Home Screen widget
 # Puts the widget on the Home Screen of a simulator with a robot finger, and reads what it says. Pictures on branches widget-shots-home, -home-older and -plain.
 on:
-  push: { branches: [test, claude/project-thread-9glltb], paths-ignore: ['**.md'] }
+  push: { branches: [test], paths-ignore: ['**.md'] }
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: 'widget-${{ github.ref_name }}', cancel-in-progress: true }

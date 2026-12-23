@@ -21,7 +21,6 @@ if [ "${1:-home}" = home ]; then
   [ $T = 0 ] || fail "the robot finger test"
   xcrun simctl io "$ID" screenshot $OUT/last.png >/dev/null 2>&1
   grep -E "error:|Test Case" $OUT/test.log | tail -20 | tee -a $OUT/result.txt; tail -c 400000 $OUT/test.log > $OUT/t && mv $OUT/t $OUT/test.log
-  cat $OUT/gallery-Reminders.txt $OUT/gallery-Training.txt 2>/dev/null | tee -a $OUT/result.txt
   for f in ~/Library/Logs/DiagnosticReports/{SpringBoard,TrainingLog,chronod}*; do [ -f "$f" ] && head -c 300000 "$f" > "$OUT/crash-$(basename "$f")"; done
   exit $R
 fi
