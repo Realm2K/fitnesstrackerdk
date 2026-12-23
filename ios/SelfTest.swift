@@ -39,6 +39,14 @@ enum SelfTest {
         Activity<WorkoutAttributes>.activities.map { "\($0.activityState) | \($0.attributes.name) | \($0.content.state.title) | \($0.content.state.line) | \($0.content.state.done) of \($0.content.state.total) | until \($0.content.state.to.map { ISO8601DateFormatter().string(from: $0) } ?? "-")" }.joined(separator: "\n")
     }
 
+    // Writes down every change of the workout on the Lock Screen, with the time
+    private static var seen = ""
+    static func watch() {
+        let now = liveText.isEmpty ? "nothing" : liveText
+        if now != seen.components(separatedBy: " ~ ").last { seen += (seen.isEmpty ? "" : "\n") + ISO8601DateFormatter().string(from: Date()) + " ~ " + now; write("live-history", seen) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { watch() }
+    }
+
     private static var loads = 0
     static func run(_ web: WKWebView) {
         guard let step else { return }
@@ -63,7 +71,9 @@ enum SelfTest {
         ]
         web.callAsyncJavaScript(common + (steps[step] ?? "throw new Error('no such step')"), arguments: [:], in: nil, in: .page) { r in
             switch r {
-            case .success(let v): DispatchQueue.main.asyncAfter(deadline: .now() + 2) { write("live-after-" + step, liveText); write(step, "ok | \(v)") }
+            case .success(let v):
+                if step == "workout" { watch() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { write("live-after-" + step, liveText); write(step, "ok | \(v)") }
             case .failure(let e): if !reloads { write(step, "FAILED | \((e as NSError).userInfo)") }
             }
         }

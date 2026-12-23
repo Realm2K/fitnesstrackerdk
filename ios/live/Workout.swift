@@ -4,6 +4,10 @@ import SwiftUI
 import WidgetKit
 
 @main
+struct LiveBundle: WidgetBundle {
+    var body: some Widget { WorkoutLive() }
+}
+
 struct WorkoutLive: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutAttributes.self) { c in
