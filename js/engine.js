@@ -137,7 +137,7 @@ const Engine = (() => {
       ? out('reps', did.map(r => ({ reps: r, min: S.floorReps })), 'You have outgrown this one. Try the harder version on its page.', keep)
       : out('harder', did.map(() => ({ reps: 10, min: S.afterJumpReps })), `You reached ${S.ceilBody} reps on every set, so make each rep harder.`, { tip: 'Take 3 seconds to lower each rep.' });
     const add = last.rating === 'easy' ? S.addRepsEasy : S.addReps;
-    return out('reps', did.map(r => ({ reps: Math.max(r, Math.min(S.ceilBody, r + add)), min: least(r, S) })), last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `${add} more rep${add > 1 ? 's' : ''} than last time.`, keep);
+    return out('reps', did.map(r => ({ reps: Math.max(r, Math.min(S.ceilBody, r + add)), min: least(r, S) })), last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `${add} more rep${add > 1 ? 's' : ''} than ${rest ? 'before the easier week' : 'last time'}.`, keep);
   }
   function progress(ex, all, today, nSets, S) {
     const info = D.EXERCISES[ex] || { start: 8 };
@@ -234,7 +234,7 @@ const Engine = (() => {
     const add = last.rating === 'easy' ? S.addRepsEasy : S.addReps;
     const next = did.map(s => ({ kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps, Math.min(ceil(s.kg, S), s.reps + add)), min: lo < hi && s.kg === hi ? S.afterJumpReps : least(s.reps, S) }));
     const all3 = [...next, ...tail], more = fit(all3, nSets).some((s, i) => s.reps > (did[i] || did[did.length - 1]).reps);
-    return out('reps', all3, !more ? `Same again. With ${ceil(lo, S)} reps on every set, the weight goes up.` : last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `Same weight, ${add} more rep${add > 1 ? 's' : ''} than last time.`, keep);
+    return out('reps', all3, !more ? `Same again. With ${ceil(lo, S)} reps on every set, the weight goes up.` : last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `Same weight, ${add} more rep${add > 1 ? 's' : ''} than ${rested(ex, all, last) ? 'before the easier week' : 'last time'}.`, keep);
   }
 
   // ---- phases, streak and goal ----

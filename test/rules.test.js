@@ -116,6 +116,7 @@ test('"tough" is only said after Too hard, and an easier week in between is name
   const h = [ses('2027-01-04', [en(G, 16, [10, 10, 10])]), ses('2027-01-11', [en(G, 16, [8, 7, 7], T(16, [11, 11, 11], 9))])];
   A.match(next(h, '2027-01-18').reason, /^A few reps short last time/); h[1].entries[0].rating = 'hard'; A.match(next(h, '2027-01-18').reason, /^Last time was tough/);
   h.push(ses('2027-01-18', [en(G, 16, [8, 8], T(16, [8, 8], 1, 'easy')), en('db-bench-press', 10, [8, 8])])); A.match(next(h, '2027-01-25').reason, /before the easier week/);
+  h[1].entries[0] = en(G, 16, [11, 11, 11], T(16, [11, 11, 11], 9)); A.equal(next(h, '2027-01-25').reason, 'Same weight, 1 more rep than before the easier week.');
 });
 test('a first set that keeps failing at the new weight is noticed, although the lighter sets go well', () => {
   const L = 'lateral-raise', h = [ses('2027-01-04', [en(L, 4, [20, 20, 20])])], ask = d => E.suggest(L, h, d, 3, S); let t = ask('2027-01-11'); A.deepEqual(kg(t), [6, 4, 4]);
