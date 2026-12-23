@@ -20,5 +20,8 @@ Each movement and its text was compared with these. Where sources differ, the fi
 | Push-up | One straight line, chest close to the floor | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/) |
 | Floor press, squeeze press, lying triceps | Upper arms touch the floor and pause; dumbbells pressed together to the chest; lower beside the ears | Muscle & Strength: [floor](https://www.muscleandstrength.com/exercises/dumbbell-floor-press.html), [squeeze](https://www.muscleandstrength.com/exercises/close-grip-dumbbell-press.html), [lying](https://www.muscleandstrength.com/exercises/lying-dumbbell-extension.html) |
 | Dead bug, leg raise | Lower back on the floor, stop just above the floor or before the back lifts | [NASM](https://www.nasm.org/resource-center/exercise-library/dead-bug), [Cleveland Clinic](https://health.clevelandclinic.org/how-to-do-leg-lifts/) |
-
-Checked only by eye and against common teaching, without a detailed source for this exact version: pullover with one dumbbell, single-leg deadlift with two dumbbells, split squat, dumbbell squat, calf raise.
+| Pullover | Straight but unlocked arms, lowered until they are beside the ears, lower back neutral | [Healthline](https://www.healthline.com/health/fitness/dumbbell-pullover) |
+| Single-leg deadlift | Hips level, back leg in line with the body, soft knee. The source holds one dumbbell, the figure two | [University of Sussex](https://www.sussex.ac.uk/sport/documents/single-leg-deadlift-dumbbell-opposite-hand.pdf) |
+| Split squat | Front knee behind the toes, straight down, back knee just above the floor | [University of Sussex](https://www.sussex.ac.uk/sport/documents/1-split-squat.pdf) |
+| Dumbbell squat | Dumbbells by the sides, thighs level. The source keeps the knees behind the toes; in the figure they pass them a little, so the back can stay more upright | [Muscle & Strength](https://www.muscleandstrength.com/exercises/dumbbell-squat.html) |
+| Calf raise | As high as possible, two counts down. The source stands on a step, the figure on the floor | [Experience Life](https://experiencelife.lifetime.life/article/break-it-down-the-calf-raise/) |
