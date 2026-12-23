@@ -202,20 +202,25 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
         logo.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(logo)
         cover = logo
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in self?.uncover() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in self?.uncover() }
         web.load(URLRequest(url: home))
         NotificationCenter.default.addObserver(forName: .init("opened"), object: nil, queue: .main) { [weak self] _ in
             self?.web.evaluateJavaScript("dispatchEvent(new Event('phone-opened'))")
         }
     }
 
-    // The page first draws as if there were no status bar, and then moves down. Uncover it when it has.
-    private func settle(_ tries: Int) {
+    // The page first draws as if there were no status bar, and then moves down. Uncover it when that has reached the screen:
+    // two drawings after the page knows about the bar (viewDidLoad uncovers it in any case after some seconds).
+    private func settle() {
         guard cover != nil else { return }
-        web.evaluateJavaScript("parseFloat(getComputedStyle(document.getElementById('app')).paddingTop)") { [weak self] top, _ in
-            guard let self else { return }
-            let there = self.view.safeAreaInsets.top < 1 || (top as? Double ?? 0) > 0 || tries == 0
-            DispatchQueue.main.asyncAfter(deadline: .now() + (there ? 0.2 : 0.05)) { [weak self] in there ? self?.uncover() : self?.settle(tries - 1) }
+        let bar = view.safeAreaInsets.top >= 1
+        let wait = """
+        const app = document.getElementById('app'), drawn = () => new Promise(r => requestAnimationFrame(r))
+        for (let i = 0; bar && i < 300 && !(parseFloat(getComputedStyle(app).paddingTop) > 0); i++) await drawn()
+        await drawn(); await drawn()
+        """
+        web.callAsyncJavaScript(wait, arguments: ["bar": bar], in: nil, in: .page) { [weak self] _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self?.uncover() }
         }
     }
     private func uncover() {
@@ -281,7 +286,7 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
         case "opened":
             reply(AppDelegate.opened, nil)
             AppDelegate.opened = ""
-            settle(60)
+            settle()
         case "beep": beep(); reply(true, nil)
         case "awake": awake(m["on"] as? Bool ?? false); reply(true, nil)
         case "share": share(m["file"] as? String ?? "backup.json", m["text"] as? String ?? "", reply)
