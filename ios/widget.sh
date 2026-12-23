@@ -1,10 +1,12 @@
 #!/bin/bash
 # ios/widget.sh home: puts the widget on the Home Screen of an iPhone simulator and checks that it says what the app says.
+# ios/widget.sh home 18: the same on the newest iOS 18 that this Mac has.
 # ios/widget.sh plain: the same app without the widget and without the shared keychain group, as after "Remove App Extensions": it has to open, save and remember.
 # Pictures and logs go to /tmp/widget-shots.
 set -uo pipefail
 cd "$(dirname "$0")"; OUT=/tmp/widget-shots; mkdir -p $OUT; APP=dk.fitnesstracker.traininglog; R=0
-ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x) for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; p=[x for k,x in l if 'Pro' in x['name']] or [x for k,x in l]; print(p[-1]['udid'])")
+ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x) for k in sorted(d) if 'iOS-${2:-}' in k for x in d[k] if x['name'].startswith('iPhone')]; p=[x for k,x in l if 'Pro' in x['name']] or [x for k,x in l]; print(p[-1]['udid'])") || { echo "FAILED: no iPhone simulator with iOS ${2:-}" | tee -a $OUT/result.txt; exit 1; }
+xcrun simctl list devices | awk -v id="$ID" '/^-- /{v=$0} index($0,id){print v, $0}' | tee -a $OUT/result.txt
 boot() { xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1; }
 XC="-project TrainingLog.xcodeproj -configuration Debug -destination id=$ID CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES"
 fail() { echo "FAILED: $1" | tee -a $OUT/result.txt; R=1; }

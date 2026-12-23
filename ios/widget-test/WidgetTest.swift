@@ -34,7 +34,10 @@ final class WidgetTest: XCTestCase {
         XCTAssertTrue(app.webViews.staticTexts["Workout A"].firstMatch.waitForExistence(timeout: 90)); sleep(4)
         XCUIDevice.shared.press(.home); sleep(2); note("home")
         // Hold the app's icon and pick the small widget
-        hold("Training log"); note("held"); press(["Small widget"]); sleep(6); note("added")
+        hold("Training log")
+        // Just after an install iOS needs a while to find an app's widgets: until then its menu has no widget sizes
+        for _ in 0..<6 where !home.buttons["Small widget"].firstMatch.waitForExistence(timeout: 5) { XCUIDevice.shared.press(.home); sleep(20); hold("Training log") }
+        note("held"); press(["Small widget"]); sleep(6); note("added")
         look(for: "About"); note("next-workout")
 
         // A workout is started in the app: the widget has to change by itself

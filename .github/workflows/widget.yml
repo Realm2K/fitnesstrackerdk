@@ -12,7 +12,7 @@ jobs:
       matrix:
         include:
           - { part: home, os: macos-26-intel, name: home } # the Apple silicon ones are often never assigned
-          - { part: home, os: macos-15-intel, name: home-older }
+          - { part: home 18, os: macos-15-intel, name: home-older }
           - { part: plain, os: macos-26-intel, name: plain }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
