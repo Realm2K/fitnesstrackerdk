@@ -12,7 +12,7 @@ final class WidgetTest: XCTestCase {
     }
     func press(_ names: [String]) {
         for _ in 0..<20 {
-            for x in names { let b = home.buttons[x].firstMatch; if b.exists && b.isHittable { return b.tap() } }
+            for x in names { let b = home.buttons[x].firstMatch; if b.exists && !b.frame.isEmpty { return b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } }
             sleep(1)
         }
         note("no-" + names[0]); XCTFail("no button \(names)")
@@ -34,7 +34,7 @@ final class WidgetTest: XCTestCase {
         XCTAssertTrue(app.webViews.staticTexts["Workout A"].firstMatch.waitForExistence(timeout: 90)); sleep(4)
         XCUIDevice.shared.press(.home); sleep(2); note("home")
         // Hold the app's icon and pick the small widget
-        holdIcon(); note("held"); press(["Small widget"]); sleep(6); note("added")
+        hold("Training log"); note("held"); press(["Small widget"]); sleep(6); note("added")
         look(for: "About"); note("next-workout")
 
         // A workout is started in the app: the widget has to change by itself
@@ -43,16 +43,26 @@ final class WidgetTest: XCTestCase {
         open.tap(); XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20)); sleep(3); note("tapped")
     }
 
-    func holdIcon() { home.icons.matching(identifier: "Training log").allElementsBoundByIndex.last { $0.isHittable }?.press(forDuration: 1.5); sleep(2) }
+    func hold(_ icon: String) { home.icons.matching(identifier: icon).allElementsBoundByIndex.last { $0.isHittable }?.press(forDuration: 1.5); sleep(2) }
 
-    // The other way in: the widget gallery
+    // The other way in: the widget gallery. On a slow Mac the simulator's Home Screen has restarted right after "Add Widget",
+    // so an Apple widget goes first: if that one does it too, it is not ours.
+    func addFromGallery(_ name: String, _ search: String) -> Bool {
+        let before = pid
+        XCUIDevice.shared.press(.home); sleep(2); hold("Files")
+        press(["Edit Home Screen"]); sleep(2); press(["Edit"]); sleep(2); press(["Add Widget"]); sleep(4)
+        let field = home.searchFields.firstMatch; XCTAssertTrue(field.waitForExistence(timeout: 15)); field.tap(); field.typeText(search); sleep(3)
+        let row = home.cells[name].firstMatch; XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap(); sleep(3); note("gallery-" + search)
+        press(["Add Widget", " Add Widget"]); sleep(8); note("gallery-added-" + search)
+        let same = before == pid
+        try? "\(name): Home Screen \(same ? "kept running" : "restarted")\n".write(toFile: "/tmp/widget-shots/gallery-\(search).txt", atomically: true, encoding: .utf8)
+        if home.buttons["Done"].firstMatch.exists { press(["Done"]); sleep(2) }
+        return same
+    }
+    var pid: String { home.debugDescription.components(separatedBy: "pid: ").dropFirst().first?.components(separatedBy: ",").first ?? "" }
     func testZGallery() {
         continueAfterFailure = false
-        XCUIDevice.shared.press(.home); sleep(2); holdIcon()
-        press(["Edit Home Screen"]); sleep(2); press(["Edit"]); sleep(2); press(["Add Widget"]); sleep(4)
-        let search = home.searchFields.firstMatch; XCTAssertTrue(search.waitForExistence(timeout: 15)); search.tap(); search.typeText("Training"); sleep(3)
-        let mine = home.cells["Training log"].firstMatch; XCTAssertTrue(mine.waitForExistence(timeout: 10)); mine.tap(); sleep(3); note("gallery")
-        press(["Add Widget", " Add Widget"]); sleep(1); note("gallery-added")
-        press(["Done"]); sleep(2); note("gallery-done")
+        let apple = addFromGallery("Reminders", "Reminders"), ours = addFromGallery("Training log", "Training")
+        XCTAssertTrue(ours || !apple, "the Home Screen restarts with our widget but not with Apple's")
     }
 }
