@@ -72,6 +72,9 @@ final class WidgetTest: XCTestCase {
     var pid: String { home.debugDescription.components(separatedBy: "pid: ").dropFirst().first?.components(separatedBy: ",").first ?? "" }
     func testZGallery() {
         continueAfterFailure = false
+        // The workout has to be over: while it is in the Dynamic Island, a tap on "Edit" beside it opens the app
+        let app = XCUIApplication(); app.launchArguments = ["-selftest", "finish"]; app.launch(); sleep(25)
+        XCUIDevice.shared.press(.home); sleep(3); note("finished")
         let apple = addFromGallery("Reminders", "Reminders"), ours = addFromGallery("Training log", "Training")
         XCTAssertTrue(ours || !apple, "the Home Screen restarts with our widget but not with Apple's")
     }
