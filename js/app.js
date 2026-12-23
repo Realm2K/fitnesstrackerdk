@@ -102,7 +102,7 @@
     <div class="go"><button class="${nx.doneToday ? 'second' : 'big'}" data-act="start" data-mode="full" data-key="${esc(key)}">${U.icon('play')}Start, about ${E.minutes(entries, 'full', S)} min</button>
     <div class="pair"><button class="second" data-act="start" data-mode="short" data-key="${esc(key)}">Short, ${E.minutes(short, 'short', S)} min</button><button class="second" data-act="start" data-mode="mid" data-key="${esc(key)}">Medium, ${E.minutes(mid, 'mid', S)} min</button></div></div></div>${alertNote()}
     <div class="section"><h2>What you'll do</h2>${one ? `<p class="small soft">${esc(one)}</p>` : ''}<ul class="lifts pics">${entries.map(e => `<li><button data-act="show" data-ex="${esc(e.ex)}">${LIB[e.ex] ? Figure.thumb(e.ex) : ''}<span><b>${esc(info(e.ex).name)}</b><span class="num">${esc(targetText(e.target))}</span>${one ? '' : `<span class="small soft">${esc(e.target.reason)}</span>`}</span>${U.icon('next', 'end')}</button></li>`).join('')}</ul>
-    ${reordered ? '<p class="small soft">Order changed so you adjust the dumbbells less. <button class="link" data-act="my-order">Use my order</button></p>' : ''}</div>`}
+    ${reordered ? '<p class="small soft">Order changed so you adjust the dumbbells less. <button class="link tall" data-act="my-order">Use my order</button></p>' : ''}</div>`}
     ${act ? '' : `<div class="list section">${other.map(k => U.go(`Do ${esc(plan().workouts[k].name)} instead`, `data-act="pick" data-key="${esc(k)}"`, 'swap')).join('')}${U.go('Log a run', 'data-act="run"', 'run')}</div>`}
     ${E.dow(d) === 5 && !act && nx.date !== d ? '<p class="note" style="margin-top:18px"><b>Saturday is a free extra.</b> An easy run or a short workout if you feel like it. Resting is just as good.</p>' : ''}
     ${weekCard(all, d, st, S)}`;
@@ -240,9 +240,10 @@
     const S = settings(), all = sessions(), ok = E.counts(s, S), total = E.counted(all, S).length, recs = E.records(s, all), nx = upNext(), ph = E.phase(all, today(), S), st = E.streak(all, today(), S);
     const mins = Math.max(1, Math.round((Date.parse(s.endedAt) - Date.parse(s.startedAt)) / 6e4));
     const past = ph.week === S.easyWeekTo && st.thisWeek === S.sessionsPerWeek && ok;
-    return `${hero(total, `${total} of ${S.goalSessions} sessions`, st, S, ok)}
-      <h1>${past ? `Week ${S.easyWeekTo} is done.` : ok ? 'Session done.' : 'Saved.'}</h1>
-      <p>${past ? 'Weeks 3 and 4 are behind you. This is further than the times before.' : ok ? s.mode === 'short' ? 'Short sessions count in full.' : 'Another dumbbell on the rack.' : `${nSets(E.setCount(s))} saved in your history. A session counts towards 16 from ${S.minSetsToCount} sets.`}</p>
+    const full = ok && total === S.goalSessions;
+    return `${hero(total, total <= S.goalSessions ? `${total} of ${S.goalSessions} sessions` : `${total} sessions`, st, S, ok)}
+      <h1>${full ? total === 16 ? 'The rack is full.' : 'You reached your goal.' : past ? `Week ${S.easyWeekTo} is done.` : ok ? 'Session done.' : 'Saved.'}</h1>
+      <p>${full ? `${total} sessions. That was the whole goal, and you did it. The next one starts a new colour.` : past ? 'Weeks 3 and 4 are behind you. This is further than the times before.' : ok ? s.mode === 'short' ? 'Short sessions count in full.' : 'Another dumbbell on the rack.' : `${nSets(E.setCount(s))} saved in your history. A session counts towards 16 from ${S.minSetsToCount} sets.`}</p>
       ${ok ? U.stats([[mins, `minute${mins === 1 ? '' : 's'}`], [E.setCount(s), 'sets'], recs.length && [recs.length, `record${recs.length === 1 ? '' : 's'}`]]) : ''}
       ${recs.length ? `<div class="section"><h2>New records</h2><ul class="lifts records">${recs.map(r => `<li>${U.icon('star')}<p class="row"><b>${esc(info(r.ex).name)}</b><span class="num">${amount(r)}</span></p><p class="small soft">${r.kind === 'weight' ? 'Heaviest weight so far' : r.kg ? `Most reps at ${r.kg} kg` : 'Most reps so far'}</p></li>`).join('')}</ul></div>` : ''}
       <div class="section"><h2>Next</h2><p class="note dayline">${esc(plan().workouts[nx.workout].name)}, ${fmtDay(nx.date)}.${U.day(nx.date)}</p></div>

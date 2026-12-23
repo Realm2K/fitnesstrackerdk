@@ -25,15 +25,18 @@ const UI = (() => {
   const day = (d, cls = '') => { const x = new Date(d + 'T12:00'), f = o => x.toLocaleDateString('en-GB', o); return `<span class="day ${cls}" aria-hidden="true" data-top="${f({ weekday: 'short' })}" data-day="${x.getDate()}"></span>`; };
 
   // 16 sessions, 16 dumbbells: one for each weight from 2 to 32 kg. fresh: the one just earned lands on the shelf.
+  // After 16 a new set begins in another colour in front of the full rack, so every session still adds something.
+  const PAINT = [['#1d4f91', '#163e73', '#4f82c4'], ['#2c6b45', '#1f5033', '#5c9b75'], ['#8f3a2a', '#6e2a1d', '#c06f5f']];
   function rack(n, fresh) {
+    const round = Math.max(0, Math.ceil(n / 16) - 1), here = n - round * 16, paint = r => PAINT[r % PAINT.length], hop = fresh && here === 16;
     const bell = (i, x, y) => {
-      const on = i < n, next = i === n, h = 17 + i * 1.7, w = 8.5 + i * .45, cy = y - h / 2 - 1.5, body = on ? '#1d4f91' : next ? '#fff3d0' : '#e6b850', cap = on ? '#163e73' : next ? '#fbe5ab' : '#dcab40';
-      const head = s => `<rect x="${s < 0 ? x - 11.5 - w : x + 6.5 + w}" y="${cy - h * .34}" width="5" height="${h * .68}" rx="2" fill="${cap}"/><rect x="${s < 0 ? x - 8 - w : x + 8}" y="${cy - h / 2}" width="${w}" height="${h}" rx="3" fill="${body}"/>${on ? `<rect x="${s < 0 ? x - 6 - w : x + 10}" y="${cy - h / 2 + 2}" width="${w - 4}" height="3" rx="1.5" fill="#4f82c4"/>` : ''}`;
-      return `<g${on && fresh && i === n - 1 ? ' class="lands"' : ''}><rect x="${x - 9}" y="${cy - 3}" width="18" height="6" fill="${on ? '#5d6a7b' : cap}"/>${head(-1)}${head(1)}</g>`;
+      const now = i < here, on = now || round > 0, next = i === here, [c1, c2, c3] = paint(now ? round : Math.max(0, round - 1)), h = 17 + i * 1.7, w = 8.5 + i * .45, cy = y - h / 2 - 1.5, body = on ? c1 : next ? '#fff3d0' : '#e6b850', cap = on ? c2 : next ? '#fbe5ab' : '#dcab40';
+      const head = s => `<rect x="${s < 0 ? x - 11.5 - w : x + 6.5 + w}" y="${cy - h * .34}" width="5" height="${h * .68}" rx="2" fill="${cap}"/><rect x="${s < 0 ? x - 8 - w : x + 8}" y="${cy - h / 2}" width="${w}" height="${h}" rx="3" fill="${body}"/>${on ? `<rect x="${s < 0 ? x - 6 - w : x + 10}" y="${cy - h / 2 + 2}" width="${w - 4}" height="3" rx="1.5" fill="${c3}"/>` : ''}`;
+      return `<g${hop ? ` class="hops" style="animation-delay:${.3 + i * .06}s"` : fresh && i === here - 1 ? ' class="lands"' : ''}><rect x="${x - 9}" y="${cy - 3}" width="18" height="6" fill="${on ? '#5d6a7b' : cap}"/>${head(-1)}${head(1)}</g>`;
     };
     const shelf = y => `<rect x="6" y="${y}" width="508" height="5" fill="#b9822c"/><rect x="6" y="${y + 5}" width="508" height="7" fill="#7f5611"/>`;
     const post = x => `<rect x="${x}" y="40" width="9" height="102" rx="2" fill="#6b470c"/>`;
-    return `<svg viewBox="0 0 520 142" role="img" aria-label="${Math.min(n, 16)} of 16 dumbbells filled">${post(8)}${post(503)}${[54, 124].map((y, r) => shelf(y) + Array.from({ length: 8 }, (_, c) => bell(r * 8 + c, 46 + c * 61.2, y)).join('')).join('')}</svg>`;
+    return `<svg viewBox="0 0 520 142" role="img" aria-label="${n > 16 ? `Rack full, ${here} of 16 dumbbells in a new colour` : `${n} of 16 dumbbells filled`}">${post(8)}${post(503)}${[54, 124].map((y, r) => shelf(y) + Array.from({ length: 8 }, (_, c) => bell(r * 8 + c, 46 + c * 61.2, y)).join('')).join('')}</svg>`;
   }
   return { icon, level, back, go, toggle, stats, day, rack };
 })();
