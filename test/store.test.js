@@ -96,7 +96,7 @@ test('a newer format is not marked as an older one', async () => {
 });
 
 // ---- backups ----
-const full = async () => { const t = await open(browser(), database()); t.S.put(P, workout()); log(t, 8); t.S.put('sessions/2026-12-20-bbb', workout('2026-12-20-bbb')); t.S.put('meta/settings', { restLong: 105, tone: 'soft' }); return { t, text: JSON.stringify(t.S.exportAll(), null, 1) }; };
+const full = async () => { const t = await open(browser(), database()); t.S.put(P, workout()); log(t, 8); t.S.put('sessions/2026-12-20-bbb', workout('2026-12-20-bbb')); t.S.put('meta/settings', { restLong: 105, tone: 'soft' }); return { t, text: t.S.exportText() }; };
 test('a backup moves to an empty phone, twice does nothing, and an older one changes nothing', async () => {
   const { t, text } = await full(), db = database(), n = await open(browser(), db, { phone: true }); let r = n.S.readBackup(text); A.deepEqual([r.add.length, r.newer.length, r.bad.length], [3, 0, 0]); n.S.applyBackup(r); await later(150);
   A.equal(reps(db.docs[P]), '8|'); A.equal(db.docs['meta/settings'].tone, 'soft'); r = n.S.readBackup(text); A.deepEqual([r.add.length, r.newer.length, r.same.length], [0, 0, 3]);
@@ -110,12 +110,17 @@ test('a backup pasted from Notes, with other quotes and text around it, still wo
 });
 test('a backup that was cut off gives back every whole workout in it', async () => {
   const { text } = await full(), n = await open(browser(), database()), r = n.S.readBackup(text.slice(0, text.indexOf('"meta/settings"') + 30)); A.equal(r.cut, true); A.equal(r.add.length, 2); n.S.applyBackup(r); A.equal(reps(n.S.get(P)), '8|');
+  const old = JSON.stringify(JSON.parse(text), null, 1), r2 = (await open(browser(), database())).S.readBackup(old.slice(0, old.indexOf('"meta/settings"') + 30)); A.deepEqual([r2.cut, r2.add.length], [true, 2], 'also from an older, longer backup file');
   A.throws(() => n.S.readBackup(text.slice(0, 90)), /damaged/); A.throws(() => n.S.readBackup('hello'), /not a backup/); A.throws(() => n.S.readBackup('{"a":1}'), /not a backup/); A.throws(() => n.S.readBackup(JSON.stringify({ app: 'training', format: 2, docs: {} })), /newer version/);
 });
 test('damaged and impossible items in a backup are left out, the rest comes in', async () => {
   const { text } = await full(), n = await open(browser(), database()), b = JSON.parse(text), w = (id, f) => { b.docs['sessions/' + id] = workout(id); f(b.docs['sessions/' + id]); };
   w('2026-12-01-x', d => { d.entries[0].sets = [{ kg: 60, reps: 5 }]; }); w('2026-12-02-x', d => { d.entries[0] = null; }); w('2026-12-03-x', d => { d.date = 'soon'; }); b.docs['meta/easier'] = { from: 12 }; b.docs['other/x'] = {}; b.docs['sessions/no'] = null;
   const r = n.S.readBackup(JSON.stringify(b)); A.equal(r.add.length, 3); A.equal(r.bad.length, 6);
+});
+test('a workout without targets is still a workout', async () => {
+  const d = { ...workout(), v: 1, updatedAt: at() }; d.entries[0] = { ex: 'goblet-squat', target: null, sets: [{ kg: 14, reps: 8, at: at() }] }; d.entries[1] = { ex: 'db-bench-press', sets: [] };
+  const t = await open(browser(), database({ [P]: d })); A.equal(t.S.damaged.length, 0); A.deepEqual(copy(t.S.get(P).entries[0].target.sets), [{ kg: 14, reps: 8 }]);
 });
 test('a backup from the first version, without the newer fields, comes in and is upgraded', async () => {
   const n = await open(browser(), database()), d = { id: 'old', type: 'lift', workout: 'A', mode: 'full', status: 'done', date: '2026-10-05', startedAt: '2026-10-05T18:00:00Z', entries: [{ ex: 'goblet-squat', sets: [{ kg: 20, reps: 10 }] }, { ex: 'gone-exercise', sets: [{ kg: 10, reps: 9 }] }] };
