@@ -105,6 +105,23 @@ test('records: weight and rep records, none the first time', () => {
   A.deepEqual(E.records(a, [a]), []); A.equal(E.records(b, [a, b])[0].kind, 'reps'); A.equal(E.records(c, [a, b, c])[0].kind, 'weight');
 });
 test('dates survive the clock change and new year', () => { A.equal(E.daysBetween('2027-03-22', '2027-03-29'), 7); A.equal(E.weekStart('2027-01-01'), '2026-12-28'); });
+
+// ---- found by simulating a year of training ----
+test('one rep less than last time and tapped Good is not a tough session', () => {
+  const h = [ses('2027-01-04', [en(G, 14, [10, 10, 10])])], t = next(h, '2027-01-11');
+  h.push(ses('2027-01-11', [en(G, 14, [10, 9, 9], { target: t })])); const u = next(h, '2027-01-18'); A.equal(u.kind, 'reps'); A.deepEqual(reps(u), [11, 10, 10]);
+  h[1].entries[0].rating = 'hard'; A.equal(next(h, '2027-01-18').kind, 'repeat');
+});
+test('"tough" is only said after Too hard, and an easier week in between is named', () => {
+  const h = [ses('2027-01-04', [en(G, 16, [10, 10, 10])]), ses('2027-01-11', [en(G, 16, [8, 7, 7], T(16, [11, 11, 11], 9))])];
+  A.match(next(h, '2027-01-18').reason, /^A few reps short last time/); h[1].entries[0].rating = 'hard'; A.match(next(h, '2027-01-18').reason, /^Last time was tough/);
+  h.push(ses('2027-01-18', [en(G, 16, [8, 8], T(16, [8, 8], 1, 'easy')), en('db-bench-press', 10, [8, 8])])); A.match(next(h, '2027-01-25').reason, /before the easier week/);
+});
+test('a first set that keeps failing at the new weight is noticed, although the lighter sets go well', () => {
+  const L = 'lateral-raise', h = [ses('2027-01-04', [en(L, 4, [20, 20, 20])])], ask = d => E.suggest(L, h, d, 3, S); let t = ask('2027-01-11'); A.deepEqual(kg(t), [6, 4, 4]);
+  h.push(ses('2027-01-11', [en(L, [6, 4, 4], [4, 20, 20], { target: t })])); t = ask('2027-01-18'); A.equal(t.kind, 'repeat'); A.deepEqual(kg(t), [6, 4, 4]);
+  h.push(ses('2027-01-18', [en(L, [6, 4, 4], [4, 20, 20], { target: t })])); t = ask('2027-01-25'); A.equal(t.kind, 'down'); A.deepEqual(kg(t), [4, 4, 4]); A.match(t.tip, /3 seconds/);
+});
 // ---- swapping and pain ----
 const { LIB, GROUPS } = require('../js/library.js');
 test('library is complete', () => { A.deepEqual(Object.keys(LIB).sort(), Object.keys(EXERCISES).sort()); for (const [k, l] of Object.entries(LIB)) { A.ok(GROUPS[l.group], k); A.ok(l.cues.length >= 3 && l.cues.length <= 4 && l.mistakes.length >= 2 && l.setup && l.easier && l.harder && l.main.length && l.why, k); A.ok(LADDER.includes(EXERCISES[k].start), k); } });

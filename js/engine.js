@@ -47,15 +47,25 @@ const Engine = (() => {
   const kgText = sets => [...new Set(sets.map(s => s.kg))].join(' and ') + ' kg';
 
   // A session was "bad" if it was too hard, or total reps fell below the minimum at the suggested weights.
+  // Sets that just moved up must also reach their own minimum, because the lighter sets would hide them.
   // Choosing a different weight yourself is never bad.
-  function wasBad(p) {
+  function wasBad(p, S = D.DEFAULT_SETTINGS) {
     if (p.pain) return false;
     if (p.rating === 'hard') return true;
     const t = p.target && p.target.sets;
     if (!t || p.sets.length < t.length) return false;
     if (t.some((x, i) => p.sets[i].kg !== x.kg)) return false;
+    const hi = Math.max(...t.map(x => x.kg));
+    if (t.some(x => x.kg < hi) && t.some((x, i) => x.kg === hi && p.sets[i].reps < Math.min(x.min ?? x.reps, S.afterJumpReps))) return true;
     return sum(p.sets.slice(0, t.length).map(s => s.reps)) < sum(t.map(x => x.min ?? x.reps));
   }
+  // One rep less than last time is normal from day to day, but never aim to accept fewer than 6
+  const least = (reps, S) => Math.max(1, Math.min(reps, S.afterJumpReps), reps - 1);
+  // Why the last session is repeated or eased, in the words you used yourself: "tough" only if you tapped Too hard
+  const again = (last, rest) => rest ? 'The same target as before the easier week.' : last.rating === 'hard' ? 'Last time was tough, so the same target again.' : 'A few reps short last time, so the same target again.';
+  const twice = (a, b, rest) => `${a.rating === 'hard' && b && b.rating === 'hard' ? 'Two tough sessions' : 'Two sessions short of the target'}${rest ? ' before the easier week' : ' in a row'}`;
+  // An easier week came after the last normal session
+  const rested = (ex, all, last) => perfs(ex, all).some(p => p.date > last.date);
   // Reps to expect after a jump, from the usual strength estimate, kept between 6 and 10.
   const afterJump = (kg, reps, next, S) => Math.max(S.afterJumpReps, Math.min(10, Math.floor(30 * (kg * (1 + reps / 30) / next - 1) + 1e-6)));
 
@@ -87,13 +97,14 @@ const Engine = (() => {
       return { kind: 'comeback', sets: fit(sets, nSets > 2 ? nSets - 1 : nSets), reason: `First time back after ${cb.gap} days: about ${cb.pct}% fewer reps${nSets > 2 ? ' and one set less' : ''}.` };
     }
     const bad = wasBad(last), before = hist[hist.length - 2];
-    if (bad && t.kind !== 'start' && !(before && wasBad(before) && t.kind !== 'down')) return out('repeat', t.sets || did.map(r => ({ reps: r, min: r })), 'Last time was tough, so the same target again.', keep);
-    if (bad) return out('down', did.map(r => { const x = Math.max(3, r - 2); return { reps: Math.max(1, Math.min(r, x)), min: Math.max(1, x - 2) }; }), t.kind === 'start' ? 'The first guess was a lot, so 2 fewer reps per set.' : 'Two tough sessions in a row, so 2 fewer reps per set.', keep);
+    const rest = rested(ex, all, last);
+    if (bad && t.kind !== 'start' && !(before && wasBad(before) && t.kind !== 'down')) return out('repeat', t.sets || did.map(r => ({ reps: r, min: least(r, S) })), again(last, rest), keep);
+    if (bad) return out('down', did.map(r => { const x = Math.max(3, r - 2); return { reps: Math.max(1, Math.min(r, x)), min: Math.max(1, x - 2) }; }), t.kind === 'start' ? 'The first guess was a lot, so 2 fewer reps per set.' : `${twice(last, before, rest)}, so 2 fewer reps per set.`, keep);
     if (did.length >= 2 && did.every(r => r >= S.ceilBody)) return t.tip
       ? out('reps', did.map(r => ({ reps: r, min: S.floorReps })), 'You have outgrown this one. Try the harder version on its page.', keep)
       : out('harder', did.map(() => ({ reps: 10, min: S.afterJumpReps })), `You reached ${S.ceilBody} reps on every set, so make each rep harder.`, { tip: 'Take 3 seconds to lower each rep.' });
     const add = last.rating === 'easy' ? S.addRepsEasy : S.addReps;
-    return out('reps', did.map(r => ({ reps: Math.max(r, Math.min(S.ceilBody, r + add)), min: r })), last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `${add} more rep${add > 1 ? 's' : ''} than last time.`, keep);
+    return out('reps', did.map(r => ({ reps: Math.max(r, Math.min(S.ceilBody, r + add)), min: least(r, S) })), last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `${add} more rep${add > 1 ? 's' : ''} than last time.`, keep);
   }
   function progress(ex, all, today, nSets, S) {
     const info = D.EXERCISES[ex] || { start: 8 };
@@ -120,6 +131,7 @@ const Engine = (() => {
     const keep = t.tip ? { tip: t.tip } : {};
     if (wasBad(last)) {
       // count bad sessions in a row at this level; a step down starts a new count
+      const rest = rested(ex, all, last), before = hist[hist.length - 2];
       let n = 0, jump = false;
       for (let i = hist.length - 1; i >= 0 && wasBad(hist[i]); i--) {
         n++;
@@ -137,13 +149,13 @@ const Engine = (() => {
           const back = did.map(s => ({ kg: s.kg === top ? down(s.kg) : s.kg, reps: 10, min: S.floorReps }));
           return out('down', back, `${top} kg is still a big jump. Back to ${kgText(back)}, made harder with slow lowering.`, { tip: 'Take 3 seconds to lower each rep.' });
         }
-        if (minReps < S.floorReps && canDrop) return out('down', lower, `Two tough sessions in a row, so 2 kg lighter.`, keep);
+        if (minReps < S.floorReps && canDrop) return out('down', lower, `${twice(last, before, rest)}, so 2 kg lighter.`, keep);
         const fewer = did.map(s => { const r = Math.max(S.afterJumpReps, s.reps - 2); return { kg: s.kg, reps: r, min: Math.max(1, r - 2) }; });
-        return out('down', fewer, `Two tough sessions in a row, so 2 fewer reps per set.`, keep);
+        return out('down', fewer, `${twice(last, before, rest)}, so 2 fewer reps per set.`, keep);
       }
       // repeat: the same target, unless you changed the weight yourself
       const same = t.sets && t.sets.every((x, i) => !last.sets[i] || last.sets[i].kg === x.kg);
-      return out('repeat', same ? t.sets : did.map(s => ({ ...s, min: s.reps })), `Last time was tough, so the same target again.`, { ...keep, ...(t.pre ? { pre: t.pre } : {}) });
+      return out('repeat', same ? t.sets : did.map(s => ({ ...s, min: least(s.reps, S) })), again(last, rest), { ...keep, ...(t.pre ? { pre: t.pre } : {}) });
     }
 
     // Back towards the weights from before a break
@@ -177,7 +189,7 @@ const Engine = (() => {
     }
     // Otherwise add reps
     const add = last.rating === 'easy' ? S.addRepsEasy : S.addReps;
-    const next = did.map(s => ({ kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps, Math.min(ceil(s.kg, S), s.reps + add)), min: s.reps }));
+    const next = did.map(s => ({ kg: s.kg, reps: Math.max(s.reps, S.afterJumpReps, Math.min(ceil(s.kg, S), s.reps + add)), min: lo < hi && s.kg === hi ? S.afterJumpReps : least(s.reps, S) }));
     return out('reps', next, last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `Same weight, ${add} more rep${add > 1 ? 's' : ''} than last time.`, keep);
   }
 
