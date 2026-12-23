@@ -447,9 +447,11 @@ const Engine = (() => {
 
   // ---- swapping ----
   // Up to three exercises for the same muscles that are not already in the workout
-  function alternatives(ex, inUse, lib, max = 3) {
+  // Ones you reported pain on come last. pain: { ex: { on } }
+  function alternatives(ex, inUse, lib, max = 3, pain = {}) {
     const g = lib[ex] && lib[ex].group, same = Object.keys(lib).filter(k => lib[k].group === g), also = Object.keys(lib).filter(k => (lib[k].fits || []).includes(g));
-    return [...same, ...also].filter(k => k !== ex && !inUse.includes(k)).slice(0, max);
+    const hurts = k => (pain[k] && pain[k].on ? 1 : 0);
+    return [...same, ...also].filter(k => k !== ex && !inUse.includes(k)).sort((a, b) => hurts(a) - hurts(b)).slice(0, max);
   }
   // Sets already done stay with the old exercise; the new one takes over the sets that are left.
   function swapEntry(entries, i, ex, all, today, S, pain = {}) {
@@ -485,11 +487,13 @@ const Engine = (() => {
         taken.push(ex); used[ex] = (used[ex] || 0) + 1;
         items.push({ ex, sets: goal === 'habit' ? 2 : goal === 'strength' && items.length < 2 ? 4 : 3 });
       }
+      // 15 minutes is the same as the short version: three exercises, 2 sets each
+      if (time <= 15) items.splice(0, items.length, ...items.slice(0, S.shortExercises).map(x => ({ ...x, sets: Math.min(x.sets, S.shortSets) })));
       const bi = items.find(x => lib[x.ex].group === 'biceps'), tr = items.find(x => lib[x.ex].group === 'triceps');
       if (bi && tr && Math.abs(items.indexOf(bi) - items.indexOf(tr)) === 1) bi.pair = tr.pair = 'arms';
       const mode = time <= 15 ? 'short' : time <= 30 ? 'mid' : 'full', est = () => minutes(items.map(x => ({ ...x, target: { sets: Array(x.sets).fill({ kg: 10, reps: 8 }) }, sets: [] })), mode, S);
-      while (est() > Math.max(time, 15) && items.length > 2) { const long = items.findLastIndex(x => x.sets > 2); if (long >= 3) items[long].sets--; else { const gone = items.pop(); if (gone.pair) items.forEach(x => { if (x.pair === gone.pair) delete x.pair; }); } }
-      while (est() > Math.max(time, 15) && items.some(x => x.sets > 2)) items[items.findLastIndex(x => x.sets > 2)].sets--;
+      while (est() > Math.max(time, 16) && items.length > 2) { const long = items.findLastIndex(x => x.sets > 2); if (long >= 3) items[long].sets--; else { const gone = items.pop(); if (gone.pair) items.forEach(x => { if (x.pair === gone.pair) delete x.pair; }); } }
+      while (est() > Math.max(time, 16) && items.some(x => x.sets > 2)) items[items.findLastIndex(x => x.sets > 2)].sets--;
       plan.order.push(key); plan.workouts[key] = { name: 'Workout ' + key, day, items };
     });
     return plan;

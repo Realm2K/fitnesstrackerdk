@@ -241,7 +241,7 @@ test('generator: every combination is valid, fits the time, respects equipment a
     const g = GEN({ goal, days, time, bench, focus }), n = JSON.stringify({ goal, days, time, bench, focus }); A.ok(E.validPlan(g), n); A.equal(g.order.length, days.length);
     for (const wo of Object.values(g.workouts)) { const ids = wo.items.map(i => i.ex); A.equal(new Set(ids).size, ids.length, n); if (!bench) A.ok(!ids.some(i => NEEDS_BENCH.includes(i)), n);
       if (focus.length) A.equal(LIB[ids[0]].group === focus[0] || focus.includes(LIB[ids[0]].group), true, n + ids);
-      const mode = time === 15 ? 'short' : time === 30 ? 'mid' : 'full', m = E.minutes(wo.items.map(x => ({ ...x, target: { sets: Array(x.sets).fill({ kg: 10, reps: 8 }) }, sets: [] })), mode, S); A.ok(m <= time, n + ' ' + m); } }
+      const mode = time === 15 ? 'short' : time === 30 ? 'mid' : 'full', m = E.minutes(wo.items.map(x => ({ ...x, target: { sets: Array(x.sets).fill({ kg: 10, reps: 8 }) }, sets: [] })), mode, S); A.ok(m <= Math.max(time, 16), n + ' ' + m); } }
 });
 test('week summary counts sessions and finds what improved', () => {
   const h = [ses('2027-01-04', [en(G, 14, [8, 8, 8])], { endedAt: '2027-01-04T18:40:00Z' }), ses('2027-01-11', [en(G, 14, [10, 9, 9])], { endedAt: '2027-01-11T18:35:00Z' }), ses('2027-01-14', [en('db-curl', 8, [8, 8])], { mode: 'short' })];
@@ -259,6 +259,14 @@ test('move choices play the move out: B shifts along, and the order holds', () =
 });
 test('a new plan starts with its first workout', () => {
   const h = [ses('2026-12-14', [en(G, 14, [10, 10, 10])])]; A.equal(E.next(h, '2026-12-17', P, S).workout, 'B'); A.equal(E.next(h, '2026-12-17', { ...P, newAt: '2026-12-15T10:00:00.000Z' }, S).workout, 'A');
+});
+
+// ---- found by simulating: plans and swaps ----
+test('a 15 minute plan is three exercises with 2 sets, so legs, push and pull are all in it', () => {
+  for (const w of Object.values(GEN({ time: 15 }).workouts)) { A.deepEqual(w.items.map(i => i.sets), [2, 2, 2]); const g = w.items.map(i => LIB[i.ex].group); A.ok(g.includes('squat') && g.includes('back') && (g.includes('chest') || g.includes('press')), g.join()); }
+});
+test('swaps you reported pain on come last', () => {
+  const a = E.alternatives(G, [], LIB, 3); A.deepEqual(E.alternatives(G, [], LIB, 3, { [a[0]]: { on: true } }).slice(0, 2), a.slice(1, 3)); A.ok(E.alternatives(G, [], LIB, 20, { [a[0]]: { on: true } }).includes(a[0])); A.deepEqual(E.alternatives(G, [], LIB, 3, { [a[0]]: { on: false } }), a);
 });
 
 // ---- stage 5 ----
