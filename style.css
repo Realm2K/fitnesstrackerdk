@@ -246,3 +246,4 @@ body:not(.working) #toast{top:auto;bottom:calc(80px + env(safe-area-inset-bottom
 .large{--half:calc(50vw / var(--zoom))}
 .large .chips{gap:6px}.large .chip{min-width:0;flex:1 1 0;padding:6px 4px;font-size:16px}.large .chip .ico{width:15px}.large .rest{padding-left:10px;gap:5px}.large .rest .t{font-size:27px}.large .rest button{min-width:44px;padding:4px 7px}
 .large .dial{grid-template-columns:62px minmax(0,1fr) 62px}.large .dial small{font-size:14px;margin-left:3px}.large .dial .val{font-size:42px;white-space:nowrap}.large .lift{grid-template-columns:minmax(0,1fr) 84px}
+.mini.sq{min-width:44px}

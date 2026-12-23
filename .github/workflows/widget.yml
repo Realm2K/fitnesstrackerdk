@@ -1,0 +1,26 @@
+name: Home Screen widget
+# Puts the widget on the Home Screen of a simulator with a robot finger, and reads what it says. Pictures on branch widget-shots.
+on:
+  push: { branches: [test, claude/project-thread-9glltb], paths-ignore: ['**.md'] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: 'widget-${{ github.ref_name }}', cancel-in-progress: true }
+jobs:
+  widget:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get XcodeGen
+        run: |
+          curl -sSLo /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  /tmp/x.zip" | shasum -a 256 -c
+          unzip -q /tmp/x.zip -d /tmp && echo /tmp/xcodegen/bin >> $GITHUB_PATH
+      - run: ios/bundle.sh && cd ios && xcodegen generate
+      - run: ios/widget.sh
+      - name: Put the pictures on branch "widget-shots", one commit, replaced every time
+        if: always()
+        run: |
+          cd /tmp/widget-shots && git init -q -b widget-shots && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" widget-shots

@@ -20,7 +20,7 @@ const database = (docs = {}) => { const d = { docs, on: true, readable: true, ca
 async function open(b, db, { phone = false, wait = 30 } = {}) {
   const on = {}, tab = { fire: (n, e) => (on[n] || []).forEach(f => f(e)) }, listen = (n, f) => (on[n] = on[n] || []).push(f);
   const document = { visibilityState: 'visible', addEventListener: listen };
-  const w = { Engine, Phone: { on: phone }, localStorage: b.ls.api(tab), document, addEventListener: listen, navigator: {}, claude: { use: async () => db ? db.api : null }, setTimeout, clearTimeout, console };
+  const w = { Engine, Phone: { on: phone }, localStorage: b.ls.api(tab), document, addEventListener: listen, navigator: {}, claude: { use: async () => db ? db.api : null }, setTimeout: (f, ms) => setTimeout(f, ms).unref(), clearTimeout, console };
   w.window = w; vm.runInNewContext(src, w); b.tabs.push(tab); tab.S = w.Store; tab.doc = document; w.Store.init(); await later(wait);
   tab.close = () => b.tabs.splice(b.tabs.indexOf(tab), 1); return tab;
 }

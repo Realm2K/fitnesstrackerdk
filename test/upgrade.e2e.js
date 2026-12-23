@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split(
   const sets = t => { const d = JSON.parse(t); return JSON.stringify([d.id, d.status, d.date, d.startedAt, d.endedAt, (d.entries || []).map(e => [e.ex, e.rating, e.sets])]); };
   for (const [name, st] of [['files and page memory', state], ['files only', undefined]]) {
     for (const k in files) delete files[k]; Object.assign(files, before); ({ c, p } = await open('2026-12-28T17:50:00', st));
-    A.ok(await p.$('.chips .done')); // an hour or less after the last set the app opens the workout itself
+    A.ok(await p.$('[data-act=log], .rate')); // an hour or less after the last set the app opens the workout itself
     for (const k of Object.keys(before)) { A.ok(files[k], k); if (k.startsWith('sessions/')) A.equal(sets(files[k]), sets(before[k])); }
     A.equal(JSON.parse(files['meta/settings']).restLong, JSON.parse(before['meta/settings']).restLong); A.equal(JSON.parse(files['meta/settings']).remindAt, 17 * 60 + 15);
     const n = JSON.parse(before[Object.keys(before).filter(k => k.startsWith('sessions/')).pop()]).entries.flatMap(e => e.sets).length;

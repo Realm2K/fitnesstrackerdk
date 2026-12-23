@@ -294,11 +294,16 @@ test('no weight never counts as a weight change, and records are about reps', ()
   A.equal(E.changes([{ ex: G, target: { sets: [{ kg: 14 }] }, sets: [] }, { ex: PU, target: { sets: [{ kg: 0 }] }, sets: [] }, { ex: G, target: { sets: [{ kg: 14 }] }, sets: [] }]), 0);
   const a = ses('2027-01-04', [body([8, 8, 8])]), b = ses('2027-01-11', [body([10, 8, 8])]); A.deepEqual(E.records(b, [a, b]), [{ ex: PU, kind: 'reps', kg: 0, reps: 10 }]); A.deepEqual(E.series(PU, [a, b]).map(x => x.score), [8, 10]);
 });
-const EX5 = ['goblet-squat', 'db-bench-press', 'one-arm-row', 'romanian-deadlift'], drops = n => [['2027-01-04', 10], ['2027-01-11', 8], ['2027-01-18', 6]].map(([d, r], i) => ses(d, EX5.map((x, j) => en(x, 14, j < n ? [r, r, r] : [10 + i, 10 + i, 10 + i], T(14, j < n ? [10, 10, 10] : [10 + i, 10 + i, 10 + i], j < n ? 9 : 5)))));
+const EARLY = ['2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'].map(d => ses(d, [en('calf-raise', 14, [9, 9, 9])])); // so the drops below are not in weeks 3 and 4
+const EX5 = ['goblet-squat', 'db-bench-press', 'one-arm-row', 'romanian-deadlift'], drops = n => [...EARLY, ...[['2027-01-04', 10], ['2027-01-11', 8], ['2027-01-18', 6]].map(([d, r], i) => ses(d, EX5.map((x, j) => en(x, 14, j < n ? [r, r, r] : [10 + i, 10 + i, 10 + i], T(14, j < n ? [10, 10, 10] : [10 + i, 10 + i, 10 + i], j < n ? 9 : 5)))))];
 test('easier week: suggested when 3 exercises drop twice in a row, not for 2, not after "not now"', () => {
-  A.equal(E.easierWeek(drops(3), '2027-01-25', S).kind, 'drop'); A.equal(E.easierWeek(drops(2), '2027-01-25', S), null); A.equal(E.easierWeek(drops(3).slice(0, 2), '2027-01-18', S), null);
+  A.equal(E.easierWeek(drops(3), '2027-01-25', S).kind, 'drop'); A.equal(E.easierWeek(drops(2), '2027-01-25', S), null); A.equal(E.easierWeek(drops(3).slice(0, 6), '2027-01-18', S), null);
   A.equal(E.easierWeek(drops(3), '2027-01-25', S, '2027-01-20'), null); A.equal(E.easierWeek(drops(3), '2027-02-20', S), null, 'after a break the comeback rule is in charge');
   A.equal(E.easierWeek(drops(3), '2027-01-25', { ...S, easyFrom: '2027-01-25' }), null); A.equal(E.easierWeek([], '2027-01-25', S), null);
+});
+test('easier week: not offered in weeks 3 and 4, which are already short, but in week 5 if it is still needed', () => {
+  const h = [ses('2027-01-04', [en('calf-raise', 14, [9, 9, 9])]), ...drops(3).slice(4).map(x => ({ ...x, date: E.addDays(x.date, 7) }))];
+  A.equal(E.phase(h, '2027-01-28', S).week, 4); A.equal(E.easierWeek(h, '2027-01-28', S), null); A.equal(E.easierWeek(h, '2027-02-01', S).kind, 'drop');
 });
 test('easier week: suggested after 8 steady weeks, and the count starts again afterwards', () => {
   const h = []; for (let i = 0; i < 8; i++) for (const d of [0, 3]) h.push(ses(E.addDays('2027-01-04', i * 7 + d), [en(G, 14, [8 + i % 3, 9, 9])]));

@@ -288,6 +288,7 @@ const Engine = (() => {
   function easierWeek(all, today, S, declined) {
     const done = counted(all, S), last = done[done.length - 1];
     if (!last || easyOn(today, S) || daysBetween(last.date, today) >= S.comebackDays1) return null;
+    if (isEasyWeek(all, today, S)) return null; // weeks 3 and 4 are already short
     if (declined && daysBetween(declined, today) < S.easierPauseDays) return null;
     const since = S.easyFrom || '', lifts = Object.keys(D.EXERCISES).filter(ex => {
       const h = normal(ex, all).slice(-3);

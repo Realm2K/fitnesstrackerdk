@@ -29,7 +29,8 @@
   const wname = s => s.name || (plan().workouts[s.workout] || {}).name || 'Workout ' + s.workout;
 
   // ---- text ----
-  const fmtDay = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => new Date(d + 'T12:00').toLocaleDateString('en-GB', o);
+  const formats = {}; // making a date format is slow, using one is not, and a long history needs hundreds
+  const fmtDay = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => { const k = JSON.stringify(o); return (formats[k] = formats[k] || new Intl.DateTimeFormat('en-GB', o)).format(new Date(d + 'T12:00')); };
   const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const each = ex => info(ex).load === 'pair' ? 'kg each' : 'kg';
   const amount = x => x.kg ? `${x.kg} kg × ${x.reps}` : `${x.reps} reps`;
@@ -311,7 +312,7 @@
       ${ok ? U.stats([[mins, `minute${mins === 1 ? '' : 's'}`], [E.setCount(s), 'sets'], recs.length && [recs.length, `record${recs.length === 1 ? '' : 's'}`]]) : ''}
       ${recs.length ? `<div class="section"><h2>New records</h2><ul class="lifts slim records">${recs.map(r => `<li>${U.icon('star')}<p class="row"><b>${esc(info(r.ex).name)}</b><span class="num">${amount(r)}</span></p>${r.kind === 'weight' ? '<p class="small soft">Heaviest weight so far</p>' : ''}</li>`).join('')}</ul></div>` : ''}
       <div class="section"><h2>Next</h2><div class="note dayline"><p>${esc(plan().workouts[nx.workout].name)}, ${nx.date === today() ? 'today' : `${fmtDay(nx.date, { weekday: 'long' })}<span class="vh"> ${fmtDay(nx.date, { day: 'numeric', month: 'long' })}</span>`}</p>${U.day(nx.date)}<button class="mini" data-act="later" data-key="${esc(nx.workout)}" aria-label="Pick another day">Move</button></div></div>
-      ${backupHint()}<div class="go stay"><button class="big" data-act="tab" data-tab="today">Done</button>${goOn(s)}</div>`;
+      ${backupHint()}${goOn(s)}<div class="go stay"><button class="big" data-act="tab" data-tab="today">Done</button></div>`;
   }
 
   // ---- plan ----
@@ -667,16 +668,17 @@
     close: () => sheet(null),
   };
   Object.assign(ACT, X.acts);
-  let turned = { at: 0 }, touched = false;
+  let turned = { at: -1e4 }, touched = false;
   addEventListener('click', ev => {
     touched = true;
     if (ev.target.id === 'sheet') return sheet(null);
     const b = ev.target.closest('[data-act]'); if (!b) return;
-    // These bring new buttons to the same place, so the second half of a double tap is not a choice
-    const act = b.dataset.act, now = Date.now(); if (now - turned.at < 400 && Math.hypot(ev.clientX - turned.x, ev.clientY - turned.y) < 44) return;
+    // These bring new buttons to the same place, so the second half of a double tap is not a choice.
+    // timeStamp is when the finger touched, also when drawing the new screen took longer than the double tap
+    const act = b.dataset.act, now = ev.timeStamp; if (ev.detail && now - turned.at < 400 && Math.hypot(ev.clientX - turned.x, ev.clientY - turned.y) < 44) return;
     if (['warm', 'log', 'start', 'resume', 'finish', 'rate', 'skip', 'rest-skip'].includes(act)) turned = { at: now, x: ev.clientX, y: ev.clientY };
     // A double tap must never log the same set twice
-    if (b.dataset.act === 'log') { const t = Date.now(); if (t - (log.t || 0) < 600) return; log.t = t; }
+    if (b.dataset.act === 'log') { const t = ev.timeStamp; if (t - (log.t || -1e4) < 600) return; log.t = t; }
     ACT[b.dataset.act](b.dataset);
   });
   addEventListener('input', ev => { const k = ev.target.dataset && ev.target.dataset.run; if (k && ui.run) ui.run[k] = ev.target.value; });
