@@ -51,7 +51,7 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   await p.click('.dock [data-act=finish]'); await sync(p); A.match(await p.textContent('#app'), /count in full[^]*6 sets/); A.match(await p.textContent('#app'), /2 of 16/); A.match(await p.textContent('#app'), /1-week streak/); ok('short version is 6 sets, counts in full and completes the week');
   await act(p, 'tab', '[data-tab=today]').catch(() => {}); await p.click('nav [data-tab=today]'); await p.screenshot({ path: shots + '/9-next.png', fullPage: true }); A.match(await p.textContent('#app'), /1 more rep than last time/);
   await p.click('nav [data-tab=history]'); await p.screenshot({ path: shots + '/10-history.png' }); await p.click('.log'); await act(p, 'remove'); A.equal(await p.locator('.log').count(), 1); await p.click('details summary'); await act(p, 'restore'); A.equal(await p.locator('.log').count(), 2); ok('a removed workout can be brought back');
-  await p.click('nav [data-tab=settings]'); await p.screenshot({ path: shots + '/11-settings.png', fullPage: true }); await wide(p, 'settings'); await act(p, 'num', '[data-k=restLong][data-n="15"]'); await act(p, 'export'); await p.waitForTimeout(50); await p.clock.runFor(3500); const backup = await p.inputValue('#backup'); await sync(p);
+  await p.click('nav [data-tab=settings]'); await p.screenshot({ path: shots + '/11-settings.png', fullPage: true }); await wide(p, 'settings'); await act(p, 'num', '[data-k=restLong][data-n="15"]'); await act(p, 'numbers'); await wide(p, 'numbers'); await act(p, 'num', '[data-k=ceilHeavy][data-n="1"]'); A.match(await p.textContent('#app'), /16 kg and up−13\+/); await act(p, 'num', '[data-k=ceilHeavy][data-n="-1"]'); await p.click('nav [data-tab=settings]'); await act(p, 'export'); await p.waitForTimeout(50); await p.clock.runFor(3500); const backup = await p.inputValue('#backup'); await sync(p);
   const st2 = await c.storageState(); await c.close();
 
   // cleared phone, online copy intact
@@ -141,6 +141,12 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   A.deepEqual(Object.values(cloud).find(d => d.status === 'active').entries[0].sets.map(x => [x.kg, x.reps]), [[0, 8]]); A.doesNotMatch(await text(), /\b0 kg|\b0 ×/); ok('push-ups are logged with reps only');
   await act(p, 'leave'); await p.click('nav [data-tab=settings]'); await p.screenshot({ path: shots + '/48-settings.png', fullPage: true }); await act(p, 'export'); await p.waitForTimeout(50); await p.clock.runFor(3500); const bk = await p.inputValue('#backup'); await c.close();
   for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-21T19:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import'); const bad = JSON.parse(bk); bad.docs['sessions/badrun'] = { ...bad.docs['sessions/' + r.id], id: 'badrun', km: 'five' }; await p.fill('#paste', JSON.stringify(bad)); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /1 is damaged/); await act(p, 'do-import'); await sync(p); A.equal(cloud['sessions/' + r.id].km, 5); A.ok(cloud['meta/easier']); ok('runs and easier weeks travel with the backup'); await c.close();
+  // the sixteenth session, and the one after it
+  for (const k in cloud) delete cloud[k]; for (let i = 0; i < 15; i++) mk(new Date(Date.UTC(2026, 10, 2 + i * 3)).toISOString().slice(0, 10), i % 2 ? 'B' : 'A', [['goblet-squat', 14, 8, 8]]);
+  for (const [day, head, bar] of [['2026-12-21', 'The rack is full.', /16 of 16 sessions/], ['2026-12-24', 'Session done.', /Round 2: 1 of 16/]]) {
+    ({ c, p } = await open(day + 'T18:00:00')); await sync(p); await act(p, 'start', '[data-mode=short]'); await act(p, 'warm'); for (let i = 0; i < 40 && !(await p.$('.dock [data-act=finish]')); i++) { await p.clock.fastForward(30000); if (await p.$('.rate')) await p.click('.rate [data-v=good]'); else await act(p, 'log'); }
+    await p.click('.dock [data-act=finish]'); await sync(p); A.equal(await p.textContent('h1'), head); A.match(await text(), bar); await p.clock.runFor(2000); await p.waitForTimeout(1600); await p.screenshot({ path: shots + `/49-${day}.png` }); await wide(p, 'finish'); await c.close();
+  } ok('session 16 fills the rack, and session 17 starts a new colour');
   for (const k in cloud) delete cloud[k];
   }
   if (part === 'all' || part === 'phone') {

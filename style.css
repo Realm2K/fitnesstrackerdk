@@ -23,6 +23,9 @@ body:has(.rack)::before{background:var(--gold)}body:has(.stage)::before{backgrou
 .soft{color:var(--soft)}
 .small{font-size:15px}
 .ok{color:var(--ok)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cap::first-letter{text-transform:uppercase}
+
 .gap{margin-top:14px}
 .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .stack{display:grid;gap:12px}
@@ -38,7 +41,7 @@ body:has(.rack)::before{background:var(--gold)}body:has(.stage)::before{backgrou
 .second:active,.mini:active{background:#cfdbe4}
 .plain{min-height:44px;color:var(--blue);font-weight:600;padding:8px 0;text-align:left}
 .danger{color:var(--warn)}
-.link{color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:32px}
+.link{color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:32px}.link.tall{min-height:44px}
 .mini{min-height:44px;min-width:64px;border-radius:13px;background:var(--blue-soft);color:var(--blue-deep);font-weight:600;padding:4px 14px;flex:none}
 .mini.sq{min-width:42px;padding:0;font-size:22px}
 .round{width:44px;height:44px;border-radius:50%;background:var(--blue-soft);color:var(--blue-deep);display:grid;place-items:center}
@@ -94,6 +97,8 @@ h1+p+.stats{margin-top:14px}
 .rack~.note{margin-bottom:12px}.sheet-card+.note{margin-top:12px}
 @keyframes land{0%{transform:translateY(-46px);opacity:0}55%{transform:none;opacity:1}72%{transform:translateY(-7px)}100%{transform:none}}
 .lands{animation:land .75s .25s cubic-bezier(.4,0,.6,1) both}
+@keyframes hop{40%{transform:translateY(-13px)}70%{transform:none}84%{transform:translateY(-3px)}}
+.hops{animation:hop .6s both}
 /* workout */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 0;min-height:52px}
 .top>:first-child{justify-self:start}.top>:last-child{justify-self:end}
@@ -164,11 +169,11 @@ h1+p+.stats{margin-top:14px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{border-radius:99px;border:1px solid var(--edge);padding:3px 12px;font-size:15px;color:var(--soft)}.tags .on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
 /* plan */
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair .second{padding-inline:6px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts button{min-height:46px;border-radius:14px;background:var(--card);border:1px solid var(--edge);font-weight:600;padding:6px 15px;font-size:16px;flex:none}
 .opts button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.opts button:disabled{color:#93876c;background:none;border-style:dashed}
+.opts button:disabled{color:#786d54;background:none;border-style:dashed}
 .strip{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:2px 18px 4px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
 .chart{display:block;width:100%;height:auto;touch-action:manipulation;margin-top:6px}
 .chart text{font-size:13px;fill:var(--soft)}
@@ -210,7 +215,8 @@ nav button[aria-current=page]{color:var(--blue-deep)}nav button[aria-current=pag
 nav svg{width:24px;height:24px}
 .working nav{display:none}
 #toast{position:fixed;left:18px;right:18px;top:calc(14px + env(safe-area-inset-top,0px));margin:auto;width:fit-content;max-width:min(520px,calc(100% - 36px));background:var(--ink);color:#fffaf0;border-radius:16px;padding:12px 20px;font-weight:600;z-index:30;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .2s,transform .2s}
-#toast.on{opacity:1;transform:none}
+body:not(.working) #toast{top:auto;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateY(10px)}
+#toast.on,body:not(.working) #toast.on{opacity:1;transform:none}
 @media(max-height:670px){.working .dial .pm,.working .dial .val{height:56px}.working .dial .val{font-size:40px}.working .dials{padding:5px}.working .dials .dial+.dial{margin-top:5px;padding-top:5px}.working .top{padding:0}.working .bar{margin-bottom:10px}.working .chips{margin:8px 0}.working .big{min-height:58px}.dock{padding-top:8px}.dock>div{gap:7px}}
 @media(max-width:350px){h1{font-size:28px}.dial{grid-template-columns:60px minmax(0,1fr) 60px}.pics img{width:52px}.second{padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

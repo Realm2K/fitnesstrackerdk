@@ -24,6 +24,8 @@
   const save = s => Store.put('sessions/' + s.id, s);
   const edit = (id, f) => { const s = Store.clone(Store.get('sessions/' + id)); f(s); return save(s); };
   const info = ex => EXERCISES[ex] || { name: ex, load: 'pair', start: 8, rest: 'long', cue: '' };
+  // For the middle of a sentence. Bulgarian and Romanian keep their capital.
+  const low = ex => info(ex).name.toLowerCase().replace(/\b(bulgarian|romanian)\b/g, w => w[0].toUpperCase() + w.slice(1));
   const wname = s => s.name || (plan().workouts[s.workout] || {}).name || 'Workout ' + s.workout;
 
   // ---- text ----
@@ -113,7 +115,7 @@
     <div class="pair"><button class="second" data-act="start" data-mode="short" data-key="${esc(key)}">Short, ${E.minutes(short, 'short', S)} min</button><button class="second" data-act="start" data-mode="mid" data-key="${esc(key)}">Medium, ${E.minutes(mid, 'mid', S)} min</button></div>
     ${key === nx.workout ? X.later(nx, d) : ''}</div></div>${alertNote()}
     <div class="section"><h2>What you'll do</h2>${one ? `<p class="small soft">${esc(one)}</p>` : ''}<ul class="lifts pics">${entries.map(e => `<li><button data-act="show" data-ex="${esc(e.ex)}">${LIB[e.ex] ? Figure.thumb(e.ex) : ''}<span><b>${esc(info(e.ex).name)}</b><span class="num">${esc(targetText(e.target))}</span>${one ? '' : `<span class="small soft">${esc(e.target.reason)}</span>`}</span>${U.icon('next', 'end')}</button></li>`).join('')}</ul>
-    ${reordered ? '<p class="small soft">Order changed so you adjust the dumbbells less. <button class="link" data-act="my-order">Use my order</button></p>' : ''}</div>`}
+    ${reordered ? '<p class="small soft">Order changed so you adjust the dumbbells less. <button class="link tall" data-act="my-order">Use my order</button></p>' : ''}</div>`}
     ${act ? '' : `<div class="list section">${other.map(k => U.go(`Do ${esc(plan().workouts[k].name)} instead`, `data-act="pick" data-key="${esc(k)}"`, 'swap')).join('')}${U.go('Log a run', 'data-act="run"', 'run')}</div>`}
     ${E.dow(d) === 5 && !act && nx.date !== d ? X.saturday(nx, d) : ''}
     ${weekCard(all, d, st, S)}`;
@@ -165,7 +167,7 @@
       <ul class="lifts steps">${[...WARMUP[s.mode] || WARMUP.full, warmSet(s)].map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <p class="note gap">You train without a spotter. On every set, stop while you still have 1 or 2 good reps left.</p>
       <div class="dock"><div><button class="big" data-act="warm">Warm-up done</button></div></div>`;
-    if (rate.length) return `${head}${rate.map(i => `<h1>How was ${esc(info(s.entries[i].ex).name.toLowerCase())}?</h1><p class="soft">${esc(setsText(s.entries[i].sets))}</p>
+    if (rate.length) return `${head}${rate.map(i => `<h1>How was ${esc(low(s.entries[i].ex))}?</h1><p class="soft">${esc(setsText(s.entries[i].sets))}</p>
       <div class="rate">${[['easy', 'Easy'], ['good', 'Good'], ['hard', 'Too hard']].map(([v, l], n) => `<button data-act="rate" data-e="${i}" data-v="${v}">${U.level(n + 1)}${l}</button>`).join('')}</div>`).join('')}
       <div class="chips">${rate.flatMap(i => s.entries[i].sets.map((x, j) => chip(s, i, j))).join('')}</div>
       <p class="small soft">Tap a set to correct it.</p><div class="pair gap"><button class="second" data-act="add-set" data-e="${rate[0]}">Do one more set</button><button class="second" data-act="no-rate">Skip this question</button></div>
@@ -173,7 +175,7 @@
     if (!cur) return `${head}<h1>That's all of it.</h1><p class="soft">${nSets(E.setCount(s))} saved.</p>${others(s, -1)}
       <div class="dock"><div><button class="big" data-act="finish">Finish workout</button></div></div>`;
     const e = s.entries[cur.e], x = info(e.ex), d = draftFor(s, cur), n = E.planned(e), last = E.perfs(e.ex, sessions()).pop(), was = lastKg(s, cur.e);
-    const partner = e.pair ? s.entries.filter(y => y.pair === e.pair && y !== e).map(y => info(y.ex).name.toLowerCase()).join(', ') : '';
+    const partner = e.pair ? s.entries.filter(y => y.pair === e.pair && y !== e).map(y => low(y.ex)).join(', ') : '';
     const check = d.kg && (was === null || was !== d.kg) ? `Check the locks: ${d.kg} kg${x.load === 'pair' ? ' on both' : ''}.` : '';
     return `${head}<div class="lift"><div><h1>${esc(x.name)}</h1>
       <p class="soft">Set ${cur.set + 1} of ${n}${x.perSide ? ', reps per side' : ''}${partner ? `, alternating with ${esc(partner)}` : ''}</p></div>${LIB[e.ex] ? `<button class="how" data-act="show" data-ex="${esc(e.ex)}" aria-label="How to do ${esc(x.name)}">${fig(e.ex, true)}</button>` : ''}</div>
@@ -234,7 +236,7 @@
     const seen = [s.startedAt, ...s.entries.flatMap(e => e.sets.map(x => x.at || ''))].sort().pop();
     if (Date.now() - Date.parse(seen) > LIVEHOURS * 36e5) return null;
     const at = { id: s.id, name: wname(s), done: E.setCount(s), total: s.entries.reduce((n, e) => n + (e.skipped ? e.sets.length : E.planned(e)), 0) };
-    if (!s.warm) return { ...at, title: 'Warm-up', line: `Then ${info(s.entries[0].ex).name.toLowerCase()}` };
+    if (!s.warm) return { ...at, title: 'Warm-up', line: `Then ${low(s.entries[0].ex)}` };
     const cur = E.current(s.entries, ui.focus); if (!cur) return { ...at, title: 'All sets done', line: 'Open the app to finish' };
     const e = s.entries[cur.e], d = draftFor(s, cur);
     return { ...at, title: info(e.ex).name, line: `Set ${cur.set + 1} of ${E.planned(e)}: ${amount(d)}`, ...(s.rest ? { from: s.rest.endsAt / 1000 - s.rest.total, to: s.rest.endsAt / 1000 } : {}) };
@@ -293,7 +295,7 @@
   function viewPlan() {
     const p = plan(), S = settings(), up = E.upcoming(sessions(), today(), p, S, moves()), seen = new Set();
     return `<div class="page stack"><h1>Plan</h1>
-      <div class="section"><h2>Coming up</h2><ul class="lifts">${up.map(x => { const first = !seen.has(x.workout); seen.add(x.workout); return `<li class="split"><span><b>${esc(p.workouts[x.workout].name)}</b><span class="small soft">${fmtDay(x.date)}${x.moved && first ? ', moved by you' : x.backup ? ', backup day' : ''}</span></span>${U.day(x.date, first && x === up[0] ? 'first' : '')}${first ? `<button class="mini" data-act="ask-move" data-key="${esc(x.workout)}">Move</button>` : ''}</li>`; }).join('')}</ul><p class="small soft">Tuesdays and Fridays are never planned. An easy run or short workout on Saturday is a bonus, never a must.</p></div>
+      <div class="section"><h2>Coming up</h2><ul class="lifts">${up.map(x => { const first = !seen.has(x.workout); seen.add(x.workout); return `<li class="split"><span><b>${esc(p.workouts[x.workout].name)}</b><span class="small soft"><span class="vh">${fmtDay(x.date)}, </span><span class="cap">${x.moved && first ? 'moved by you, ' : x.backup ? 'backup day, ' : ''}${(n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`)(E.daysBetween(today(), x.date))}</span></span></span>${U.day(x.date, first && x === up[0] ? 'first' : '')}${first ? `<button class="mini" data-act="ask-move" data-key="${esc(x.workout)}">Move</button>` : ''}</li>`; }).join('')}</ul><p class="small soft">Tuesdays and Fridays are never planned. An easy run or short workout on Saturday is a bonus, never a must.</p></div>
       ${p.order.map(k => { const w = p.workouts[k], full = E.build(k, 'full', [], today(), p, { ...S, fullMinutes: 999, easyWeekFrom: 99, easyWeekTo: 0 }), m = E.minutes(full, 'full', S); return `<div class="section"><div class="headline"><h2>${esc(w.name)}</h2><button class="mini" data-act="ask-day" data-key="${esc(k)}" aria-label="Usually on ${DAYS[w.day ?? E.mainDays(p)[p.order.indexOf(k)]]}. Change">${DAYS[w.day ?? E.mainDays(p)[p.order.indexOf(k)]]}s</button></div>
         <ul class="lifts">${w.items.map((it, i) => `<li class="split"><button class="grow" data-act="ask-item" data-key="${esc(k)}" data-i="${i}"><b>${esc(info(it.ex).name)}</b><span class="small soft">${i < S.shortExercises ? 'Short version too' : it.pair ? 'Alternating' : ''}</span></button><button class="mini sq" data-act="sets" data-key="${esc(k)}" data-i="${i}" data-n="-1" aria-label="One set less">−</button><span class="num sets">${nSets(it.sets)}</span><button class="mini sq" data-act="sets" data-key="${esc(k)}" data-i="${i}" data-n="1" aria-label="One set more">+</button></li>`).join('')}</ul>
         <p class="small soft">About ${m} minutes.${m > S.fullMinutes ? ` More than ${S.fullMinutes}, so the last exercises are shortened when you start.` : ''} Tap an exercise to move, swap or remove it.</p>
@@ -391,7 +393,7 @@
     return `<div class="page stack">${U.back('History', 'tab', 'data-tab="history"')}<h1>Muscles ${m.past ? 'last' : 'this'} week</h1><p class="soft">Hard sets, Monday to Sunday. A set counts as a half for muscles that only help.</p>
       ${Figure.map(Object.fromEntries(m.list.map(x => [x.id, shade(x.sets)])), 'aria-label="Body from the front and the back. Drag to turn. The same numbers are in the list below."')}<p class="hint">Front and back. Drag to turn</p>
       <div class="key">${SHADE.map(([, c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
-      ${m.low.length ? `<div class="note"><p><b>Little work in the last two weeks:</b> ${m.low.map(x => x.name.toLowerCase()).join(', ')}.</p>${m.low.slice(0, 2).map(x => x.ex ? `<button class="second gap" data-act="show" data-ex="${x.ex}">See ${esc(info(x.ex).name.toLowerCase())}</button>` : '').join('')}<p class="small soft">Only worth fixing if you want to. Add one from the Plan tab.</p></div>` : ''}
+      ${m.low.length ? `<div class="note"><p><b>Little work in the last two weeks:</b> ${m.low.map(x => x.name.toLowerCase()).join(', ')}.</p>${m.low.slice(0, 2).map(x => x.ex ? `<button class="second gap" data-act="show" data-ex="${x.ex}">See ${esc(low(x.ex))}</button>` : '').join('')}<p class="small soft">Only worth fixing if you want to. Add one from the Plan tab.</p></div>` : ''}
       <ul class="lifts">${m.list.slice().sort((a, b) => b.sets - a.sets).map(x => `<li><p class="row"><b>${esc(x.name)}</b><span class="num">${half(x.sets)} set${x.sets > 1 || !x.sets ? 's' : ''}</span></p><i class="meter"><b style="width:${Math.min(100, x.sets / 12 * 100)}%"></b></i><p class="small soft">${x.last ? `Trained ${ago(x.last)}. ${x.ready ? 'Probably recovered' : 'Probably still recovering'}` : x.two ? 'Only as a helper so far' : 'Not trained yet'}</p></li>`).join('')}</ul>
       <p class="small soft">Recovery is an estimate from the days since you trained, nothing more. How you feel is a better guide.</p></div>`;
   }
@@ -400,7 +402,7 @@
   function viewHistory() {
     const all = sessions(), done = [...E.doneSessions(all), ...E.runs(all)].sort((a, b) => a.date + a.startedAt < b.date + b.startedAt ? 1 : -1), gone = all.filter(s => s.deletedAt);
     const month = d => fmtDay(d, { month: 'long', year: 'numeric' }), months = [...new Set(done.map(s => month(s.date)))];
-    const row = s => s.type === 'run' ? `<button class="log" data-act="run-edit" data-id="${esc(s.id)}"><span><b>Run, ${s.km} km</b><span class="soft small">${esc(fmtDay(s.date))}, ${mmss(s.min)}, ${E.pace(s)} per km${s.felt ? ', felt ' + s.felt : ''}</span></span>${U.day(s.date, 'run')}${U.icon('next', 'end')}</button>` : `<button class="log" data-act="open" data-id="${esc(s.id)}"><span><b>${esc(wname(s))}${{ short: ', short', mid: ', medium' }[s.mode] || ''}</b><span class="soft small">${esc(fmtDay(s.date))}, ${nSets(E.setCount(s))}</span></span>${U.day(s.date)}${U.icon('next', 'end')}</button>`;
+    const row = s => s.type === 'run' ? `<button class="log" data-act="run-edit" data-id="${esc(s.id)}"><span><b>Run, ${s.km} km</b><span class="soft small"><span class="vh">${esc(fmtDay(s.date))}, </span>${mmss(s.min)}, ${E.pace(s)} per km${s.felt ? ', felt ' + s.felt : ''}</span></span>${U.day(s.date, 'run')}${U.icon('next', 'end')}</button>` : `<button class="log" data-act="open" data-id="${esc(s.id)}"><span><b>${esc(wname(s))}${{ short: ', short', mid: ', medium' }[s.mode] || ''}</b><span class="soft small"><span class="vh">${esc(fmtDay(s.date))}, </span>${nSets(E.setCount(s))}</span></span>${U.day(s.date)}${U.icon('next', 'end')}</button>`;
     return `<div class="page stack"><h1>History</h1><div class="list">${X.monthRow()}${U.go('Muscle map', 'data-act="muscles"', 'muscles', 'Hard sets for each muscle this week')}</div>${done.length ? months.map(m => `<div class="section"><h2>${m}</h2><div class="list">${done.filter(s => month(s.date) === m).map(row).join('')}</div></div>`).join('') : `<div class="empty"><img src="img/icon.png" alt="" width="72" height="72"><p class="soft">Your finished workouts will be listed here, with every set.</p></div>`}
       ${X.forgotRow()}
       ${gone.length ? `<details><summary>Removed (${gone.length})</summary>${gone.map(s => `<p>${s.type === 'run' ? 'Run' : esc(wname(s))}, ${esc(fmtDay(s.date))} <button class="plain" data-act="restore" data-id="${esc(s.id)}">Bring back</button></p>`).join('')}</details>` : ''}</div>`;
@@ -435,6 +437,10 @@
   const backedUp = () => { Store.put('meta/backup', { at: new Date().toISOString() }); toast('Backup saved'); };
   // In the iPhone app the history is on the phone only, so say it now and then after a workout
   const backupHint = () => Phone.on && E.doneSessions(sessions()).filter(s => (s.endedAt || s.startedAt) > backupAt()).length >= 6 ? `<div class="note"><p><b>${backupAt() ? 'Time for a new backup.' : 'Save a backup.'}</b> Your history is on this phone only. Two taps, for example to iCloud Drive.</p><button class="second gap" data-act="export">Export a backup</button></div>` : '';
+  const numberGroups = (groups, S) => groups.map(([h, rows]) => `<div class="section"><h2>${h}</h2><div class="list">${rows.map(([k, l, by]) => `<div class="setting"><span>${l}</span><button data-act="num" data-k="${k}" data-n="${-by}" aria-label="${l}, less">−</button><b>${S[k]}</b><button data-act="num" data-k="${k}" data-n="${by}" aria-label="${l}, more">+</button></div>`).join('')}</div></div>`).join('');
+  function viewNumbers() {
+    return `<div class="page stack">${U.back('Settings', 'tab', 'data-tab="settings"')}<h1>Numbers</h1><p class="soft">Every suggestion in the app follows these. Change them as you like.</p>${numberGroups(NUMBERS.slice(1), settings())}<button class="second gap" data-act="reset-num">Use the original numbers</button><p class="small soft">This also puts the rest times back.</p></div>`;
+  }
   function viewSettings() {
     const S = settings(), st = Store.status();
     const text = Phone.on && st !== 'risk' ? st === 'local' ? 'Your phone is not saving properly. Export a backup, then restart the app.' : 'Everything is saved on this phone only. Export a backup now and then, because deleting the app deletes your history.' : { cloud: 'Everything is saved on this phone and in your private online copy.', phone: 'Saved on this phone. The online copy is catching up.', local: 'Saved on this phone only. The online copy is not available right now.', risk: 'Not saved: this browser is blocking storage. Export a backup now.' }[st];
@@ -444,8 +450,8 @@
       ${Phone.on ? '<div class="section"><h2>On the Lock Screen</h2><p class="soft">During a workout the Lock Screen shows the rest timer and your next set. iPhones with a Dynamic Island show it there too. You can turn that off under Live Activities in the iPhone settings for this app.</p></div>' : ''}
       ${Phone.on ? viewReminders(S) : ''}
       <div class="section"><h2>Order</h2><p class="soft">Reorders the later exercises so you adjust the dumbbells less.</p><div class="list">${U.toggle('Fewer weight changes', S.fewChanges, 'few-changes')}</div></div>
-      ${NUMBERS.map(([h, rows]) => `<div class="section"><h2>${h}</h2><div class="list">${rows.map(([k, l, by, a, b]) => `<div class="setting"><span>${l}</span><button data-act="num" data-k="${k}" data-n="${-by}" aria-label="${l}, less">−</button><b>${S[k]}</b><button data-act="num" data-k="${k}" data-n="${by}" aria-label="${l}, more">+</button></div>`).join('')}</div></div>`).join('')}
-      <button class="second gap" data-act="reset-num">Use the original numbers</button>
+      ${numberGroups(NUMBERS.slice(0, 1), S)}
+      <div class="section"><h2>Suggestions</h2><div class="list">${U.go('Change the numbers', 'data-act="numbers"', 'settings', 'When weights go up, breaks, easier weeks, goal')}</div></div>
       ${Phone.on ? '' : `<div class="section"><h2>On your iPhone</h2><ul class="tips"><li>The rest timer can't beep while the phone is locked. It keeps counting and is right when you unlock.</li><li>${lockState === 'yes' ? 'The app keeps your screen on during a workout.' : 'If the screen turns off mid-workout, set Settings, Display & Brightness, Auto-Lock to 5 minutes.'}</li><li>For an alert with the phone locked, tell Siri "set a timer for 90 seconds".</li><li>The app can't send reminders. Two repeating events in your calendar, Monday and Thursday, do that job well.</li></ul></div>`}</div>`;
   }
 
@@ -464,15 +470,15 @@
     if (k.type === 'reps') return wrap(`<h2>Reps</h2>${repGrid(k.reps)}${close}`);
     if (k.type === 'edit') return wrap(`<h2>Correct set ${k.s + 1}</h2>${k.kg ? dial('ekg', k.kg, 'kg') : ''}${dial('ereps', k.reps, 'reps')}<button class="big" data-act="save-set">Save</button>${Store.get('sessions/' + k.id).status === 'done' ? '<button class="second" data-act="copy-set">Add another set like this</button>' : ''}<button class="plain danger" data-act="del-set">Delete this set</button>${close}`);
     if (k.type === 'swap') {
-      const inUse = k.e != null ? active().entries.map(e => e.ex) : plan().workouts[k.key].items.map(i => i.ex), name = info(k.ex).name.toLowerCase();
+      const inUse = k.e != null ? active().entries.map(e => e.ex) : plan().workouts[k.key].items.map(i => i.ex), name = low(k.ex);
       if (k.to) return wrap(`<h2>${esc(info(k.to).name)} instead of ${esc(name)}</h2>${k.e != null ? '<button class="big" data-act="swap-today">Just today</button>' : ''}${plan().workouts[k.key] ? `<button class="${k.e != null ? 'second' : 'big'}" data-act="swap-always">${k.e != null ? 'From now on' : 'Change my plan'}</button>` : ''}<p class="soft small">Your history for both is kept.</p><button class="plain" data-act="swap-to" data-ex="">Other choices</button>`);
       return wrap(`<h2>Same muscles as ${esc(name)}</h2>${E.alternatives(k.ex, inUse, LIB).length ? '' : '<p class="soft">Nothing else here trains the same muscles.</p>'}<div class="list">${E.alternatives(k.ex, inUse, LIB, k.all ? 20 : 3).map(a => `<button class="card" data-act="swap-to" data-ex="${a}">${Figure.thumb(a)}<span><b>${esc(info(a).name)}</b><span class="small soft">${esc(LIB[a].why)}${hurts(a) ? ' You reported pain here.' : ''}</span></span></button>`).join('')}</div>${!k.all && E.alternatives(k.ex, inUse, LIB, 20).length > 3 ? '<button class="second" data-act="swap-all">Show more</button>' : ''}${close}`);
     }
     if (k.type === 'move') { const name = plan().workouts[k.key].name; return wrap(`<h2>Move ${esc(name)} to</h2><div class="stack">${E.moveDays(sessions(), today(), plan(), settings(), moves(), k.key).map(x => `<button class="second" data-act="move" data-key="${esc(k.key)}" data-to="${x.date}">${fmtDay(x.date)}${x.close ? '<br><span class="small">Next to another session, so take it easy</span>' : ''}</button>`).join('')}</div>${moves()[k.key] ? `<button class="plain" data-act="unmove" data-key="${esc(k.key)}">Back to the planned day</button>` : ''}${close}`); }
     if (k.type === 'day') return wrap(`<h2>${esc(plan().workouts[k.key].name)} is usually on</h2><div class="opts">${[0, 2, 3, 5, 6].map(d => { const taken = plan().order.some(o => o !== k.key && [0, 1, 6].includes(Math.abs((plan().workouts[o].day ?? 0) - d))); return `<button data-act="day" data-key="${esc(k.key)}" data-n="${d}" aria-pressed="${plan().workouts[k.key].day === d}" ${taken ? 'disabled' : ''}>${DAYS[d]}</button>`; }).join('')}</div><p class="small soft">Greyed out days are too close to another workout.</p>${close}`);
-    if (k.type === 'item') { const items = plan().workouts[k.key].items, it = items[k.i], b = (a, t, c = 'second') => `<button class="${c}" data-act="item" data-do="${a}">${t}</button>`; return wrap(`<h2>${esc(info(it.ex).name)}</h2>${E.moveItem(items, k.i, -1) !== items ? b('up', 'Move up') : ''}${E.moveItem(items, k.i, 1) !== items ? b('down', 'Move down') : ''}${b('swap', 'Swap for another')}${it.pair ? b('unpair', 'Stop alternating') : k.i < items.length - 1 && !items[k.i + 1].pair ? b('pair', `Alternate with ${esc(info(items[k.i + 1].ex).name.toLowerCase())}`) : ''}${b('show', 'How to do it')}${items.length > 1 ? b('remove', 'Remove from the plan', 'plain danger') : ''}${close}`); }
+    if (k.type === 'item') { const items = plan().workouts[k.key].items, it = items[k.i], b = (a, t, c = 'second') => `<button class="${c}" data-act="item" data-do="${a}">${t}</button>`; return wrap(`<h2>${esc(info(it.ex).name)}</h2>${E.moveItem(items, k.i, -1) !== items ? b('up', 'Move up') : ''}${E.moveItem(items, k.i, 1) !== items ? b('down', 'Move down') : ''}${b('swap', 'Swap for another')}${it.pair ? b('unpair', 'Stop alternating') : k.i < items.length - 1 && !items[k.i + 1].pair ? b('pair', `Alternate with ${esc(low(items[k.i + 1].ex))}`) : ''}${b('show', 'How to do it')}${items.length > 1 ? b('remove', 'Remove from the plan', 'plain danger') : ''}${close}`); }
     if (k.type === 'add') { const use = plan().workouts[k.key].items.map(i => i.ex); return wrap(`<h2>Add to ${esc(plan().workouts[k.key].name)}</h2>${Object.entries(GROUPS).map(([g, t]) => { const l = Object.keys(LIB).filter(x => LIB[x].group === g && !use.includes(x)); return l.length ? `<h3>${t}</h3><div class="list">${l.map(x => `<button class="card" data-act="add" data-ex="${x}">${Figure.thumb(x)}<b>${esc(info(x).name)}</b></button>`).join('')}</div>` : ''; }).join('')}${close}`); }
-    if (k.type === 'pain') return wrap(`<h2>Stop ${esc(info(active().entries[k.e].ex).name.toLowerCase())} for now</h2><p>The app won't suggest more weight or reps for it until you say it feels fine.</p><p class="note"><b>See a doctor or physiotherapist</b> if the pain is severe, or if it doesn't go away.</p><button class="big" data-act="pain-swap">Swap to another exercise</button><button class="second" data-act="pain-skip">Skip it today</button><button class="second" data-act="pain-go">I'll go on, lighter</button><button class="plain" data-act="close">Close, nothing hurts</button>`);
+    if (k.type === 'pain') return wrap(`<h2>Stop ${esc(low(active().entries[k.e].ex))} for now</h2><p>The app won't suggest more weight or reps for it until you say it feels fine.</p><p class="note"><b>See a doctor or physiotherapist</b> if the pain is severe, or if it doesn't go away.</p><button class="big" data-act="pain-swap">Swap to another exercise</button><button class="second" data-act="pain-skip">Skip it today</button><button class="second" data-act="pain-go">I'll go on, lighter</button><button class="plain" data-act="close">Close, nothing hurts</button>`);
     if (k.type === 'finish') { const s = active(), n = s ? E.setCount(s) : 0; return wrap(`<h2>${n ? `Finish with ${nSets(n)}?` : 'Nothing logged yet'}</h2><p class="soft">${n ? 'Everything you logged is kept.' : 'You can cancel and start whenever you like.'}</p>${n ? '<button class="big" data-act="finish">Finish workout</button>' : '<button class="big" data-act="cancel">Cancel this workout</button>'}<button class="second" data-act="close">Keep going</button>`); }
     if (k.type === 'export') return wrap(`<h2>Your backup</h2><p class="soft">Copy this text and save it in Notes or a file.</p><textarea id="backup" readonly>${esc(k.text)}</textarea><button class="big" data-act="copy">Copy</button>${close}`);
     if (k.type === 'import') return wrap(`<h2>Import a backup</h2>${k.r ? `${k.r.cut ? '<p class="alert">The end of this backup is missing. Everything before that can still be brought in.</p>' : ''}<p>${importText(k.r)}${k.r.bad.length ? ` <b>${k.r.bad.length === 1 ? '1 is' : `${k.r.bad.length} are`} damaged and will be left out.</b>` : ''}</p>${k.r.add.length + k.r.newer.length ? '<button class="big" data-act="do-import">Import</button>' : ''}` : `<label class="second" style="display:grid;place-items:center">Choose a file<input id="file" type="file" accept=".json,application/json,text/plain" style="position:absolute;opacity:0;width:1px;height:1px"></label><p class="soft">Or paste the backup text:</p><textarea id="paste"></textarea><button class="second" data-act="read-paste">Read the text</button>`}${k.err ? `<p class="alert">${esc(k.err)}</p>` : ''}${close}`);
@@ -501,6 +507,7 @@
     else if (ui.view === 'run' && ui.run) h = viewRun();
     else if (ui.view === 'month') h = X.viewMonth();
     else if (ui.view === 'muscles') h = viewMuscles();
+    else if (ui.view === 'numbers') h = viewNumbers();
     else if (ui.view === 'workout') h = viewWorkout(act);
     else if (ui.view === 'finish') h = viewFinish(Store.get('sessions/' + ui.id));
     else if (ui.view === 'detail') h = viewDetail(Store.get('sessions/' + ui.id));
@@ -515,7 +522,7 @@
   const sheet = s => { ui.sheet = s; render(); };
   function draft(f) { const s = active(), cur = E.current(s.entries, ui.focus), d = { ...draftFor(s, cur) }; f(d); edit(s.id, x => x.draft = d); }
   async function exportBackup() {
-    const text = JSON.stringify(Store.exportAll(), null, 1), name = `training-backup-${today()}.json`;
+    const text = Store.exportText(), name = `training-backup-${today()}.json`;
     if (Phone.on) { try { if (await Phone.call('share', { file: name, text })) backedUp(); return; } catch { return sheet({ type: 'export', text }); } }
     let dl = null; try { dl = window.claude && window.claude.use ? await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(r, 3000, null))]) : null; } catch { }
     if (dl) { try { await dl.save({ filename: name, data: text }); backedUp(); return; } catch { } }
@@ -621,6 +628,7 @@
     remove: d => { ui.view = null; edit(d.id, s => s.deletedAt = new Date().toISOString()); toast('Removed. You can bring it back below.'); },
     restore: d => { edit(d.id, s => delete s.deletedAt); toast('It is back'); },
     num: d => { const r = NUMBERS.flatMap(x => x[1]).find(x => x[0] === d.k); Store.put('meta/settings', { ...Store.get('meta/settings'), [d.k]: Math.max(r[3], Math.min(r[4], settings()[d.k] + +d.n)) }); },
+    numbers: () => { ui.view = 'numbers'; scrollTo(0, 0); render(); },
     'reset-num': () => { const o = { ...Store.get('meta/settings') }; NUMBERS.flatMap(x => x[1]).forEach(([k]) => delete o[k]); Store.put('meta/settings', o); toast('Original numbers are back'); },
     sound: () => Store.put('meta/settings', { ...Store.get('meta/settings'), sound: settings().sound ? 0 : 1 }),
     'test-sound': () => { wakeAudio(); setTimeout(beep, 120); },
@@ -636,14 +644,14 @@
     close: () => sheet(null),
   };
   Object.assign(ACT, X.acts);
-  let turned = 0, touched = false;
+  let turned = { at: 0 }, touched = false;
   addEventListener('click', ev => {
     touched = true;
     if (ev.target.id === 'sheet') return sheet(null);
     const b = ev.target.closest('[data-act]'); if (!b) return;
     // These bring new buttons to the same place, so the second half of a double tap is not a choice
-    const act = b.dataset.act, now = Date.now(); if (now - turned < 400) return;
-    if (['warm', 'log', 'start', 'resume', 'finish', 'rate', 'skip', 'rest-skip'].includes(act)) turned = now;
+    const act = b.dataset.act, now = Date.now(); if (now - turned.at < 400 && Math.hypot(ev.clientX - turned.x, ev.clientY - turned.y) < 44) return;
+    if (['warm', 'log', 'start', 'resume', 'finish', 'rate', 'skip', 'rest-skip'].includes(act)) turned = { at: now, x: ev.clientX, y: ev.clientY };
     // A double tap must never log the same set twice
     if (b.dataset.act === 'log') { const t = Date.now(); if (t - (log.t || 0) < 600) return; log.t = t; }
     ACT[b.dataset.act](b.dataset);

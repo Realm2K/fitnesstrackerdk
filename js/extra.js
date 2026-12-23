@@ -9,15 +9,15 @@ const Extra = h => {
   const hadMonth = m => sessions().some(s => E.month(s.date) === m && s.status === 'done' && !s.deletedAt && (s.type === 'run' || E.setCount(s)));
 
   // ---- the 16 and the streak ----
-  // For the rack: which of the 16 dumbbells are filled in this round
-  const filled = total => { const S = settings(); return Math.floor(E.round(total, S).done / S.goalSessions * 16); };
+  // For the rack: 16 dumbbells for each full round, plus this round's share
+  const filled = total => { const S = settings(), r = E.round(total, S); return (r.n - 1) * 16 + Math.floor(r.done / S.goalSessions * 16); };
   const countLine = total => { const S = settings(), r = E.round(total, S); return `${r.n > 1 ? `Round ${r.n}: ` : ''}${r.done} of ${S.goalSessions}${r.n > 1 ? '' : ' sessions'}`; };
   const spareLine = st => st.now && st.spare ? `You have ${plural(st.spare, 'week')} off saved, so a quiet week won't end it. ` : '';
   // The last set of a round of 16
   function goalText(total) {
     const S = settings(), r = E.round(total, S); if (!total || !r.full) return null;
     const first = E.counted(sessions(), S)[(r.n - 1) * S.goalSessions], w = first ? Math.floor(E.daysBetween(E.weekStart(first.date), today()) / 7) + 1 : 0;
-    return { title: `${total} sessions. You did it.`, text: `${r.n === 1 ? 'That was the goal you set at the start' : `That was round ${r.n}`}${w && w <= S.goalWeeks ? `, and it took you ${plural(w, 'week')}` : ''}. The next session starts round ${r.n + 1}. Everything you did stays in your history.` };
+    return { title: 'The rack is full.', text: `${total} sessions, you did it. ${r.n === 1 ? 'That was the goal you set at the start' : `That was round ${r.n}`}${w && w <= S.goalWeeks ? `, and it took you ${plural(w, 'week')}` : ''}. The next session starts round ${r.n + 1}. Everything you did stays in your history.` };
   }
 
   // One line at the top of Today, when nothing more important is there

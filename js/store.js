@@ -194,6 +194,11 @@ const Store = (() => {
   const exportAll = () => ({ app: 'training', format: 1, exportedAt: new Date().toISOString(),
     docs: Object.fromEntries([...docs].filter(([p]) => /^(sessions|meta)\//.test(p)).map(([p, d]) => [p, clone(d)])),
     ...(damaged.size ? { damaged: Object.fromEntries(damaged) } : {}) });
+  // One document per line: readable, and quick to paste. Thousands of short lines make a text box stand still for a while.
+  function exportText() {
+    const { docs: all, ...head } = exportAll(), lines = Object.entries(all).map(([p, d]) => JSON.stringify(p) + ': ' + JSON.stringify(d));
+    return JSON.stringify(head).slice(0, -1) + ',\n"docs": {\n' + lines.join(',\n') + '\n}}';
+  }
   const isNum = (n, a, b) => typeof n === 'number' && n >= a && n <= b, fair = s => isNum(s.kg, 0, 32) && isNum(s.reps, 0, 200);
   const validDoc = (p, d) => /^(sessions|meta)\/[\w.~:@+-]+$/.test(p) && !!d && (!p.startsWith('sessions/') || ((d.type !== 'run' || (isNum(d.km, .1, 200) && isNum(d.min, 1, 1500))) && d.entries.every(e => e.sets.every(fair) && e.target.sets.every(fair))));
   // Notes and mail apps change quotes and spaces, and add text around it. A file that was cut off still holds whole workouts.
@@ -235,5 +240,5 @@ const Store = (() => {
     }
     saveDirty(); schedule(0); emit();
   }
-  return { init, put, get: p => docs.get(p), list, status, subscribe: f => subs.add(f), get loaded() { return loaded; }, get hasLocal() { return docs.size > 0; }, get unread() { return unread(); }, get damaged() { return [...damaged.keys()]; }, exportAll, readBackup, applyBackup, flush, clone };
+  return { init, put, get: p => docs.get(p), list, status, subscribe: f => subs.add(f), get loaded() { return loaded; }, get hasLocal() { return docs.size > 0; }, get unread() { return unread(); }, get damaged() { return [...damaged.keys()]; }, exportAll, exportText, readBackup, applyBackup, flush, clone };
 })();
