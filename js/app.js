@@ -489,8 +489,8 @@
   // If a screen can't be drawn, the history must still be within reach
   function render() {
     try { draw(); render.bad = false; } catch (e) {
-      (window.reportError || console.error)(e); ui.sheet = null; if (!render.bad) { render.bad = true; ui.view = null; }
-      $('sheet').innerHTML = render.sh = ''; $('app').innerHTML = render.h = '<div class="page stack"><h1>This screen can\'t be shown</h1><p>Everything you logged is still saved.</p><button class="big" data-act="tab" data-tab="today">Go to Today</button><button class="second" data-act="export">Export a backup</button></div>';
+      (window.reportError || console.error)(e); const out = ui.sheet && ui.sheet.type === 'export' ? viewSheet() : ''; if (!out) ui.sheet = null; if (!render.bad) { render.bad = true; ui.view = null; }
+      $('sheet').innerHTML = render.sh = out; $('app').innerHTML = render.h = '<div class="page stack"><h1>This screen can\'t be shown</h1><p>Everything you logged is still saved.</p><button class="big" data-act="tab" data-tab="today">Go to Today</button><button class="second" data-act="export">Export a backup</button></div>';
     }
   }
   // New HTML must not make VoiceOver or the keyboard lose their place
@@ -668,7 +668,8 @@
   function textSize() {
     const t = document.createElement('i'); t.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden'; document.body.append(t);
     const px = parseFloat(getComputedStyle(t).fontSize) || 17; t.remove();
-    document.documentElement.style.setProperty('--zoom', CSS.supports('font', '-apple-system-body') ? Math.max(1, Math.min(1.35, px / 17)) : 1);
+    const zoom = CSS.supports('font', '-apple-system-body') ? Math.max(1, Math.min(1.25, px / 17)) : 1;
+    document.documentElement.style.setProperty('--zoom', zoom); document.documentElement.classList.toggle('large', zoom > 1.05);
   }
   textSize(); document.addEventListener('visibilitychange', textSize);
   const ready = Store.init(); backToSet(); // the copy in this browser is there at once
