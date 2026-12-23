@@ -78,6 +78,7 @@ const DEFAULT_SETTINGS = {
   warmFrom: 16, // a cold muscle gets a light set first from this weight
   stuckAfter: 4, stuckPause: 28, // sessions without progress before a change is suggested, and how long "Keep it" lasts
   remind: 1, remindAt: 17 * 60, // reminders in the iPhone app: on or off, and minutes after midnight
+  creatine: 0, creatineAt: 9 * 60, // a daily reminder to take creatine, the same way
 };
 
 // Days the app never plans: Tuesday and Friday (Monday is 0)

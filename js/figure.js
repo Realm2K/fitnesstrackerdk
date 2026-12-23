@@ -14,7 +14,7 @@ const Figure = (() => {
     return x < stop ? 0 : x < stop + a ? e((x - stop) / a) : x < end ? 1 : 1 - e((x - end) / b);
   }
 
-  let view = null, canvas = null, off = false, shown = '', setUp = '', what = '', turn = 0, colors = '', loading = false, started = 0, lost = 0, back = false;
+  let view = null, canvas = null, off = false, shown = '', setUp = '', what = '', turn = 0, colors = '', loading = false, started = 0, lost = 0, back = false, last = 0;
   const has = () => typeof Stage3D !== 'undefined' && typeof Moves !== 'undefined';
   function start() {
     canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
@@ -27,8 +27,15 @@ const Figure = (() => {
     if (el.querySelectorAll('img').length < 2) el.insertAdjacentHTML('beforeend', still(id, 1, 'now'));
     const end = phase(id, now) > .5; el.querySelectorAll('img').forEach((x, i) => { x.style.opacity = +(end === (i === 1)); });
   }
+  // The page was written anew. The same figure stays where it was, and it is drawn again before the phone shows the page:
+  // otherwise the still picture flashes by, often from another side than the figure.
+  function keep(old, el) {
+    if (!el) return; const same = old && ['live', 't', 'map'].every(k => old.dataset[k] === el.dataset[k]) && old.classList.contains('turn') === el.classList.contains('turn');
+    if (same) { const focus = document.activeElement === old; el.replaceWith(old); if (focus) old.focus({ preventScroll: true }); }
+    if (canvas) { shown = ''; tick(last); }
+  }
   function tick(now) {
-    const el = document.querySelector('[data-live],[data-map]'); if (!el) { shown = what = ''; return; }
+    last = now; const el = document.querySelector('[data-live],[data-map]'); if (!el) { shown = what = ''; return; }
     if (!has()) return;
     if (!canvas) start();
     // The phone can take the 3D away while the app is closed, and not always say so
@@ -69,6 +76,6 @@ const Figure = (() => {
     return `<svg viewBox="-56 -2 216 220" ${attrs}>` + side(0, el('front', 21, 40, 6, 7, 20) + el('side', 29, 44, 4.6, 8.5, -12) + el('chest', 9.5, 51, 9, 8) + el('biceps', 32, 63, 4.8, 9, -12) + arms + `<rect x="-8" y="62" width="16" height="33" rx="6" fill="${fill('core')}"/>` + el('quads', 11, 126, 8, 19, -2), 'Front')
       + side(104, `<path d="M0 36L17 44L11 74L0 80L-11 74L-17 44Z" fill="${fill('back')}" stroke-linejoin="round"/><rect x="-8" y="82" width="16" height="11" rx="4" fill="${fill('lower')}"/>` + el('rear', 23.5, 41, 7, 6, 25) + el('triceps', 31.5, 61, 4.8, 10, -12) + arms + el('glutes', 9, 104, 8.6, 8.5) + el('hams', 11.5, 131, 7.6, 16) + el('calves', 12, 166, 6, 13), 'Back') + '</svg>';
   }
-  return { thumb, still, live, map, phase, rep: all, tick, state: () => ({ on: !!view && !off, shown, shadows: view ? view.shadows : null, lost }) };
+  return { thumb, still, live, map, phase, rep: all, tick, keep, state: () => ({ on: !!view && !off, shown, shadows: view ? view.shadows : null, lost }) };
 })();
 if (typeof module !== 'undefined') module.exports = Figure;

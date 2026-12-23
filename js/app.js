@@ -263,6 +263,10 @@
         body: x.gap >= S.comebackDays1 ? 'It starts lighter than last time. The short version counts just as much.' : x.backup && x.full ? 'One more makes a full week. The short version counts just as much.' : 'Short on time? The short version counts just as much.' };
     });
   }
+  function dailyList() {
+    const S = settings(), t = S.creatineAt;
+    return S.creatine ? [{ id: 'creatine', at: [Math.floor(t / 60), t % 60], title: 'Creatine', body: 'Once a day, on rest days too.' }] : [];
+  }
   // The Home Screen widget: what it says today and on each of the next 28 days, since it can't work that out itself.
   // It never counts missed days. After a break, and when the list runs out, there is no day at all.
   function nextList() {
@@ -278,7 +282,7 @@
     const end = list[list.length - 1]; list.push({ ...end, from: E.addDays(end.from, 1), when: 'Whenever you like', line: end.line.startsWith('Starts') ? end.line : 'A short one counts', done: false });
     return list.filter((x, i) => !i || JSON.stringify({ ...x, from: 0 }) !== JSON.stringify({ ...list[i - 1], from: 0 }));
   }
-  function syncAlerts() { if (Phone.on && Store.loaded) { Phone.rest(restAlert()); Phone.live(liveNow()); Phone.reminders(reminderList()); Phone.next(nextList); } }
+  function syncAlerts() { if (Phone.on && Store.loaded) { Phone.rest(restAlert()); Phone.live(liveNow()); Phone.reminders(reminderList()); Phone.daily(dailyList()); Phone.next(nextList); } }
   // Coming back to the app: tapping the rest alert, the workout on the Lock Screen or the widget opens the workout.
   // With no workout open, the widget opens Today.
   async function comeBack() {
@@ -454,10 +458,13 @@
   ];
   const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const alertsOff = () => !Phone.on || Phone.alerts === 'on' ? '' : Phone.alerts === 'off' ? '<p class="alert">Alerts are turned off for this app, so a locked phone stays quiet.</p><button class="second" data-act="alerts-settings">Open iPhone Settings</button>' : Phone.alerts === 'undecided' ? '<button class="second" data-act="alerts">Allow alerts</button>' : '';
+  // The iPhone's own time wheel
+  const timeRow = (key, S) => `<label class="time"><span>Time</span><input type="time" data-time="${key}" value="${hhmm(S[key])}"></label>`;
+  const viewCreatine = S => `<div class="section"><h2>Creatine</h2><p class="soft">A reminder every day at the time you choose, on rest days too.</p><div class="list">${U.toggle('Creatine reminder', S.creatine, 'creatine')}${S.creatine ? timeRow('creatineAt', S) : ''}</div></div>`;
   function viewReminders(S) {
     const nx = reminderList()[0];
     return `<div class="section"><h2>Workout reminders</h2><p class="soft">On the days in your plan, and only if you haven't trained yet. Never on Tuesday or Friday.</p><div class="list">${U.toggle('Reminders', S.remind, 'remind')}
-      ${S.remind ? `<div class="setting"><span>Time</span><button data-act="remind-at" data-n="-15" aria-label="15 minutes earlier">−</button><b>${hhmm(S.remindAt)}</b><button data-act="remind-at" data-n="15" aria-label="15 minutes later">+</button></div>` : ''}</div>${S.remind ? `${nx && Phone.alerts === 'on' ? `<p class="small soft">Next: ${fmtDay(nx.id)} at ${hhmm(S.remindAt)}, ${esc(nx.title)}.</p>` : ''}` : ''}</div>`;
+      ${S.remind ? timeRow('remindAt', S) : ''}</div>${S.remind ? `${nx && Phone.alerts === 'on' ? `<p class="small soft">Next: ${fmtDay(nx.id)} at ${hhmm(S.remindAt)}, ${esc(nx.title)}.</p>` : ''}` : ''}</div>`;
   }
   const backupAt = () => { const t = (Store.get('meta/backup') || {}).at; return typeof t === 'string' && !isNaN(Date.parse(t)) ? t : ''; };
   const lastBackup = () => backupAt() ? `Last backup ${fmtDay(E.localDate(new Date(backupAt())), { day: 'numeric', month: 'long' })}.` : 'No backup yet.';
@@ -475,11 +482,11 @@
       <div class="section"><h2>Backup</h2><p class="soft">${(n => `${n} workout${n === 1 ? '' : 's'}`)(E.doneSessions(sessions()).length)}. ${lastBackup()} Importing only adds or updates; it never erases.</p>${Store.damaged.length ? `<p class="small soft">${Store.damaged.length === 1 ? 'One saved item is' : `${Store.damaged.length} saved items are`} damaged and can't be shown. It is kept, and goes along in the backup.</p>` : ''}<button class="second" data-act="export">Export a backup</button><button class="second" data-act="import">Import a backup</button></div>
       <div class="section"><h2>Rest alert</h2><p class="soft">${Phone.on ? 'Three beeps when rest is over, also over music. With the phone locked you get an alert on the screen. If silent mode is on, a locked phone only vibrates.' : 'Three beeps when rest is over. If you hear nothing, turn off silent mode.'}</p>${alertsOff()}<div class="list">${U.toggle('Sound', S.sound, 'sound')}${U.go('Play the beeps', 'data-act="test-sound"')}</div></div>
       ${Phone.on ? '<div class="section"><h2>On the Lock Screen</h2><p class="soft">During a workout the Lock Screen shows the rest timer and your next set. iPhones with a Dynamic Island show it there too. You can turn that off under Live Activities in the iPhone settings for this app.</p></div>' : ''}
-      ${Phone.on ? viewReminders(S) : ''}
+      ${Phone.on ? viewReminders(S) + viewCreatine(S) : ''}
       <div class="section"><h2>Order</h2><p class="soft">Reorders the later exercises so you adjust the dumbbells less.</p><div class="list">${U.toggle('Fewer weight changes', S.fewChanges, 'few-changes')}</div></div>
       ${numberGroups(NUMBERS.slice(0, 1), S)}
       <div class="section"><h2>Suggestions</h2><div class="list">${U.go('Change the numbers', 'data-act="numbers"', 'settings', 'When weights go up, breaks, easier weeks, goal')}</div></div>
-      ${Phone.on ? '' : `<div class="section"><h2>On your iPhone</h2><ul class="tips"><li>The rest timer can't beep while the phone is locked. It keeps counting and is right when you unlock.</li><li>${lockState === 'yes' ? 'The app keeps your screen on during a workout.' : 'If the screen turns off mid-workout, set Settings, Display & Brightness, Auto-Lock to 5 minutes.'}</li><li>For an alert with the phone locked, tell Siri "set a timer for 90 seconds".</li><li>The app can't send reminders. Two repeating events in your calendar, Monday and Thursday, do that job well.</li></ul></div>`}</div>`;
+      ${Phone.on ? '' : `<div class="section"><h2>On your iPhone</h2><ul class="tips"><li>The rest timer can't beep while the phone is locked. It keeps counting and is right when you unlock.</li><li>${lockState === 'yes' ? 'The app keeps your screen on during a workout.' : 'If the screen turns off mid-workout, set Settings, Display & Brightness, Auto-Lock to 5 minutes.'}</li><li>For an alert with the phone locked, tell Siri "set a timer for 90 seconds".</li><li>This web version can't send reminders. The iPhone app can, for workouts and for creatine.</li></ul></div>`}</div>`;
   }
 
   // ---- sheets ----
@@ -522,7 +529,7 @@
   }
   // New HTML must not make VoiceOver or the keyboard lose their place
   function fill(box, h) {
-    const a = document.activeElement, d = box.contains(a) && a.dataset.act ? a.dataset : null; box.innerHTML = h; if (!d) return;
+    const a = document.activeElement, d = box.contains(a) && a.dataset.act ? a.dataset : null, old = box.querySelector('.live'); box.innerHTML = h; Figure.keep(old, box.querySelector('.live')); if (!d) return;
     const to = [...box.querySelectorAll('[data-act]')].find(b => Object.keys(d).every(k => b.dataset[k] === d[k])); if (to) to.focus({ preventScroll: true });
   }
   function draw() {
@@ -663,7 +670,7 @@
     alerts: () => Phone.ask().then(render),
     'alerts-settings': () => Phone.call('settings'),
     remind: () => { Store.put('meta/settings', { ...Store.get('meta/settings'), remind: settings().remind ? 0 : 1 }); if (Phone.alerts === 'undecided') Phone.ask().then(render); },
-    'remind-at': d => Store.put('meta/settings', { ...Store.get('meta/settings'), remindAt: Math.max(300, Math.min(1320, settings().remindAt + +d.n)) }),
+    creatine: () => { Store.put('meta/settings', { ...Store.get('meta/settings'), creatine: settings().creatine ? 0 : 1 }); if (Phone.alerts === 'undecided') Phone.ask().then(render); },
     import: () => sheet({ type: 'import' }),
     copy: async () => { const t = $('backup'); try { await navigator.clipboard.writeText(t.value); backedUp(); toast('Copied'); } catch { t.focus(); t.select(); toast('Select all and copy'); } },
     'read-paste': () => readText($('paste').value),
@@ -685,11 +692,12 @@
     ACT[b.dataset.act](b.dataset);
   });
   addEventListener('input', ev => { const k = ev.target.dataset && ev.target.dataset.run; if (k && ui.run) ui.run[k] = ev.target.value; });
-  addEventListener('change', ev => { if (ev.target.id === 'file' && ev.target.files[0]) ev.target.files[0].text().then(readText); });
+  addEventListener('change', ev => { const time = ev.target.dataset.time && /^(\d\d):(\d\d)/.exec(ev.target.value); if (time) Store.put('meta/settings', { ...Store.get('meta/settings'), [ev.target.dataset.time]: time[1] * 60 + +time[2] }); if (ev.target.id === 'file' && ev.target.files[0]) ev.target.files[0].text().then(readText); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (ui.view === 'workout') stayAwake(); render(); comeBack(); } else syncAlerts(); });
   addEventListener('phone-opened', comeBack);
   // Saving in the background must never take the keyboard away while you type
-  const quiet = () => { const a = document.activeElement; if (!(a && a.dataset && a.dataset.run)) render(); };
+  const quiet = () => { const a = document.activeElement; if (!(a && a.dataset && (a.dataset.run || a.dataset.time))) render(); };
+  addEventListener('focusout', ev => { if (ev.target.dataset && ev.target.dataset.time) setTimeout(quiet); });
   Store.subscribe(quiet); Store.subscribe(syncAlerts);
   setTimeout(() => { ui.waited = true; quiet(); }, 10000);
   // Text as large as in the iPhone's own settings (Display, Text Size). 17 is the standard size there.

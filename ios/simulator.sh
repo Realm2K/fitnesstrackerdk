@@ -43,6 +43,8 @@ put; step restart; echo "== live after the restart"; cat "$DOCS/live-after-resta
 echo "== shown while away (in the background since $(cat "$DOCS/background-at.txt"))"; cat "$DOCS/delivered-before-restart.txt"; echo
 grep -q '| rest | Rest is over |' "$DOCS/delivered-before-restart.txt" || { echo "FAILED: the rest alert never came"; FAIL=1; }
 grep -q '1 set logged' "$DOCS/restart.txt" || { echo "FAILED: the set is gone"; FAIL=1; }
+grep -q '| daily-creatine | Creatine |' "$DOCS/delivered-before-restart.txt" || { echo "FAILED: the creatine reminder never came"; FAIL=1; }
+xcrun simctl io "$ID" recordVideo --codec h264 --force shots/weights.mp4 >/dev/null 2>&1 & FILM=$!; sleep 3; step weights; kill -INT $FILM; wait $FILM
 # The largest normal text size, the launch picture and the icon
 xcrun simctl ui "$ID" content_size extra-extra-extra-large; step restart; mv shots/restart.png shots/large-text.png; xcrun simctl ui "$ID" content_size large
 xcrun simctl terminate "$ID" $APP; sleep 2; shot home; xcrun simctl launch "$ID" $APP >/dev/null; for i in 1 2 3; do shot launch-$i; done; sleep 3; shot open-again
