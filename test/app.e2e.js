@@ -21,7 +21,7 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   const wide = async (p, n) => A.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ' is wider than the screen');
   const ok = m => console.log('ok  ' + m);
 
-  const part = process.argv[2] || 'all'; let c, p; // node test/app.e2e.js [flow|safety|plan|extra|phone]
+  const part = process.argv[2] || 'all'; let c, p; // node test/app.e2e.js [flow|safety|plan|extra|phone|more]
   if (part === 'all' || part === 'flow') {
   ({ c, p } = await open('2026-12-23T18:00:00'));
   await p.screenshot({ path: shots + '/1-today.png' }); await wide(p, 'today');
@@ -163,6 +163,42 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   await p.click('nav [data-tab=settings]'); A.match(await text(), /Alerts are turned off/); A.match(await text(), /saved on this phone only/); A.doesNotMatch(await text(), /Siri|online copy|web page/); await wide(p, 'phone settings'); await p.screenshot({ path: shots + '/51-phone-settings.png', fullPage: true });
   await act(p, 'remind-at', '[data-n="15"]'); await sync(p); A.deepEqual(last('reminders').list[0].at.slice(3), [17, 15]); await act(p, 'remind'); await sync(p); A.deepEqual(last('reminders').list, []); ok('the time can be changed and reminders can be turned off');
   await act(p, 'export'); await sync(p); A.ok(last('share'), JSON.stringify(calls.slice(-4)).slice(0, 600)); A.equal(Object.keys(JSON.parse(last('share').text).docs).filter(k => k.startsWith('sessions/')).length, 1); ok('a backup goes to the share sheet'); await c.close();
+  }
+  if (part === 'all' || part === 'more') {
+  // js/extra.js: weeks off, Not today, notes, records, warm-up sets, month, standing still, a forgotten workout
+  for (const k in cloud) delete cloud[k];
+  const text = () => p.textContent('#app'), done = (date, workout, rows) => { cloud['sessions/' + date] = { v: 1, id: date, type: 'lift', workout, name: 'Workout ' + workout, mode: 'full', status: 'done', date, startedAt: date + 'T17:00:00Z', endedAt: date + 'T17:41:00Z', updatedAt: date + 'T17:41:00Z', entries: rows.map(([ex, kg, reps]) => ({ ex, rating: 'good', target: null, sets: [1, 2, 3].map(() => ({ kg, reps, at: date + 'T17:20:00Z' })) })) }; };
+  // six weeks, the fifth one empty, lateral raise never moves
+  ['2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-14'].forEach((d, i) => done(d, 'A', [['goblet-squat', 22 + 2 * (i > 2), 9 + i % 3], ['db-bench-press', 16, 6 + i], ['one-arm-row', 16, 7 + i], ['romanian-deadlift', 20, 7 + i], ['lateral-raise', 6, 12]]));
+  ['2026-11-12', '2026-11-19', '2026-11-26', '2026-12-03', '2026-12-17'].forEach((d, i) => done(d, 'B', [['bulgarian-split-squat', 8, 8 + i], ['seated-shoulder-press', 10, 8 + i], ['two-arm-row', 16, 8 + i], ['lateral-raise', 6, 12]]));
+  const had = JSON.stringify(Object.entries(cloud));
+  ({ c, p } = await open('2026-12-14T08:00:00', undefined, undefined, async () => { for (const k of ['2026-12-14', '2026-12-17']) { cloud['kept/' + k] = cloud['sessions/' + k]; delete cloud['sessions/' + k]; } })); await sync(p);
+  A.match(await text(), /Your 4-week streak goes on/); await p.screenshot({ path: shots + '/60-weekoff.png' }); ok('an empty week uses a saved week off and the streak goes on'); await c.close();
+  for (const k of ['2026-12-14', '2026-12-17']) { cloud['sessions/' + k] = cloud['kept/' + k]; delete cloud['kept/' + k]; }
+  ({ c, p } = await open('2026-12-21T18:00:00')); await sync(p); await p.screenshot({ path: shots + '/61-today.png', fullPage: true }); await wide(p, 'today'); A.match(await text(), /Lateral raise has stood still for 4 sessions/);
+  await act(p, 'ask-swap-plan'); A.match(await p.textContent('.panel'), /Same muscles as lateral raise/); await act(p, 'close'); await act(p, 'stuck-keep'); await sync(p); A.doesNotMatch(await text(), /stood still/); A.equal(cloud['meta/seen'].stuck['lateral-raise'], '2026-12-21'); ok('an exercise that stands still is pointed out once, with swaps');
+  await act(p, 'later'); await p.screenshot({ path: shots + '/62-later.png' }); A.doesNotMatch(await p.textContent('.panel'), /Tuesday|Friday|21 December/); A.match(await p.textContent('.panel'), /Short version now/); await act(p, 'move', '[data-to="2026-12-23"]'); await sync(p); A.match(await text(), /Wednesday 23 December, moved by you/); A.equal(await p.locator('[data-act=later]').count(), 0); ok('Not today offers the short version and other days, never Tuesday or Friday');
+  // month
+  await p.click('nav [data-tab=history]'); await act(p, 'month'); await p.screenshot({ path: shots + '/63-month.png', fullPage: true }); await wide(p, 'month'); A.match(await text(), /December[^]*Sessions3/); A.match(await text(), /% stronger/); A.doesNotMatch(await text(), /less|fewer|missed/i); A.equal(await p.locator('.cal .on').count(), 3); A.equal(await p.locator('.cal .full').count(), 2);
+  await act(p, 'month', '[data-m="2026-11"]'); A.match(await text(), /November[^]*Sessions7/); await p.screenshot({ path: shots + '/64-november.png', fullPage: true }); A.equal(await p.locator('[data-act=month]').count(), 1); await sync(p); A.equal(cloud['meta/seen'].month, '2026-11'); A.ok(cloud['meta/seen'].stuck); ok('the month page shows the days, the totals and what got stronger, and never what is missing');
+  // train: note, light set, record
+  await p.click('nav [data-tab=today]'); await act(p, 'start', '[data-mode=full]'); A.match(await text(), /8 easy reps with 12 kg, then 4 with 18 kg/); await act(p, 'warm');
+  await act(p, 'note'); await p.fill('#note', 'Bench on notch 3 <b>"wide"</b> feet'); await sync(p); A.match(await p.inputValue('#note'), /notch 3/); await p.screenshot({ path: shots + '/65-note.png' }); await act(p, 'note-save'); await sync(p); A.equal(await p.textContent('.own'), 'Bench on notch 3 <b>"wide"</b> feet'); await p.screenshot({ path: shots + '/66-set.png' });
+  A.ok(await p.evaluate(() => [...document.querySelectorAll('.dial')].pop().getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top), 'a note pushes the reps behind the button');
+  await act(p, 'log'); A.match(await p.textContent('#toast'), /New record: 24 kg × 11/); await p.screenshot({ path: shots + '/67-record.png' }); await p.clock.runFor(4000); await act(p, 'log'); A.equal(await p.getAttribute('#toast', 'class'), ''); await p.clock.runFor(1000); await act(p, 'log'); await act(p, 'rate', '[data-v=good]'); ok('a note stays with the exercise, and a record is said the moment it is logged');
+  await act(p, 'note'); await p.fill('#note', 'Bench flat'); await act(p, 'note-save'); A.ok(await p.evaluate(() => [...document.querySelectorAll('.dial')].pop().getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top), 'a note and a light set push the reps behind the button');
+  A.match(await p.textContent('h1'), /bench press/i); A.match(await text(), /Light set first: 6 easy reps with 8 kg\. Don't log it/); await p.screenshot({ path: shots + '/68-light.png' }); await p.clock.runFor(1000); await act(p, 'log'); A.doesNotMatch(await text(), /Light set first/); ok('a heavy lift for cold muscles gets one light set, with a weight that exists');
+  await act(p, 'ask-finish'); await act(p, 'finish'); await sync(p); await p.screenshot({ path: shots + '/69-finish.png', fullPage: true }); await act(p, 'later'); A.doesNotMatch(await p.textContent('.panel'), /Short version now/); await act(p, 'close');
+  // forgotten workout, then the 16th
+  await p.click('nav [data-tab=history]'); await p.screenshot({ path: shots + '/70-history.png' }); const n = await p.locator('.log').count(); await act(p, 'forgot'); await act(p, 'forgot-key', '[data-key=B]'); await p.screenshot({ path: shots + '/71-forgot.png' }); A.equal(await p.locator('[data-day="2026-12-14"]').count(), 0); await act(p, 'forgot-day', '[data-day="2026-12-10"]'); await sync(p); A.match(await text(), /Added afterwards/); await p.screenshot({ path: shots + '/72-added.png' }); await wide(p, 'added');
+  const f = Object.values(cloud).find(d => d.later); A.equal(f.date, '2026-12-10'); A.equal(f.status, 'done'); await act(p, 'edit-set', '>> nth=0'); await act(p, 'ereps', '[data-n="1"]'); await act(p, 'save-set'); await p.click('nav [data-tab=history]'); A.equal(await p.locator('.log').count(), n + 1); ok('a forgotten workout can be added on its day and corrected');
+  await p.click('nav [data-tab=settings]'); await act(p, 'export'); await p.waitForTimeout(50); await p.clock.runFor(3500); const bk = await p.inputValue('#backup'); A.ok(JSON.parse(bk).docs['meta/notes']); await c.close();
+  A.equal(JSON.stringify(JSON.parse(had).map(([k]) => [k, cloud[k]])), had); ok('none of this touched the saved workouts');
+  for (const d of ['2026-10-12', '2026-10-19', '2026-10-26', '2026-11-02']) done(d, 'A', [['goblet-squat', 20, 9]]);
+  ({ c, p } = await open('2026-12-24T18:00:00')); await sync(p); A.match(await text(), /16 of 16 sessions/); await act(p, 'start', '[data-mode=short]'); await act(p, 'warm'); for (let i = 0; i < 3; i++) { await act(p, 'log'); await p.clock.runFor(1000); if (await p.$('.rate')) await p.click('.rate [data-v=good]'); } await act(p, 'ask-finish'); await act(p, 'finish'); await sync(p); A.match(await text(), /Round 2: 1 of 16/); await c.close();
+  delete cloud['sessions/2026-10-12']; ({ c, p } = await open('2026-12-24T18:00:00', undefined)); await sync(p); A.match(await text(), /16 of 16 sessions/); await c.close(); ok('after 16 sessions round 2 starts and the history stays');
+  for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-24T18:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import'); await p.fill('#paste', bk); await act(p, 'read-paste'); await act(p, 'do-import'); await sync(p); A.match(cloud['meta/notes']['goblet-squat'].text, /notch 3/); await c.close(); ok('notes travel with the backup');
+  for (const k in cloud) delete cloud[k];
   }
   A.deepEqual(errs, []); ok('no script errors, nothing wider than the screen'); await b.close(); srv.close();
 })().catch(e => { console.error('FAILED', e); process.exit(1); });
