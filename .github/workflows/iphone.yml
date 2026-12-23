@@ -43,7 +43,7 @@ jobs:
         run: |
           cd ios/out && rm -rf .git && git init -q -b builds$SUFFIX && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds$SUFFIX
   simulator:
     runs-on: macos-26-intel
     permissions: { contents: write }
@@ -65,4 +65,4 @@ jobs:
         run: |
           cd ios/shots && rm -rf .git && git init -q -b simulator$SUFFIX && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" simulator
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" simulator$SUFFIX
