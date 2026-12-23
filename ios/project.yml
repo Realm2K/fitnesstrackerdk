@@ -43,6 +43,8 @@ targets:
         UIStatusBarStyle: UIStatusBarStyleDarkContent
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true
+        UIFileSharingEnabled: true # the monthly backup shows in the Files app
+        LSSupportsOpeningDocumentsInPlace: true
   # Draws the workout on the Lock Screen and in the Dynamic Island
   TrainingLogLive:
     type: app-extension

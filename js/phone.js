@@ -9,7 +9,7 @@ const Phone = (() => {
     // Store.js uses this exactly like the online copy, so the saved formats are the same everywhere
     const db = {
       doc: path => ({ set: d => call('save', { path, text: JSON.stringify(d) }) }),
-      collection: c => ({ limit: () => ({ get: async () => ({ metadata: { fromCache: false }, docs: (await call('load', { collection: c })).flatMap(([id, text]) => { try { const d = JSON.parse(text); return [{ id, data: () => d }]; } catch { return []; } }) }) }) }),
+      collection: c => ({ limit: () => ({ get: async () => ({ metadata: { fromCache: false }, docs: (await call('load', { collection: c })).flatMap(([id, text]) => { try { const d = JSON.parse(text); return [{ id, data: () => d }]; } catch { return [{ id, data: () => text }]; } }) }) }) }),
     };
     window.claude = { use: async n => n === 'db' ? db : null };
     document.documentElement.classList.add('phone');
@@ -25,6 +25,8 @@ const Phone = (() => {
     const k = JSON.stringify(now); if (!on || k === liveKey) return;
     liveKey = k; call('live', { now }).catch(() => { liveKey = null; });
   }
+  // A copy the Files app can show, also if this page ever fails to open. One file a month, replaced after each workout.
+  const backup = (month, all) => call('backup', { month, text: JSON.stringify(all) }).catch(() => {});
   // list: [{ id, at: [year, month, day, hour, minute], title, body }]. Replaces every reminder set before.
   function reminders(list) {
     const k = JSON.stringify(list); if (!on || k === planKey) return;
@@ -32,5 +34,5 @@ const Phone = (() => {
   }
   const check = async () => { if (on) alerts = await call('alerts').catch(() => alerts); return alerts; };
   const ask = async () => { if (on) alerts = await call('ask').catch(() => alerts); return alerts; };
-  return { on, call, rest, live, reminders, check, ask, get alerts() { return alerts; } };
+  return { on, call, rest, live, backup, reminders, check, ask, get alerts() { return alerts; } };
 })();
