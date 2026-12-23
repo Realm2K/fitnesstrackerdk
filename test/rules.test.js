@@ -125,12 +125,18 @@ test('a first set that keeps failing at the new weight is noticed, although the 
   h.push(ses('2027-01-18', [en(L, [6, 4, 4], [4, 20, 20], { target: t })])); t = ask('2027-01-25'); A.equal(t.kind, 'down'); A.deepEqual(kg(t), [4, 4, 4]); A.match(t.tip, /3 seconds/);
 });
 
-test('comeback says what really changes: the rounding, and which break it means', () => {
+test('comeback says what really changes, also when rounding makes it more', () => {
   const L = 'lateral-raise', h = [ses('2027-01-04', [en(L, 4, [15, 15, 15]), en(G, 20, [10, 10, 10]), en('db-curl', 2, [9, 9, 9])])], r = (ex, d) => E.suggest(ex, h, d, 3, S).reason;
-  A.equal(r(L, '2027-01-20'), 'First time back after 16 days: about 10% lighter, rounded down to 2 kg, and one set less.');
-  A.equal(r(G, '2027-01-20'), 'First time back after 16 days: about 10% lighter and one set less.');
-  A.equal(r('db-curl', '2027-01-20'), 'First time back after 16 days: the same weight and one set less.');
-  h.push(ses('2027-01-20', [en('db-squat', 14, [8, 8, 8])])); A.match(r(L, '2027-01-23'), /^First time with this one since your 16 days off: /);
+  A.equal(r(L, '2027-01-20'), 'After 16 days off: about 10% lighter, rounded down to 2 kg, one set less.');
+  A.equal(r(G, '2027-01-20'), 'After 16 days off: about 10% lighter and one set less.');
+  A.equal(r('db-curl', '2027-01-20'), 'After 16 days off: the same weight and one set less.');
+  h.push(ses('2027-01-20', [en('db-squat', 14, [8, 8, 8])])); A.match(r(L, '2027-01-23'), /^After 16 days off: /);
+});
+test('two breaks close together do not add up', () => {
+  const h = [ses('2027-01-04', [en(G, 16, [10, 10, 10])])]; let t = next(h, '2027-01-18'); A.deepEqual(kg(t), [14, 14]);
+  h.push(ses('2027-01-18', [en(G, 14, [10, 10], { target: t }), en('db-curl', 8, [8])])); t = next(h, '2027-02-22'); A.deepEqual(kg(t), [12, 12]); A.deepEqual(t.pre.map(s => s.kg), [16, 16, 16]);
+  h.push(ses('2027-02-22', [en(G, 12, [10, 10], { target: t }), en('db-curl', 8, [8])])); t = next(h, '2027-03-10'); A.deepEqual(kg(t), [12, 12], 'never more than last time'); A.match(t.reason, /the same weight/);
+  h[2].entries[0].rating = 'hard'; A.deepEqual(kg(next(h, '2027-03-10')), [10, 10], 'too hard, so lighter');
 });
 test('an exercise you left out for 4 weeks while training on starts where you left it', () => {
   const h = [ses('2027-01-04', [en(G, 14, [15, 15, 15]), en('push-up', 0, [12, 12, 12])]), ...[11, 18, 25].map(d => ses(`2027-01-${d}`, [en('db-squat', 14, [8, 8, 8])])), ses('2027-02-01', [en('db-squat', 14, [8, 8, 8])])];
@@ -169,6 +175,7 @@ test('a new exercise starts near what you lift on a similar one, on the careful 
 test('pain: a set at the weight that hurt is not suggested again if you went on lighter', () => {
   const h = [ses('2027-01-04', [en(G, 20, [10, 10, 10])]), ses('2027-01-11', [en(G, [20, 12, 12], [6, 8, 8], { pain: true })])];
   A.deepEqual(kg(E.suggest(G, h, '2027-01-18', 3, S, true)), [12, 12, 12]); A.deepEqual(kg(E.suggest(G, h, '2027-01-18', 2, { ...S, easyFrom: '2027-01-18' }, true)), [12, 12]);
+  A.deepEqual(kg(E.suggest(G, [ses('2027-01-04', [en(G, 14, [8, 8, 8], { rating: 'easy', pain: true, ...T(14, [8, 8, 8], 6, 'start') })])], '2027-01-11', 3, S, true)), [14, 14, 14], 'an easy first guess does not go up either');
 });
 test('pain that is over: 2 kg a session back to where you were, and nothing goes up before you say so', () => {
   const h = [ses('2027-01-04', [en(G, 20, [10, 10, 10])]), ses('2027-01-11', [en(G, 14, [8, 8, 8], { pain: true })])]; let t = E.suggest(G, h, '2027-01-18', 3, S, true); A.equal(t.kind, 'hold'); A.deepEqual(kg(t), [14, 14, 14]);
