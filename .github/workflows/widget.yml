@@ -1,5 +1,5 @@
 name: Home Screen widget
-# Puts the widget on the Home Screen of a simulator with a robot finger, and reads what it says. Pictures on branches widget-shots-home and widget-shots-plain.
+# Puts the widget on the Home Screen of a simulator with a robot finger, and reads what it says. Pictures on branches widget-shots-home, -home-older and -plain.
 on:
   push: { branches: [test, claude/project-thread-9glltb], paths-ignore: ['**.md'] }
   workflow_dispatch:
@@ -7,8 +7,14 @@ permissions: { contents: write }
 concurrency: { group: 'widget-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   widget:
-    strategy: { fail-fast: false, matrix: { part: [home, plain] } }
-    runs-on: macos-26-intel # the Apple silicon ones are often never assigned
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: home, os: macos-26-intel, name: home } # the Apple silicon ones are often never assigned
+          - { part: home, os: macos-15-intel, name: home-older }
+          - { part: plain, os: macos-26-intel, name: plain }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +27,7 @@ jobs:
       - run: ios/widget.sh ${{ matrix.part }}
       - name: Put the pictures on branch "widget-shots-...", one commit, replaced every time
         if: always()
-        env: { PART: '${{ matrix.part }}' }
+        env: { PART: '${{ matrix.name }}' }
         run: |
           cd /tmp/widget-shots && git init -q -b widget-shots-$PART && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"

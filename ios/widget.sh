@@ -5,11 +5,18 @@
 set -uo pipefail
 cd "$(dirname "$0")"; OUT=/tmp/widget-shots; mkdir -p $OUT; APP=dk.fitnesstracker.traininglog; R=0
 ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x) for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; p=[x for k,x in l if 'Pro' in x['name']] or [x for k,x in l]; print(p[-1]['udid'])")
-xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1
+boot() { xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1; }
 XC="-project TrainingLog.xcodeproj -configuration Debug -destination id=$ID CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES"
 fail() { echo "FAILED: $1" | tee -a $OUT/result.txt; R=1; }
 if [ "${1:-home}" = home ]; then
-  xcodebuild test $XC -scheme WidgetTest -derivedDataPath build-widget > $OUT/test.log 2>&1 || fail "the robot finger test"
+  # Built before the simulator starts, and the simulator gets a minute of rest: GitHub's Macs are slow
+  xcodebuild build-for-testing $XC -scheme WidgetTest -derivedDataPath build-widget > $OUT/build.log 2>&1 || { grep error: $OUT/build.log; fail "the build"; exit 1; }
+  boot; sleep 60
+  robot() { xcodebuild test-without-building $XC -scheme WidgetTest -derivedDataPath build-widget > $OUT/test.log 2>&1; }
+  robot; T=$?
+  # Once more only if the robot never got started, which says nothing about the app
+  if [ $T != 0 ] && grep -q "failed to initialize for UI testing" $OUT/test.log && ! grep -q "Test Case" $OUT/test.log; then echo "the robot did not start, once more" | tee -a $OUT/result.txt; robot; T=$?; fi
+  [ $T = 0 ] || fail "the robot finger test"
   xcrun simctl io "$ID" screenshot $OUT/last.png >/dev/null 2>&1
   grep -E "error:|Test Case" $OUT/test.log | tail -20 | tee -a $OUT/result.txt; tail -c 400000 $OUT/test.log > $OUT/t && mv $OUT/t $OUT/test.log
   for f in ~/Library/Logs/DiagnosticReports/{SpringBoard,TrainingLog,chronod}*; do [ -f "$f" ] && head -c 300000 "$f" > "$OUT/crash-$(basename "$f")"; done
@@ -17,6 +24,7 @@ if [ "${1:-home}" = home ]; then
 fi
 printf '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict/></plist>\n' > /tmp/none.entitlements
 xcodebuild build $XC -scheme TrainingLog -derivedDataPath build-plain CODE_SIGN_ENTITLEMENTS=/tmp/none.entitlements > $OUT/build.log 2>&1 || { grep error: $OUT/build.log; fail "the build"; exit 1; }
+boot
 P=build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app
 rm -r $P/PlugIns; codesign -f -s - $P
 for f in $(grep -rlF dk.fitnesstracker.traininglog.shared $P); do fail "the keychain group is still in $f"; done
