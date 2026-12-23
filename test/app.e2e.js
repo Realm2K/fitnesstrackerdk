@@ -225,7 +225,7 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   // Tired, one hand, interrupted: what goes wrong in a real workout must be easy to put right, and nothing may be lost
   for (const k in cloud) delete cloud[k];
   const text = () => p.textContent('#app'), live = () => Object.values(cloud).find(d => d.status === 'active'), chips = () => p.locator('.chips.now .chip.done').count(), wait = ms => p.clock.runFor(ms);
-  const twice = async sel => { const r = await p.locator(sel).first().boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await p.mouse.click(x, y); await p.mouse.click(x, y); };
+  const twice = async sel => { const r = await p.locator(sel).first().boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await Promise.all([p.mouse.click(x, y), p.mouse.click(x, y)]); }; // both taps at once: a slow test computer must not turn them into two slow taps
   const until = async done => { for (let i = 0; i < 40 && !(await done()); i++) { await p.clock.fastForward(30000); if (await p.$('.rate')) await p.click('.rate [data-v=good]'); else await act(p, 'log'); } };
   ({ c, p } = await open('2026-12-28T23:40:00')); await act(p, 'start', '[data-mode=full]'); await twice('[data-act=warm]'); await sync(p); A.equal(await chips(), 0); await twice('[data-act=log]'); await sync(p); A.equal(await chips(), 1); ok('a double tap on Warm-up done or Log set never logs a set too many');
   await act(p, 'edit-set'); await act(p, 'del-set'); A.equal(await chips(), 0); await act(p, 'undo'); await sync(p); A.equal(live().entries[0].sets.length, 1); A.deepEqual(live().gone, []);
