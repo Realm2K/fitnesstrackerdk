@@ -309,3 +309,8 @@ test('a Saturday extra counts as a session but never changes whose turn it is', 
   const c = E.next([w('2027-01-04', 'A'), w('2027-01-07', 'B'), w('2027-01-11', 'A'), w('2027-01-14', 'B'), w('2027-01-16', E.EXTRA)], '2027-01-18', P, S); A.deepEqual([c.workout, c.date], ['A', '2027-01-18']);
   A.equal(E.next([sat], '2027-01-10', P, S).workout, 'A'); A.ok(!E.reminders([...h, sat], '2027-01-10', P, S).some(x => x.workout === E.EXTRA));
 });
+test('standing still: climbing back after a step down is progress, stopping there is not', () => {
+  const L = 'lateral-raise', at = (i, kg, reps, kind) => ses(E.addDays('2027-01-04', 7 * i), [en(L, kg, reps, T(kg, reps, 6, kind))]), start = at(0, 4, [7, 6, 6], 'start');
+  const up = [start, at(1, 2, [8, 8, 8], 'down'), ...[10, 12, 14, 16].map((r, i) => at(i + 2, 2, [r, r, r]))]; for (let n = 1; n <= up.length; n++) A.deepEqual(E.stuck(up.slice(0, n), E.addDays('2027-01-06', 7 * (n - 1)), S), []);
+  A.deepEqual(E.stuck([start, at(1, 2, [8, 8, 8], 'down'), ...[2, 3, 4, 5].map(i => at(i, 2, [8, 8, 8]))], '2027-02-10', S), [L]);
+});
