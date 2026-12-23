@@ -73,7 +73,8 @@ body:has(.rack)::before{background:var(--gold)}body:has(.stage)::before{backgrou
 .steps{margin-top:16px;counter-reset:n}
 .steps>li{counter-increment:n;display:flex;gap:13px;align-items:center;min-height:52px}
 .steps>li::after{content:counter(n);order:-1;width:28px;height:28px;border-radius:50%;background:var(--gold-soft);color:var(--gold-deep);font-weight:800;font-size:15px;display:grid;place-items:center;flex:none}
-.records>li{display:grid;grid-template-columns:24px 1fr;column-gap:12px;align-items:center}.records .ico{color:#c98a12;grid-row:span 2}
+.slim>li{padding:10px 16px}
+.records>li{display:grid;grid-template-columns:24px 1fr;column-gap:12px;align-items:center}.records .ico{color:#c98a12}.records .small{grid-column:2}
 h1+p+.stats{margin-top:14px}
 .stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .stats p{padding:12px 4px 13px;text-align:center;font-size:15px;color:var(--soft);line-height:1.2}.stats p+p{border-left:1px solid var(--line)}
@@ -82,7 +83,7 @@ h1+p+.stats{margin-top:14px}
 .day::before{content:attr(data-top);font-size:13px;font-weight:600;color:var(--soft)}.day::after{content:attr(data-day);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .day.first{background:var(--gold);border-color:#dcb14e}.day.first::before{color:var(--ink)}
 .day.run{background:var(--ok-soft);border-color:#b7d0b5}
-.dayline{display:flex;align-items:center;gap:13px;padding:11px 14px}
+.dayline{display:flex;align-items:center;gap:13px;padding:11px 14px}.dayline p{flex:1}
 .switch{width:52px;height:32px;border-radius:16px;background:#cdbf9d;flex:none;position:relative;transition:background .15s}
 .switch::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
 [aria-checked=true] .switch{background:var(--ok)}[aria-checked=true] .switch::after{transform:translateX(20px)}
@@ -93,6 +94,8 @@ h1+p+.stats{margin-top:14px}
 .rackline b{font-size:21px;font-weight:800;line-height:1.2}
 .pill{background:#fff3d0;border-radius:99px;padding:4px 13px;font-weight:600;font-size:16px;flex:none}
 .go{display:grid;gap:10px;margin:16px 0 0}
+/* The way on stays in reach under a long list */
+.stay{position:sticky;bottom:calc(65px + env(safe-area-inset-bottom,0px));background:var(--bg);margin:10px -18px 0;padding:10px 18px 12px}
 .rack+.stack:not(:empty),.note+.sheet-card{margin-bottom:12px}
 .rack~.note{margin-bottom:12px}.sheet-card+.note{margin-top:12px}
 @keyframes land{0%{transform:translateY(-46px);opacity:0}55%{transform:none;opacity:1}72%{transform:translateY(-7px)}100%{transform:none}}
