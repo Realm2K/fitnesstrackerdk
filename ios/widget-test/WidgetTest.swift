@@ -49,34 +49,6 @@ final class WidgetTest: XCTestCase {
 
     func hold(_ icon: String) { home.icons.matching(identifier: icon).allElementsBoundByIndex.last { $0.isHittable }?.press(forDuration: 1.5); sleep(2) }
 
-    // The other way in: the widget gallery. On a slow Mac the simulator's Home Screen has restarted right after "Add Widget",
-    // so an Apple widget goes first: if that one does it too, it is not ours.
-    func addFromGallery(_ name: String, _ search: String) -> Bool {
-        let before = pid
-        // Slow Macs take the tap on "Edit" for a tap on what is still moving under it, so this has a few tries
-        for turn in 0..<4 {
-            // Twice: the first leaves an app, the second goes to the first page, where Settings is
-            XCUIDevice.shared.press(.home); sleep(3); XCUIDevice.shared.press(.home); sleep(3)
-            if !home.buttons["Edit"].firstMatch.exists { hold("Settings"); press(["Edit Home Screen"]); sleep(10) }
-            press(["Edit"]); if home.buttons["Add Widget"].firstMatch.waitForExistence(timeout: 10) { break }
-            note("no-menu-\(turn)")
-        }
-        sleep(3); press(["Add Widget"]); sleep(4)
-        let field = home.searchFields.firstMatch; XCTAssertTrue(field.waitForExistence(timeout: 15)); field.tap(); field.typeText(search); sleep(3)
-        let row = home.cells[name].firstMatch; XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap(); sleep(3); note("gallery-" + search)
-        press(["Add Widget", " Add Widget"]); sleep(8); note("gallery-added-" + search)
-        let same = before == pid
-        try? "\(name): Home Screen \(same ? "kept running" : "restarted")\n".write(toFile: "/tmp/widget-shots/gallery-\(search).txt", atomically: true, encoding: .utf8)
-        if home.buttons["Done"].firstMatch.exists { press(["Done"]); sleep(2) }
-        return same
-    }
-    var pid: String { home.debugDescription.components(separatedBy: "pid: ").dropFirst().first?.components(separatedBy: ",").first ?? "" }
-    func testZGallery() {
-        continueAfterFailure = false
-        // The workout has to be over: while it is in the Dynamic Island, a tap on "Edit" beside it opens the app
-        let app = XCUIApplication(); app.launchArguments = ["-selftest", "finish"]; app.launch(); sleep(25)
-        XCUIDevice.shared.press(.home); sleep(3); note("finished")
-        let apple = addFromGallery("Reminders", "Reminders"), ours = addFromGallery("Training log", "Training")
-        XCTAssertTrue(ours || !apple, "the Home Screen restarts with our widget but not with Apple's")
-    }
+    // Not tested: adding it from the widget gallery. After "Add Widget" there the simulator's Home Screen (iOS 26.5, Intel Mac) restarts,
+    // with Apple's own Reminders widget as well as with this one.
 }
