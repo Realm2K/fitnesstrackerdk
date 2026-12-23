@@ -91,10 +91,10 @@ test('streak: this week never breaks it, short counts, a quiet week keeps the be
   A.deepEqual(E.streak(h, '2027-01-18', S), { now: 2, best: 2, thisWeek: 0 });
   A.deepEqual(E.streak(h, '2027-01-26', S), { now: 0, best: 2, thisWeek: 0 });
 });
-test('weeks 3 and 4 have fewer sets at the end and week 5 is normal again', () => {
+test('weeks 3 and 4 have 2 sets of everything and week 5 is normal again', () => {
   const h = []; for (let i = 0; i < 5; i++) h.push(w(E.addDays('2027-01-04', 7 * i), 'A'), w(E.addDays('2027-01-07', 7 * i), 'B'));
   const sets = d => E.build('A', 'full', h.filter(s => s.date < d), d, P, S).map(e => e.target.sets.length);
-  A.deepEqual(sets('2027-01-11'), [3, 3, 3, 3, 3]); A.deepEqual(sets('2027-01-18'), [3, 3, 3, 2, 2]); A.deepEqual(sets('2027-02-01'), [3, 3, 3, 3, 3]);
+  A.deepEqual(sets('2027-01-11'), [3, 3, 3, 3, 3]); A.deepEqual(sets('2027-01-18'), [2, 2, 2, 2, 2]); A.deepEqual(sets('2027-02-01'), [3, 3, 3, 3, 3]);
 });
 test('time: full fits 45 minutes, short about 15', () => {
   for (const k of ['A', 'B']) { A.ok(E.minutes(E.build(k, 'full', [], '2027-01-04', P, S), 'full', S) <= 45); const m = E.minutes(E.build(k, 'short', [], '2027-01-04', P, S), 'short', S); A.ok(m <= 16, 'short ' + m); }
@@ -177,6 +177,17 @@ test('pain that is over: 2 kg a session back to where you were, and nothing goes
 test('pain in the middle of coming back from a break does not lose the way back', () => {
   const h = [ses('2027-01-04', [en(G, 20, [10, 10, 10])])]; let t = next(h, '2027-02-04'); h.push(ses('2027-02-04', [en(G, 16, [10, 10, 10], { target: t })]));
   t = E.suggest(G, h, '2027-02-11', 3, S, true); A.deepEqual(kg(t), [16, 16, 16]); h.push(ses('2027-02-11', [en(G, 16, [10, 10, 10], { target: t })])); A.deepEqual(kg(next(h, '2027-02-18')), [18, 18, 18]);
+});
+
+test('weeks 3 and 4 take about half an hour, and no exercise is dropped', () => {
+  const h = []; for (let i = 0; i < 2; i++) h.push(ses(E.addDays('2027-01-04', 7 * i), three), ses(E.addDays('2027-01-07', 7 * i), three, { workout: 'B' }));
+  for (const [k, d] of [['A', '2027-01-18'], ['B', '2027-01-21']]) { const e = E.build(k, 'full', h, d, P, S); A.equal(e.length, P.workouts[k].items.length); A.ok(E.minutes(e, 'full', S) <= 32, k + E.minutes(e, 'full', S)); }
+});
+test('the time limit also holds when a pair is split because the weights differ', () => {
+  const p = structuredClone(P); p.workouts.B.items.forEach(i => i.sets = 5); const h = [ses('2027-01-04', [en('db-curl', 8, [9, 9, 9]), en('overhead-triceps', 12, [9, 9, 9])], { workout: 'B' })];
+  for (const [m, max] of [['full', 45], ['mid', 30]]) A.ok(E.minutes(E.build('B', m, h, '2027-01-11', p, S), m, S) <= max);
+  const q = structuredClone(P); q.workouts.B.items = [{ ex: 'db-curl', sets: 5, pair: 'a' }, { ex: 'overhead-triceps', sets: 5, pair: 'a' }, { ex: 'squeeze-press', sets: 5 }, { ex: 'calf-raise', sets: 5 }];
+  const e = E.build('B', 'mid', h, '2027-01-11', q, S); A.ok(e.some(x => x.split)); A.ok(E.minutes(e, 'mid', S) <= 30);
 });
 // ---- swapping and pain ----
 const { LIB, GROUPS } = require('../js/library.js');

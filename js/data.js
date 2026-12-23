@@ -67,7 +67,7 @@ const DEFAULT_SETTINGS = {
   comebackDays1: 14, comebackPct1: 10, comebackDays2: 28, comebackPct2: 20,
   shortExercises: 3, shortSets: 2, midMinutes: 30, fullMinutes: 45, fewChanges: 1, minSetsToCount: 3,
   sessionsPerWeek: 2, goalSessions: 16, goalWeeks: 8,
-  easyWeekFrom: 3, easyWeekTo: 4,
+  easyWeekFrom: 3, easyWeekTo: 4, easyWeekSets: 2, // weeks 3 and 4 are short on purpose: at most this many sets per exercise
   dropLifts: 3, easierAfterWeeks: 8, easierPauseDays: 14, // when an easier week is suggested, and how long "Not now" lasts
   muscleMin: 2, // fewer hard sets a week than this is pointed out
   remind: 1, remindAt: 17 * 60, // reminders in the iPhone app: on or off, and minutes after midnight

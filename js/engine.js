@@ -370,10 +370,11 @@ const Engine = (() => {
   function build(key, mode, all, today, plan, S, pain = {}) {
     const w = plan.workouts[key], easy = mode === 'full' && isEasyWeek(all, today, S);
     let items = mode === 'short' ? w.items.slice(0, S.shortExercises) : w.items;
-    let sets = items.map((it, i) => mode === 'short' ? S.shortSets : easy && i >= 3 ? Math.min(2, it.sets) : it.sets);
+    let sets = items.map((it, i) => mode === 'short' ? S.shortSets : easy ? Math.min(S.easyWeekSets, it.sets) : it.sets);
     const make = () => items.map((it, i) => ({ ex: it.ex, ...(it.pair ? { pair: it.pair } : {}), target: suggest(it.ex, all, today, sets[i], S, pain[it.ex] && pain[it.ex].on), sets: [], rating: null, skipped: false }));
     const limit = mode === 'short' ? Infinity : mode === 'mid' ? S.midMinutes : S.fullMinutes;
-    let out = make();
+    const order = e => S.fewChanges ? fewerChanges(e) : e;
+    let out = order(make());
     // Too long for the time you have: the last exercises give way first, the first ones stay.
     while (minutes(out, mode, S) > limit) {
       let i = sets.length - 1; while (i >= 3 && sets[i] <= 2) i--;
@@ -381,9 +382,9 @@ const Engine = (() => {
       else if (items.length > 3) { items = items.slice(0, -1); sets = sets.slice(0, -1); }
       else if ((i = sets.findLastIndex(n => n > 2)) >= 0) sets[i]--;
       else break;
-      out = make();
+      out = order(make());
     }
-    return S.fewChanges ? fewerChanges(out) : out;
+    return out;
   }
 
   // ---- fewer weight changes ----
