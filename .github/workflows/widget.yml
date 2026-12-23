@@ -27,7 +27,7 @@ jobs:
       - run: ios/widget.sh ${{ matrix.part }}
       - name: Put the pictures on branch "widget-shots-...", one commit, replaced every time
         if: always()
-        env: { PART: '${{ matrix.name }}' }
+        env: { PART: "${{ matrix.name }}${{ startsWith(github.ref_name, 'claude/') && '-try' || '' }}" } # a try-out never replaces the pictures of branch test
         run: |
           cd /tmp/widget-shots && git init -q -b widget-shots-$PART && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"

@@ -53,7 +53,9 @@ final class WidgetTest: XCTestCase {
     func addFromGallery(_ name: String, _ search: String) -> Bool {
         let before = pid
         XCUIDevice.shared.press(.home); sleep(2); hold("Files")
-        press(["Edit Home Screen"]); sleep(2); press(["Edit"]); sleep(2); press(["Add Widget"]); sleep(4)
+        press(["Edit Home Screen"]); sleep(2); press(["Edit"]); sleep(3)
+        if !home.buttons["Add Widget"].firstMatch.exists { note("no-menu-yet"); press(["Edit"]); sleep(3) }
+        press(["Add Widget"]); sleep(4)
         let field = home.searchFields.firstMatch; XCTAssertTrue(field.waitForExistence(timeout: 15)); field.tap(); field.typeText(search); sleep(3)
         let row = home.cells[name].firstMatch; XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap(); sleep(3); note("gallery-" + search)
         press(["Add Widget", " Add Widget"]); sleep(8); note("gallery-added-" + search)
