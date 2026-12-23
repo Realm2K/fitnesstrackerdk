@@ -40,6 +40,13 @@ const Engine = (() => {
     if (gap >= S.comebackDays1) return { pct: S.comebackPct1, gap };
     return null;
   }
+  // Says what really happens: rounding down to a weight you have can be more than the percentage
+  function comebackText(cb, all, today, S, from, to, fewer) {
+    const last = counted(all, S).map(s => s.date).filter(d => d < today).pop(), now = last && daysBetween(last, today) >= S.comebackDays1;
+    const real = Math.max(...to.map((s, i) => from[i].kg ? 100 - s.kg / from[i].kg * 100 : 0)), kg = [...new Set(to.map(s => s.kg))].join(' and ');
+    const what = !from.some(s => s.kg) ? `about ${cb.pct}% fewer reps` : real === 0 ? 'the same weight' : `about ${cb.pct}% lighter` + (real > cb.pct + 5 ? `, rounded down to ${kg} kg` : '');
+    return `${now ? `First time back after ${cb.gap} days` : `First time with this one since your ${cb.gap} days off`}: ${what}${fewer ? `${what.includes(',') ? ',' : ''} and one set less` : ''}.`;
+  }
 
   // ---- progression ----
   const sum = a => a.reduce((x, y) => x + y, 0);
@@ -64,6 +71,8 @@ const Engine = (() => {
   // Why the last session is repeated or eased, in the words you used yourself: "tough" only if you tapped Too hard
   const again = (last, rest) => rest ? 'The same target as before the easier week.' : last.rating === 'hard' ? 'Last time was tough, so the same target again.' : 'A few reps short last time, so the same target again.';
   const twice = (a, b, rest) => `${a.rating === 'hard' && b && b.rating === 'hard' ? 'Two tough sessions' : 'Two sessions short of the target'}${rest ? ' before the easier week' : ' in a row'}`;
+  // You kept training, but not this exercise: start where you left it instead of adding more
+  const longAgo = (date, today) => `Last done ${Math.round(daysBetween(date, today) / 7)} weeks ago, so the same as then.`;
   // An easier week came after the last normal session
   const rested = (ex, all, last) => perfs(ex, all).some(p => p.date > last.date);
   // Reps to expect after a jump, from the usual strength estimate, kept between 6 and 10.
@@ -94,8 +103,9 @@ const Engine = (() => {
     const cb = comebackLevel(longestGap(last.date, today, all, S), S);
     if (cb) {
       const sets = did.map(r => Math.max(1, Math.round(r * (1 - cb.pct / 100)))).map(r => ({ kg: 0, reps: r, min: Math.ceil(r / 2) }));
-      return { kind: 'comeback', sets: fit(sets, nSets > 2 ? nSets - 1 : nSets), reason: `First time back after ${cb.gap} days: about ${cb.pct}% fewer reps${nSets > 2 ? ' and one set less' : ''}.` };
+      return { kind: 'comeback', sets: fit(sets, nSets > 2 ? nSets - 1 : nSets), reason: comebackText(cb, all, today, S, last.sets, sets, nSets > 2) };
     }
+    if (daysBetween(last.date, today) >= S.comebackDays2) return out('repeat', did.map(r => ({ reps: r, min: Math.ceil(r / 2) })), longAgo(last.date, today), keep);
     const bad = wasBad(last), before = hist[hist.length - 2];
     const rest = rested(ex, all, last);
     if (bad && t.kind !== 'start' && !(before && wasBad(before) && t.kind !== 'down')) return out('repeat', t.sets || did.map(r => ({ reps: r, min: least(r, S) })), again(last, rest), keep);
@@ -124,11 +134,12 @@ const Engine = (() => {
       const pre = t.pre || last.sets.map(s => ({ kg: s.kg, reps: s.reps }));
       const n = nSets > 2 ? nSets - 1 : nSets;
       const sets = last.sets.map(s => { const r = Math.max(S.floorReps, Math.min(12, s.reps)); return { kg: roundDown(s.kg * (1 - cb.pct / 100)), reps: r, min: Math.min(r, S.afterJumpReps) }; });
-      return { kind: 'comeback', sets: fit(sets, n), pre, reason: `First time back after ${cb.gap} days: about ${cb.pct}% lighter${n < nSets ? ' and one set less' : ''}.` };
+      return { kind: 'comeback', sets: fit(sets, n), pre, reason: comebackText(cb, all, today, S, last.sets, sets, n < nSets) };
     }
 
     const did = last.sets.map(s => ({ kg: s.kg, reps: s.reps }));
     const keep = t.tip ? { tip: t.tip } : {};
+    if (daysBetween(last.date, today) >= S.comebackDays2) return out('repeat', did.map(s => ({ ...s, min: Math.min(s.reps, S.afterJumpReps) })), longAgo(last.date, today), { ...keep, ...(t.pre ? { pre: t.pre } : {}) });
     if (wasBad(last)) {
       // count bad sessions in a row at this level; a step down starts a new count
       const rest = rested(ex, all, last), before = hist[hist.length - 2];
