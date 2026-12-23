@@ -5,6 +5,7 @@ Plain HTML, CSS and scripts, no build step. `js/data.js` exercises, plan and num
 Tests: `node test/form.test.js` (joint limits, balance, nothing passing through anything, for all 36), `node --test test/rules.test.js test/figure.test.js` and `node test/app.e2e.js flow` / `safety` / `plan` / `extra` / `phone` (needs playwright).
 Before every update: exercise ids never change, saved formats only gain fields, and old data is upgraded in `UPGRADES` in store.js.
 Saved documents: `sessions/<id>`, `meta/settings`, `meta/plan`, `meta/planlog` (earlier plans, for undo), `meta/moves` (sessions moved by hand), `meta/pain`, `meta/easier` (easier week), `archive/*`. Runs are sessions with `type: 'run'`, km and min. Exercises without weight are saved with 0 kg.
+Form: `body3d/FORM.md` lists what each movement was compared with. The form test also checks that head, shoulders and hips rest on the bench, that arms hang straight and that deadlift dumbbells stay by the legs.
 The body: `body3d/` builds `js/3d/body.js` (build.py), the muscle picture `js/3d/muscles.js` (unwrap.py, then muscles.py) and `img/` (pictures.js). Run them from inside `body3d/`. After changing a movement: form test, figure test, then `node body3d/pictures.js`. `body3d/lab.html?ids=goblet-squat&t=0,.5,1&y=0,90` shows any moment from any side. The body comes from the MakeHuman base mesh, which is CC0 (licence in `body3d/src/`); three.js is MIT.
 
 ## iPhone app
