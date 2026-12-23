@@ -1,0 +1,9 @@
+2026-12-23T07:09:49Z | rest | Rest is over | Goblet squat, set 2: 14 kg × 8
+2026-12-24T17:00:00Z | remind-2026-12-24 | Workout A today | Short on time? The short version counts just as much.
+2026-12-28T17:00:00Z | remind-2026-12-28 | Workout A today | Short on time? The short version counts just as much.
+2026-12-31T17:00:00Z | remind-2026-12-31 | Workout A today | Short on time? The short version counts just as much.
+2027-01-04T17:00:00Z | remind-2027-01-04 | Workout A today | Short on time? The short version counts just as much.
+2027-01-07T17:00:00Z | remind-2027-01-07 | Workout A today | Short on time? The short version counts just as much.
+2027-01-11T17:00:00Z | remind-2027-01-11 | Workout A today | Short on time? The short version counts just as much.
+2027-01-14T17:00:00Z | remind-2027-01-14 | Workout A today | Short on time? The short version counts just as much.
+2027-01-18T17:00:00Z | remind-2027-01-18 | Workout A today | Short on time? The short version counts just as much.

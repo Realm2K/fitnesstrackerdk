@@ -1,0 +1,148 @@
+
+== today at 07:01:34: ok | 
+0 of 16 sessions
+Goal: 2 a week
+Workout A
+Planned for today
+Start, about 38 min
+Short, 14 min
+Medium, 29 min
+Not today?
+
+Import a backup
+If you used the web version before
+What you'll do
+First time: a careful guess. Pick a weight you can lift for 8 good reps.
+
+Goblet squat
+14 kg, 3 × 8
+
+Dumbbell be | safe area 0px | alerts unknown | font true
+== exercise at 07:02:33: ok | {"on":true,"shown":"goblet-squat,0.13066535921748557,-1,0,404,337,2,","shadows":"plain","lost":0}
+== muscles at 07:03:24: ok | muscle map in 3D {"on":true,"shown":"map,0,1,0,404,412,2,{\"chest\":\"#fffbf1\",\"back\":\"#fffbf1\",\"lower\":\"#fffbf1\",\"front\":\"#fffbf1\",\"side\":\"#fffbf1\",\"rear\":\"#fffbf1\",\"biceps\":\"#fffbf1\",\"triceps\":\"#fffbf1\",\"forearms\":\"#fffbf1\",\"core\":\"#fffbf1\",\"glutes\":\"#fffbf1\",\"quads\":\"#fffbf1\",\"hams\":\"#fffbf1\",\"calves\":\"#fffbf1\"}","shadows":"plain","lost":0}
+== beep at 07:03:51: ok | beeped
+== looks at 07:04:12: ok | drawn
+== widgets at 07:04:26: ok | drawn
+== workout at 07:06:06: ok | on 2:59 | Back
+Workout A
+Finish
+Goblet squat
+Set 2 of 3
+
+14 × 8
+14 × 8
+14 × 8
+−
+14kg
++
+−
+8reps
++
+Hold the dumbbell against your chest. Sit down between your knees.
+Swap
+Skip
+This hurts
+Rest of the workout
+Dumbb
+== waiting alerts
+2026-12-23T07:09:49Z | rest | Rest is over | Goblet squat, set 2: 14 kg × 8
+2026-12-24T17:00:00Z | remind-2026-12-24 | Workout A today | Short on time? The short version counts just as much.
+2026-12-28T17:00:00Z | remind-2026-12-28 | Workout A today | Short on time? The short version counts just as much.
+2026-12-31T17:00:00Z | remind-2026-12-31 | Workout A today | Short on time? The short version counts just as much.
+2027-01-04T17:00:00Z | remind-2027-01-04 | Workout A today | Short on time? The short version counts just as much.
+2027-01-07T17:00:00Z | remind-2027-01-07 | Workout A today | Short on time? The short version counts just as much.
+2027-01-11T17:00:00Z | remind-2027-01-11 | Workout A today | Short on time? The short version counts just as much.
+2027-01-14T17:00:00Z | remind-2027-01-14 | Workout A today | Short on time? The short version counts just as much.
+2027-01-18T17:00:00Z | remind-2027-01-18 | Workout A today | Short on time? The short version counts just as much.
+== live history
+2026-12-23T07:04:37Z ~ active | Workout A | Goblet squat | Set 2 of 3: 14 kg × 8 | 1 of 15 | until 2026-12-23T07:07:35Z
+2026-12-23T07:05:45Z ~ nothing
+== live
+
+FAILED: the workout is not on the Lock Screen
+== lock: menu item Lock of menu Device of menu bar item Device of menu bar 1 of application process Simulator
+== wake: menu item Lock of menu Device of menu bar item Device of menu bar 1 of application process Simulator
+== restart at 07:12:46: ok | 1 set logged | Back
+Workout A
+Finish
+Goblet squat
+Set 2 of 3
+
+14 × 8
+14 × 8
+14 × 8
+−
+14kg
++
+−
+8reps
++
+Hold the dumbbell against your chest. Sit down between your knees.
+Swap
+Skip
+This hurts
+Rest of the workout
+Dumbb
+== live after the restart
+
+== shown while away (in the background since 2026-12-23T07:06:49Z)
+2026-12-23 07:07:37 +0000 | rest | Rest is over | Goblet squat, set 2: 14 kg × 8
+== restart at 07:13:18: ok | 1 set logged | Back
+Workout A
+Finish
+Goblet squat
+Set 2 of 3
+
+14 × 8
+14 × 8
+14 × 8
+−
+14kg
++
+−
+8reps
++
+Hold the dumbbell against your chest. Sit down between your knees.
+Swap
+Skip
+This hurts
+Rest of the workout
+Dumbb
+== settings at 07:14:37: ok | Settings
+Everything is saved on this phone only. Export a backup now and then, because deleting the app deletes your history.
+Backup
+0 workouts. No backup yet. Importing only adds or updates; it never erases.
+Export a backup
+Import a backup
+Rest alert
+Three beeps when rest is over, also over music. With the phone locked you get an alert on the screen. If silent mode is on, a locked phone only vibrates.
+
+Sound
+
+Play the beeps
+On the Lock Screen
+During a workout the Lock Screen shows the rest timer and your next set. iPhones with a Dynamic Island show it there too. You can turn that off under Live Activities in the iPhone settings for this app.
+Workout reminders
+On the days in your plan, and only if you haven't trained yet. Never on Tuesday or Friday.
+
+Reminders
+Time
+−
+17:00
++
+Next: Thursday 24 December at 17:00, Workout A today.
+Order
+Reorders the later exercises so you adjust the dumbbel
+== finish at 07:14:52: ok | 
+0 of 16 sessions
+Goal: 2 a week
+Saved.
+1 set saved in your history. A session counts towards 16 from 3 sets.
+Next
+Workout A, today
+Move
+Not finished? Go on with it
+Done
+== backup for the Files app
+-rw-r--r--  1 runner  staff  1777 Dec 23 07:14 /Users/runner/Library/Developer/CoreSimulator/Devices/0AA1F280-BBF7-4AF3-B47D-5C7929129639/data/Containers/Data/Application/2A9FE3CD-DA6A-4792-89E7-A3118ACE0A6D/Documents/training-backup-2026-12.json
+== live after finishing (should be empty)
