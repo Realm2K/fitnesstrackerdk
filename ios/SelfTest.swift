@@ -65,8 +65,8 @@ enum SelfTest {
             "workout": "await tap('[data-act=start][data-mode=full]'); await tap('[data-act=warm]'); await tap('[data-act=log]'); for (let i = 0; i < 6; i++) document.querySelector('[data-act=rest][data-n=\"15\"]').click(); await wait(() => Store.status() === 'cloud'); return Phone.alerts + ' ' + document.getElementById('time').textContent + ' | ' + text().slice(0, 200);",
             "beep": "await Phone.call('beep'); return 'beeped';",
             // Even with the page's own memory gone, the files bring everything back
-            "restart": "if (!sessionStorage.again) { localStorage.clear(); sessionStorage.again = 1; location.reload(); return new Promise(() => {}); } await tap('[data-act=resume]'); return document.querySelectorAll('.chip.done').length + ' set logged | ' + text().slice(0, 200);",
-            "finish": "await tap('[data-act=resume]'); await tap('[data-act=ask-finish]'); await tap('[data-act=finish]'); await wait(() => Store.status() === 'cloud'); return text().slice(0, 200);",
+            "restart": "if (!sessionStorage.again) { localStorage.clear(); sessionStorage.again = 1; location.reload(); return new Promise(() => {}); } if (!document.querySelector('.chip.done')) await tap('[data-act=resume]'); return document.querySelectorAll('.chip.done').length + ' set logged | ' + text().slice(0, 200);",
+            "finish": "if (!document.querySelector('.chip.done')) await tap('[data-act=resume]'); await tap('[data-act=ask-finish]'); await tap('[data-act=finish]'); await wait(() => Store.status() === 'cloud'); return text().slice(0, 200);",
             "settings": "await tap('[data-tab=settings]'); return text().slice(0, 900);",
         ]
         web.callAsyncJavaScript(common + (steps[step] ?? "throw new Error('no such step')"), arguments: [:], in: nil, in: .page) { r in
