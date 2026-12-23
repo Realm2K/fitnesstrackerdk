@@ -94,6 +94,8 @@ h1+p+.stats{margin-top:14px}
 .rackline b{font-size:21px;font-weight:800;line-height:1.2}
 .pill{background:#fff3d0;border-radius:99px;padding:4px 13px;font-weight:600;font-size:16px;flex:none}
 .go{display:grid;gap:10px;margin:16px 0 0}
+/* The way on stays in reach under a long list */
+.stay{position:sticky;bottom:calc(65px + env(safe-area-inset-bottom,0px));background:var(--bg);margin:10px -18px 0;padding:10px 18px 12px}
 .rack+.stack:not(:empty),.note+.sheet-card{margin-bottom:12px}
 .rack~.note{margin-bottom:12px}.sheet-card+.note{margin-top:12px}
 @keyframes land{0%{transform:translateY(-46px);opacity:0}55%{transform:none;opacity:1}72%{transform:translateY(-7px)}100%{transform:none}}

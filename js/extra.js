@@ -12,7 +12,7 @@ const Extra = h => {
   // For the rack: 16 dumbbells for each round. The full rounds before this one stay on the rack.
   const filled = total => { const S = settings(), r = E.round(total, S); return (r.n - 1) * 16 + Math.floor(r.done / S.goalSessions * 16); };
   const countLine = total => { const S = settings(), r = E.round(total, S); return `${r.n > 1 ? `Round ${r.n}: ` : ''}${r.done} of ${S.goalSessions}${r.n > 1 ? '' : ' sessions'}`; };
-  const spareLine = st => st.now && st.spare ? `You have ${plural(st.spare, 'week')} off saved, so a quiet week won't end it. ` : '';
+  const spareLine = st => st.now && st.spare ? `You have ${plural(st.spare, 'week')} off saved, so a quiet week won't end the streak.` : '';
   // The last set of a round of 16
   function goalText(total) {
     const S = settings(), r = E.round(total, S); if (!total || !r.full) return null;

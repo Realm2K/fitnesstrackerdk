@@ -109,15 +109,15 @@
     const why = entries.map(e => e.target.reason), times = t => why.filter(x => x === t).length, most = why.reduce((a, t) => times(t) > times(a) ? t : a), shared = times(most) > 1 && times(most) * 2 >= why.length ? most : '';
     const items = w.items.map(i => i.ex), reordered = entries.some(e => e.split) || entries.map(e => e.ex).join() !== items.filter(x => entries.some(e => e.ex === x)).join();
     const now = nx.date === d && !nx.doneToday, back = ph.gap >= S.comebackDays1, free = !now && !ui.pick && total > 0 && !back; // free: nothing to do today, and the page says so
-    const day = E.daysBetween(d, nx.date) === 1 ? 'tomorrow' : fmtDay(nx.date), when = free ? `Next: ${esc(w.name)}, ${day}${nx.moved ? ', moved by you' : ''}.` : now ? nx.backup && !back ? 'A good backup day. The short version is fine too.' : 'Planned for today' : `Planned for ${day}${nx.moved ? ', moved by you' : ''}`;
+    const day = E.daysBetween(d, nx.date) === 1 ? 'tomorrow' : fmtDay(nx.date), when = free ? `Next: ${esc(w.name)}, ${day}${nx.moved ? ', moved by you' : ''}.` : now ? nx.backup && !back ? `A good backup day.${E.isEasyWeek(all, d, S) ? '' : ' The short version is fine too.'}` : 'Planned for today' : `Planned for ${day}${nx.moved ? ', moved by you' : ''}`;
     const go = (mode, cls, text) => `<button class="${cls}" data-act="start" data-mode="${mode}" data-key="${esc(key)}">${text}</button>`, full = E.minutes(entries, 'full', S);
     return `${top}
     ${hello(all, d, nx, ph, st, S)}<div class="sheet-card"><h1>${free ? nx.doneToday ? 'Done for today' : 'Rest day' : esc(w.name)}</h1><p class="soft">${when}</p>
-    ${free && nx.doneToday ? go('full', 'plain', 'Start it already') : `<div class="go">${free ? go('full', 'second', `Do it today, about ${full} min`) : go('full', 'big', `${U.icon('play')}Start, about ${full} min`)}
+    ${free && nx.doneToday ? go('full', 'plain', 'Do it today anyway') : `<div class="go">${free ? go('full', 'second', `Do it today, about ${full} min`) : go('full', 'big', `${U.icon('play')}Start, about ${full} min`)}
     <div class="pair">${go('short', 'second', `Short, ${E.minutes(short, 'short', S)} min`)}${go('mid', 'second', `Medium, ${E.minutes(mid, 'mid', S)} min`)}</div>
     ${key === nx.workout ? X.later(nx, d) : ''}</div>`}</div>${alertNote()}
     ${E.dow(d) === 5 && nx.date !== d ? X.saturday(nx, d) : ''}
-    <div class="section"><h2>${free ? 'Next time' : "What you'll do"}</h2>${shared ? `<p class="small soft">${times(shared) === why.length ? esc(shared) : `If nothing else is said: ${esc(shared[0].toLowerCase() + shared.slice(1))}`}</p>` : ''}<ul class="lifts pics">${entries.map(e => `<li><button data-act="show" data-ex="${esc(e.ex)}">${LIB[e.ex] ? Figure.thumb(e.ex) : ''}<span><b>${esc(info(e.ex).name)}</b><span class="num">${esc(targetText(e.target))}</span>${e.target.reason === shared ? '' : `<span class="small soft">${esc(e.target.reason)}</span>`}</span>${U.icon('next', 'end')}</button></li>`).join('')}</ul>
+    <div class="section"><h2>${free ? 'Next time' : "What you'll do"}</h2>${shared ? `<p class="small soft">${times(shared) === why.length ? esc(shared) : `Mostly: ${esc(shared[0].toLowerCase() + shared.slice(1))}`}</p>` : ''}<ul class="lifts pics">${entries.map(e => `<li><button data-act="show" data-ex="${esc(e.ex)}">${LIB[e.ex] ? Figure.thumb(e.ex) : ''}<span><b>${esc(info(e.ex).name)}</b><span class="num">${esc(targetText(e.target))}</span>${e.target.reason === shared ? '' : `<span class="small soft">${esc(e.target.reason)}</span>`}</span>${U.icon('next', 'end')}</button></li>`).join('')}</ul>
     ${reordered ? '<p class="small soft">Order changed so you adjust the dumbbells less. <button class="link tall" data-act="my-order">Use my order</button></p>' : ''}${X.stillTip(d)}</div>
     <div class="list section">${other.map(k => U.go(`Do ${esc(plan().workouts[k].name)} instead`, `data-act="pick" data-key="${esc(k)}"`, 'swap')).join('')}${U.go('Log a run', 'data-act="run"', 'run')}</div>
     ${weekCard(all, d, st, S)}`;
@@ -133,9 +133,9 @@
   }
   function weekCard(all, d, st, S) {
     const mon = E.weekStart(d), now = weekText(all, mon, S), last = !now && weekText(all, E.addDays(mon, -7), S), month = X.monthTip(d);
-    if (!now && !last) return month;
+    if (!now && !last) return month && `<div class="section">${month}</div>`;
     return `<div class="section"><h2>${last ? 'Last week' : 'This week'}</h2>${now || last}
-      <p class="small soft">A week counts with ${S.sessionsPerWeek} sessions, short ones included. ${X.spareLine(st)}${st.best > st.now && st.best > 1 ? `Best streak: ${st.best} weeks.` : ''}</p>${month}</div>`;
+      ${(t => t && `<p class="small soft">${t}</p>`)([st.now < 2 && `A week counts with ${S.sessionsPerWeek} sessions, short ones included.`, X.spareLine(st), st.best > st.now && st.best > 1 && `Best streak: ${st.best} weeks.`].filter(Boolean).join(' '))}${month}</div>`;
   }
 
   // ---- workout ----
@@ -278,8 +278,8 @@
       <p>${goal ? goal.text : past ? 'Weeks 3 and 4 are behind you. That was the hard part.' : ok ? s.mode === 'short' ? 'Short sessions count in full.' : 'Another dumbbell on the rack.' : `${nSets(E.setCount(s))} saved in your history. A session counts towards 16 from ${S.minSetsToCount} sets.`}</p>
       ${ok ? U.stats([[mins, `minute${mins === 1 ? '' : 's'}`], [E.setCount(s), 'sets'], recs.length && [recs.length, `record${recs.length === 1 ? '' : 's'}`]]) : ''}
       ${recs.length ? `<div class="section"><h2>New records</h2><ul class="lifts slim records">${recs.map(r => `<li>${U.icon('star')}<p class="row"><b>${esc(info(r.ex).name)}</b><span class="num">${amount(r)}</span></p>${r.kind === 'weight' ? '<p class="small soft">Heaviest weight so far</p>' : ''}</li>`).join('')}</ul></div>` : ''}
-      <div class="section"><h2>Next</h2><div class="note dayline"><p>${esc(plan().workouts[nx.workout].name)}, ${nx.date === today() ? 'today' : fmtDay(nx.date)}</p>${U.day(nx.date)}<button class="mini" data-act="later" data-key="${esc(nx.workout)}" aria-label="Pick another day">Move</button></div></div>
-      <div class="go"><button class="big" data-act="tab" data-tab="today">Done</button></div>`;
+      <div class="section"><h2>Next</h2><div class="note dayline"><p>${esc(plan().workouts[nx.workout].name)}, ${nx.date === today() ? 'today' : `${fmtDay(nx.date, { weekday: 'long' })}<span class="vh"> ${fmtDay(nx.date, { day: 'numeric', month: 'long' })}</span>`}</p>${U.day(nx.date)}<button class="mini" data-act="later" data-key="${esc(nx.workout)}" aria-label="Pick another day">Move</button></div></div>
+      <div class="go stay"><button class="big" data-act="tab" data-tab="today">Done</button></div>`;
   }
 
   // ---- plan ----
