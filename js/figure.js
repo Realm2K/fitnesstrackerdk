@@ -31,6 +31,8 @@ const Figure = (() => {
     const el = document.querySelector('[data-live],[data-map]'); if (!el) { shown = what = ''; return; }
     if (!has()) return;
     if (!canvas) start();
+    // The phone can take the 3D away while the app is closed, and not always say so
+    if (view && !off && view.r.getContext().isContextLost()) { off = true; lost++; }
     if (off || !view) return pictures(el, now);
     if (back) { back = false; view.checkShadows(); canvas.dataset.size = ''; }
     const box = el.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight || !box.width) return;
@@ -46,6 +48,12 @@ const Figure = (() => {
     shown = key; el.classList.add('on');
   }
   if (typeof document !== 'undefined') {
+    // Back in the app: draw again, and if the 3D was taken away and never given back, start it anew
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      shown = ''; if (!view || !off || !view.r.getContext().isContextLost()) return;
+      const old = canvas; setTimeout(() => { if (canvas !== old || !off || !view.r.getContext().isContextLost()) return; old.remove(); canvas = view = null; off = back = false; shown = setUp = colors = ''; }, 1000);
+    });
     let at = null; const place = e => e.target.closest && e.target.closest('.turn');
     addEventListener('pointerdown', e => { if (place(e)) at = e.clientX; });
     addEventListener('pointermove', e => { if (at === null) return; turn = Math.round((turn + (e.clientX - at) * .6) * 10) / 10; at = e.clientX; });
