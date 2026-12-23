@@ -25,25 +25,28 @@ const Stage3D = (() => {
     float l = p.x / .025, lip = (1. - smoothstep(.6, 1., l * l + pow((p.y - 1.5715) / .0085, 2.)));
     diffuseColor.rgb = mix(mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.95, .74, .70), lip * .8), vec3(.085, .045, .026), brow * .75); }`;
   const shadow = o => { o.traverse(x => { x.castShadow = x.receiveShadow = true; }); return o; };
+  // Dumbbells and benches are built once and used again: a new shape for every exercise would stay in the phone's memory
+  const kept = {}, once = (name, build) => (kept[name] = kept[name] || build()).clone();
   // Adjustable dumbbell, 34 cm long, handle along x
-  function dumbbell() {
+  const dumbbell = () => once('dumbbell', () => {
     const g = new T.Group(), cyl = (r, l, x, m, seg = 28) => { const c = new T.Mesh(new T.CylinderGeometry(r, r, l, seg), m); c.rotation.z = Math.PI / 2; c.position.x = x; g.add(c); };
     cyl(.0145, .34, 0, chrome);
     for (const s of [-1, 1]) { cyl(.022, .012, s * .066, chrome); cyl(.078, .026, s * .087, iron, 40); cyl(.078, .026, s * .115, iron, 40); cyl(.058, .02, s * .139, iron, 36); cyl(.026, .016, s * .158, chrome, 6); }
     return shadow(g);
-  }
+  });
   const box = (w, h, d, m, r = .02) => { const s = new T.Shape(), x = w / 2 - r, y = d / 2 - r; s.absarc(x, y, r, 0, Math.PI / 2); s.absarc(-x, y, r, Math.PI / 2, Math.PI); s.absarc(-x, -y, r, Math.PI, 1.5 * Math.PI); s.absarc(x, -y, r, 1.5 * Math.PI, 2 * Math.PI); const b = Math.min(.012, h / 3), g = new T.ExtrudeGeometry(s, { depth: h - 2 * b, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, -(h - 2 * b) / 2); g.rotateX(Math.PI / 2); return new T.Mesh(g, m); };
   /* bench: { at: [x, z] of the hinge between seat and back, turn, angle of the back (0 = flat), seat: tilt } The back runs towards -z. */
   const TOP = .44;
-  function bench(b) {
+  const benchAt = angle => once('bench ' + angle, () => {
     const g = new T.Group(), leg = (z, w) => { const f = box(w, .04, .06, frame, .012); f.position.set(0, .02, z); g.add(f); };
     const seat = box(.28, .06, .3, pad, .04); seat.position.set(0, TOP - .03, .16); g.add(seat);
-    const back = new T.Group(), bp = box(.28, .06, .8, pad, .04); bp.position.set(0, -.03, -.405); back.add(bp); back.position.set(0, TOP, 0); back.rotation.x = T.MathUtils.degToRad(b.angle || 0); g.add(back);
+    const back = new T.Group(), bp = box(.28, .06, .8, pad, .04); bp.position.set(0, -.03, -.405); back.add(bp); back.position.set(0, TOP, 0); back.rotation.x = T.MathUtils.degToRad(angle); g.add(back);
     const post = (z0, y0, z1, y1, w = .05) => { const l = Math.hypot(z1 - z0, y1 - y0), m = box(w, .04, l, frame, .01); m.position.set(0, (y0 + y1) / 2, (z0 + z1) / 2); m.rotation.x = -Math.atan2(y1 - y0, z1 - z0); g.add(m); };
     leg(.3, .4); leg(-.72, .5); post(-.74, .045, .3, .045, .06); post(.24, .05, .2, TOP - .07); post(-.05, .05, -.02, TOP - .07);
-    const a = T.MathUtils.degToRad(b.angle || 0), rz = -.5 * Math.cos(a) - .055 * Math.sin(a), ry = TOP + .5 * Math.sin(a) - .055 * Math.cos(a); post(-.6, .05, rz, ry);
-    g.position.set(b.at[0], 0, b.at[1]); g.rotation.y = T.MathUtils.degToRad(b.turn || 0); return shadow(g);
-  }
+    const a = T.MathUtils.degToRad(angle), rz = -.5 * Math.cos(a) - .055 * Math.sin(a), ry = TOP + .5 * Math.sin(a) - .055 * Math.cos(a); post(-.6, .05, rz, ry);
+    return shadow(g);
+  });
+  const bench = b => { const g = benchAt(b.angle || 0); g.position.set(b.at[0], 0, b.at[1]); g.rotation.y = T.MathUtils.degToRad(b.turn || 0); return g; };
   class View {
     constructor(canvas, keep = false) {
       this.r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: keep }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFShadowMap;
