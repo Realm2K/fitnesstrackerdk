@@ -79,6 +79,14 @@ const Engine = (() => {
   // Reps to expect after a jump, from the usual strength estimate, kept between 6 and 10.
   const afterJump = (kg, reps, next, S) => Math.max(S.afterJumpReps, Math.min(10, Math.floor(30 * (kg * (1 + reps / 30) / next - 1) + 1e-6)));
 
+  // Out of dumbbells: first slower, then a pause where the exercise is hardest, then a harder exercise
+  const SLOW = 'Take 3 seconds to lower each rep.', TOPHOLD = ['back', 'side', 'rear', 'biceps', 'calves'], isHold = ex => ex !== 'db-pullover' && (TOPHOLD.includes((LIBRARY[ex] || {}).group) || ['db-hip-thrust', 'glute-bridge', 'triceps-kickback'].includes(ex));
+  function harderTip(ex, tip) {
+    if (!tip) return SLOW;
+    const then = (D.EXERCISES[ex] || {}).then;
+    return tip === SLOW || !then ? `${isHold(ex) ? 'Hold 2 seconds at the top' : 'Pause 2 seconds at the bottom'} and keep the slow lowering.` : `Time to swap to ${D.EXERCISES[then].name.toLowerCase()}, which is harder.`;
+  }
+
   // First weight for an exercise you haven't done: if you are clearly stronger or weaker than the standard guess on an
   // exercise for the same muscles, the guess moves along, and stays on the careful side.
   function firstGuess(ex, all, today, S) {
@@ -133,9 +141,7 @@ const Engine = (() => {
     const rest = rested(ex, all, last);
     if (bad && t.kind !== 'start' && !(before && wasBad(before) && t.kind !== 'down')) return out('repeat', t.sets || did.map(r => ({ reps: r, min: least(r, S) })), again(last, rest), keep);
     if (bad) return out('down', did.map(r => { const x = Math.max(3, r - 2); return { reps: Math.max(1, Math.min(r, x)), min: Math.max(1, x - 2) }; }), t.kind === 'start' ? 'The first guess was a lot, so 2 fewer reps per set.' : `${twice(last, before, rest)}, so 2 fewer reps per set.`, keep);
-    if (did.length >= 2 && did.every(r => r >= S.ceilBody)) return t.tip
-      ? out('reps', did.map(r => ({ reps: r, min: S.floorReps })), 'You have outgrown this one. Try the harder version on its page.', keep)
-      : out('harder', did.map(() => ({ reps: 10, min: S.afterJumpReps })), `You reached ${S.ceilBody} reps on every set, so make each rep harder.`, { tip: 'Take 3 seconds to lower each rep.' });
+    if (did.length >= 2 && did.every(r => r >= S.ceilBody)) return out('harder', did.map(() => ({ reps: 10, min: S.afterJumpReps })), `You reached ${S.ceilBody} reps on every set, so ${/swap/.test(harderTip(ex, t.tip)) ? 'you are ready for more' : 'make each rep harder'}.`, { tip: harderTip(ex, t.tip) });
     const add = last.rating === 'easy' ? S.addRepsEasy : S.addReps;
     return out('reps', did.map(r => ({ reps: Math.max(r, Math.min(S.ceilBody, r + add)), min: least(r, S) })), last.rating === 'easy' ? `It felt easy, so ${add} more reps per set.` : `${add} more rep${add > 1 ? 's' : ''} than ${rest ? 'before the easier week' : 'last time'}.`, keep);
   }
@@ -217,8 +223,8 @@ const Engine = (() => {
     const full = s => s.reps >= ceil(s.kg, S);
     if (did.length >= 2) {
       if (lo === hi && did.every(full)) {
-        if (lo >= TOP) return out('harder', did.map(s => ({ kg: s.kg, reps: S.floorReps, min: S.afterJumpReps })), `You have outgrown ${TOP} kg for this one, so make each rep harder.`,
-          { tip: t.tip ? 'Pause 2 seconds at the bottom and keep the slow lowering, or try a one-sided version.' : 'Take 3 seconds to lower each rep.' });
+        if (lo >= TOP) return out('harder', did.map(s => ({ kg: s.kg, reps: S.floorReps, min: S.afterJumpReps })), `You have outgrown ${TOP} kg for this one${/swap/.test(harderTip(ex, t.tip)) ? ', even the hard way' : ', so make each rep harder'}.`,
+          { tip: harderTip(ex, t.tip) });
         const jumpSet = s => ({ kg: up(s.kg), reps: afterJump(s.kg, s.reps, up(s.kg), S), min: S.afterJumpReps });
         if (lo >= 16) return out('up', did.map(jumpSet), `You reached ${ceil(lo, S)} reps on every set. All sets go up to ${up(lo)} kg; ${S.afterJumpReps} good reps is fine.`);
         return out('up', did.map((s, i) => i === 0 ? jumpSet(s) : { ...s, min: S.floorReps }), `You reached ${ceil(lo, S)} reps on every set. First set goes up to ${up(lo)} kg; ${S.afterJumpReps} good reps is fine.`);

@@ -195,6 +195,13 @@ test('easier week: after "Not now" a steady trainee is not asked every two weeks
   const h = [], asked = []; let no; for (let i = 0; i < 40; i++) for (const d of [0, 3]) { const day = E.addDays('2027-01-04', i * 7 + d); if (E.easierWeek(h, day, S, no)) { asked.push(day); no = day; } h.push(ses(day, [en(G, 14, [8 + i % 3, 9, 9])])); }
   A.ok(asked.length >= 3 && asked.length <= 4, asked.join());
 });
+
+test('outgrown: slower, then a pause where it is hard, then a named harder exercise, and always a next step', () => {
+  const tips = ex => { const h = [], out = []; let d = '2027-01-04'; for (let i = 0; i < 30; i++) { const t = E.suggest(ex, h, d, 3, S), kg = E.isBody(ex) ? 0 : 32; if (t.kind === 'harder') out.push(t.tip); h.push(ses(d, [en(ex, kg, E.isBody(ex) ? [20, 20, 20] : [12, 12, 12], { target: t })])); d = E.addDays(d, 7); } return [...new Set(out)]; };
+  A.deepEqual(tips(G), ['Take 3 seconds to lower each rep.', 'Pause 2 seconds at the bottom and keep the slow lowering.', 'Time to swap to dumbbell squat, which is harder.']);
+  A.match(tips('one-arm-row')[1], /^Hold 2 seconds at the top/); A.match(tips('push-up')[2], /dumbbell bench press/);
+  for (const [k, x] of Object.entries(EXERCISES)) { A.ok(!x.then || (EXERCISES[x.then] && x.then !== k), k); A.ok(tips(k).length >= 2, k); }
+});
 // ---- swapping and pain ----
 const { LIB, GROUPS } = require('../js/library.js');
 test('library is complete', () => { A.deepEqual(Object.keys(LIB).sort(), Object.keys(EXERCISES).sort()); for (const [k, l] of Object.entries(LIB)) { A.ok(GROUPS[l.group], k); A.ok(l.cues.length >= 3 && l.cues.length <= 4 && l.mistakes.length >= 2 && l.setup && l.easier && l.harder && l.main.length && l.why, k); A.ok(LADDER.includes(EXERCISES[k].start), k); } });
