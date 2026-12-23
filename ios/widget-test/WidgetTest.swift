@@ -12,7 +12,8 @@ final class WidgetTest: XCTestCase {
     }
     func press(_ names: [String]) {
         for _ in 0..<20 {
-            for x in names { let b = home.buttons[x].firstMatch; if b.exists && !b.frame.isEmpty { return b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } }
+            // Its place is read once and then tapped: some of these buttons are gone the moment the finger lands
+            for x in names { if let f = try? home.buttons[x].firstMatch.snapshot().frame, !f.isEmpty { return home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap() } }
             sleep(1)
         }
         note("no-" + names[0]); XCTFail("no button \(names)")
