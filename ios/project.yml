@@ -36,7 +36,7 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
           UISceneConfigurations: { UIWindowSceneSessionRoleApplication: [{ UISceneConfigurationName: Main, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate }] }
-        UILaunchScreen: { UIColorName: Cream }
+        UILaunchScreen: { UIColorName: Cream, UIImageName: LaunchLogo }
         UIRequiresFullScreen: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Light
