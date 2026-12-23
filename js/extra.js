@@ -2,22 +2,22 @@
 // the month page, exercises that stand still, and a workout you forgot to log. The rules are in engine.js.
 // Saved: meta/notes { ex: { text, at } }, meta/seen { month, stuck: { ex: day } }.
 const Extra = h => {
-  const { E, ui, esc, info, today, settings, sessions, plan, pain, upNext, moves, fmtDay, amount, planUse, toast, render, sheet, open, start } = h, U = UI;
+  const { E, ui, esc, info, low, today, settings, sessions, plan, pain, upNext, moves, fmtDay, amount, planUse, toast, render, sheet, open, start } = h, U = UI;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const monthName = (m, year) => fmtDay(m + '-15', { month: 'long', ...(year ? { year: 'numeric' } : {}) });
   const seen = () => Store.get('meta/seen') || {}, note = ex => { const n = (Store.get('meta/notes') || {})[ex]; return n && typeof n.text === 'string' ? n.text : ''; };
   const hadMonth = m => sessions().some(s => E.month(s.date) === m && s.status === 'done' && !s.deletedAt && (s.type === 'run' || E.setCount(s)));
 
   // ---- the 16 and the streak ----
-  // For the rack: which of the 16 dumbbells are filled in this round
-  const filled = total => { const S = settings(); return Math.floor(E.round(total, S).done / S.goalSessions * 16); };
+  // For the rack: 16 dumbbells for each round. The full rounds before this one stay on the rack.
+  const filled = total => { const S = settings(), r = E.round(total, S); return (r.n - 1) * 16 + Math.floor(r.done / S.goalSessions * 16); };
   const countLine = total => { const S = settings(), r = E.round(total, S); return `${r.n > 1 ? `Round ${r.n}: ` : ''}${r.done} of ${S.goalSessions}${r.n > 1 ? '' : ' sessions'}`; };
   const spareLine = st => st.now && st.spare ? `You have ${plural(st.spare, 'week')} off saved, so a quiet week won't end it. ` : '';
   // The last set of a round of 16
   function goalText(total) {
     const S = settings(), r = E.round(total, S); if (!total || !r.full) return null;
     const first = E.counted(sessions(), S)[(r.n - 1) * S.goalSessions], w = first ? Math.floor(E.daysBetween(E.weekStart(first.date), today()) / 7) + 1 : 0;
-    return { title: `${total} sessions. You did it.`, text: `${r.n === 1 ? 'That was the goal you set at the start' : `That was round ${r.n}`}${w && w <= S.goalWeeks ? `, and it took you ${plural(w, 'week')}` : ''}. The next session starts round ${r.n + 1}. Everything you did stays in your history.` };
+    return { title: `${total} sessions. You did it.`, text: `${r.n === 1 ? 'That was the goal you set at the start' : `That was round ${r.n}`}${w && w <= S.goalWeeks ? `, and it took you ${plural(w, 'week')}` : ''}. The next session starts round ${r.n + 1}, in a new colour. Everything you did stays in your history.` };
   }
 
   // One line at the top of Today, when nothing more important is there
@@ -25,11 +25,12 @@ const Extra = h => {
     if (st.now && !st.thisWeek && st.saved.includes(E.addDays(E.weekStart(d), -7))) return `<p class="note"><b>Your ${st.now}-week streak goes on.</b> Last week used a week off you had saved.</p>`;
     return '';
   }
-  function tip(d) {
+  // Further down on Today: last month, in the first week of a new one until you have seen it, and an exercise that stands still
+  function monthTip(d) {
     const last = E.addMonths(E.month(d), -1);
-    if (+d.slice(8) <= 7 && seen().month !== last && hadMonth(last)) return `<div class="note"><p><b>${monthName(last)} is done.</b> See what you did and what got stronger.</p><button class="second gap" data-act="month" data-m="${last}">Look at ${monthName(last)}</button></div>`;
-    const ex = still(d)[0]; return ex ? stillNote(ex) : '';
+    return +d.slice(8) <= 7 && seen().month !== last && hadMonth(last) ? `<div class="list">${U.go(`Look back at ${monthName(last)}`, `data-act="month" data-m="${last}"`, 'plan')}</div>` : '';
   }
+  const stillTip = d => { const ex = still(d)[0]; return ex ? stillNote(ex) : ''; };
 
   // ---- another day ----
   const later = (nx, d) => nx.date === d && !nx.doneToday ? `<button class="plain" data-act="later" data-key="${esc(nx.workout)}">Not today?</button>` : '';
@@ -49,7 +50,7 @@ const Extra = h => {
   // ---- while training ----
   const noteLine = ex => note(ex) ? `<button class="own" data-act="note" data-ex="${esc(ex)}" aria-label="Your note: ${esc(note(ex))}. Edit">${esc(note(ex))}</button>` : '';
   const noteAdd = ex => note(ex) ? '' : `<button class="plain" data-act="note" data-ex="${esc(ex)}">Add your own note</button>`;
-  const noteSheet = k => `<h2>Your note for ${esc(info(k.ex).name.toLowerCase())}</h2><p class="soft">Shown every time you do it. For example your bench setting.</p><textarea id="note" maxlength="140" aria-label="Your note">${esc(note(k.ex))}</textarea><button class="big" data-act="note-save" data-ex="${esc(k.ex)}">Save</button>`;
+  const noteSheet = k => `<h2>Your note for ${esc(low(k.ex))}</h2><p class="soft">Shown every time you do it. For example your bench setting.</p><textarea id="note" maxlength="140" aria-label="Your note">${esc(note(k.ex))}</textarea><button class="big" data-act="note-save" data-ex="${esc(k.ex)}">Save</button>`;
   function warmLine(s, cur) {
     const w = cur.set ? null : E.warmup(s.entries, cur.e, LIB, settings(), s.mode); if (!w) return '';
     return `<p class="small light"><b>Light set first:</b> ${w.reps} easy reps with ${w.kg} kg${w.ready ? ', which is on your dumbbells now' : ''}. Don't log it.</p>`;
@@ -77,7 +78,7 @@ const Extra = h => {
       <div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(t => `<b>${t}</b>`).join('')}<b></b>${x.weeks.map(w => w.days.map(cell).join('') + (w.full ? '<i class="full" role="img" aria-label="Full week">✓</i>' : '<i></i>')).join('')}</div>
       <p class="small soft">Blue is a workout${x.runs ? ', the outline is a run' : ''}. ✓ is a week with ${S.sessionsPerWeek} sessions.</p>
       ${x.sessions ? U.stats([[x.sessions, `session${x.sessions > 1 ? 's' : ''}`], [x.sets, 'sets'], x.minutes && (x.minutes < 90 ? [x.minutes, 'minutes'] : [Math.round(x.minutes / 6) / 10, 'hours'])]) : ''}
-      ${x.sets || x.runs ? `<p>${x.kg ? `You lifted <b>${Math.round(x.kg).toLocaleString('en-GB')} kg</b> in total. ` : ''}${x.runs ? `${plural(x.runs, 'run')}, ${x.km} km. ` : ''}${against.length ? `That is ${against.slice(0, 2).join(' and ')} more than in ${name}.` : ''}</p>` : '<p class="soft">Nothing here yet.</p>'}
+      ${x.sets || x.runs ? `<p>${x.kg ? `You lifted <b>${Math.round(x.kg).toLocaleString('en-GB')} kg</b> in total. ` : ''}${x.runs ? `${plural(x.runs, 'run')}, ${x.km} km. ` : ''}${against.length ? `${against.slice(0, 2).join(' and ')} more than in ${name}.` : ''}</p>` : '<p class="soft">Nothing here yet.</p>'}
       ${x.better.length ? `<div class="section"><h2>What got stronger</h2><ul class="lifts">${x.better.slice(0, 6).map(b => `<li><p class="row"><b>${esc(info(b.ex).name)}</b><span class="num">${amount(b.to)}</span></p><p class="small soft">Up from ${amount(b.from)}</p></li>`).join('')}</ul></div>` : ''}
       ${m === now && g.n >= 2 && g.pct >= 1 ? `<div class="section"><h2>Since you started</h2><p><b>About ${g.pct}% stronger</b>, on average over ${g.n} exercises.</p><p class="small soft">An estimate from weight and reps together, for exercises you did at least 3 times.</p></div>` : ''}
       ${m === now ? still(d).map(stillNote).join('') : ''}
@@ -89,7 +90,7 @@ const Extra = h => {
     const d = today(), done = new Set(E.doneSessions(sessions()).map(s => s.date)), days = Array.from({ length: 14 }, (_, i) => E.addDays(d, -i)).filter(x => !done.has(x));
     return `<h2>Add a workout you forgot</h2><div class="opts">${plan().order.map(o => `<button data-act="forgot-key" data-key="${esc(o)}" aria-pressed="${o === k.key}">${esc(plan().workouts[o].name)}</button>`).join('')}</div><p class="soft">Which day? The sets are filled in from your plan, and you correct them on the next page.</p><div class="stack">${days.map((x, i) => `<button class="second" data-act="forgot-day" data-day="${x}">${i === 0 && x === d ? 'Today' : fmtDay(x)}</button>`).join('')}</div>`;
   }
-  const forgotRow = () => `<div class="list">${U.go('Add a workout you forgot', 'data-act="forgot"', 'plus')}</div>`;
+  const forgotRow = () => U.go('Add a workout you forgot', 'data-act="forgot"', 'plus');
   const monthRow = () => U.go('Your month', 'data-act="month"', 'plan', 'Training days, totals and what got stronger');
   const laterNote = s => s.later ? '<p class="note">Added afterwards, with the numbers from your plan. Correct the sets that were different.</p>' : '';
 
@@ -105,5 +106,5 @@ const Extra = h => {
     'forgot-key': d => sheet({ ...ui.sheet, key: d.key }),
     'forgot-day': d => { const key = ui.sheet.key, id = d.day + '-' + Math.random().toString(36).slice(2, 9); ui.sheet = null; Store.put('sessions/' + id, E.forgotten(key, d.day, id, sessions(), plan(), settings(), pain())); open(id); },
   };
-  return { saturday, forgotRow, monthRow, filled, countLine, spareLine, goalText, hello, tip, later, noteLine, noteAdd, warmLine, logged, viewMonth, laterNote, acts, sheets: { later: laterSheet, note: noteSheet, forgot: forgotSheet } };
+  return { saturday, forgotRow, monthRow, filled, countLine, spareLine, goalText, hello, monthTip, stillTip, later, noteLine, noteAdd, warmLine, logged, viewMonth, laterNote, acts, sheets: { later: laterSheet, note: noteSheet, forgot: forgotSheet } };
 };

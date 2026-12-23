@@ -33,8 +33,7 @@
   const amount = x => x.kg ? `${x.kg} kg × ${x.reps}` : `${x.reps} reps`;
   const setsText = sets => {
     if (sets.every(s => !s.kg)) return sets.map(s => s.reps).join(', ') + ' reps';
-    const kgs = [...new Set(sets.map(s => s.kg))];
-    return kgs.length === 1 ? `${kgs[0]} kg × ${sets.map(s => s.reps).join(', ')}` : sets.map(s => `${s.kg} × ${s.reps}`).join(', ');
+    return sets.map((s, i) => i && s.kg === sets[i - 1].kg ? s.reps : `${s.kg} kg × ${s.reps}`).join(', ');
   };
   const targetText = t => {
     const same = t.sets.every(s => s.kg === t.sets[0].kg && s.reps === t.sets[0].reps);
@@ -60,7 +59,7 @@
   const letSleep = () => { Phone.call('awake', { on: false }); if (lock) lock.release().catch(() => {}); lock = null; };
 
   // ---- extra screens and lines, in extra.js ----
-  const X = Extra({ E, ui, esc, info, today, settings, sessions, plan, pain, upNext, moves, fmtDay, amount, toast,
+  const X = Extra({ E, ui, esc, info, low, today, settings, sessions, plan, pain, upNext, moves, fmtDay, amount, toast,
     planUse: ex => planUse(ex), render: () => render(), sheet: s => sheet(s), open: id => ACT.open({ id }), start: (key, mode, own) => start(key, mode, own) });
 
   // ---- pictures ----
@@ -84,51 +83,59 @@
   }
   function alertNote() {
     const n = [];
-    if (Phone.on && !sessions().length) n.push('<div class="note"><p><b>Used the web version before?</b> Export a backup there, then bring it in here.</p><button class="plain" data-act="import">Import a backup</button></div>');
-    if (Phone.on && Phone.alerts === 'undecided') n.push('<div class="note"><p><b>Allow alerts</b> to hear that rest is over with the phone locked, and to get a reminder on training days.</p><button class="second" data-act="alerts" style="margin-top:10px">Allow alerts</button></div>');
-    return n.join('');
+    if (Phone.on && !sessions().length) n.push(U.go('Import a backup', 'data-act="import"', 'undo', 'If you used the web version before'));
+    if (Phone.on && Phone.alerts === 'undecided') n.push(U.go('Allow alerts', 'data-act="alerts"', 'bell', 'When rest is over, and on training days'));
+    return n.length ? `<div class="list gap">${n.join('')}</div>` : '';
+  }
+  // At most one line above the start button, and only about today. Everything else waits further down.
+  function hello(all, d, nx, ph, st, S) {
+    if (ph.gap >= S.comebackDays1) return `<p class="note"><b>Good to see you.</b> Your history is all here. Today is lighter on purpose, so just enjoy getting going again.</p>`;
+    if (E.easyOn(d, S)) return `<div class="note"><p><b>Easier week until ${fmtDay(E.addDays(S.easyFrom, 6), { weekday: 'long' })}.</b> It counts in full.</p><button class="plain" data-act="easier-end">Back to normal now</button></div>`;
+    const x = !nx.doneToday && E.easierWeek(all, d, S, easier().no);
+    if (x) return `<div class="note"><p><b>${esc(x.reason)}</b> ${x.kind === 'drop' ? 'That often means you need rest.' : 'A lighter one now helps you keep going.'} Easier week? Same weights, 2 sets, 3 fewer reps.</p><div class="pair" style="margin-top:10px"><button class="second" data-act="easier-yes">Easier week</button><button class="second" data-act="easier-no">Not now</button></div></div>`;
+    if (X.hello(st, d)) return X.hello(st, d);
+    if (nx.date !== d || nx.doneToday) return '';
+    if (E.isEasyWeek(all, d, S)) return `<p class="note"><b>Week ${ph.week} is short on purpose.</b> Fewer sets at the end, and the short version counts just as much.</p>`;
+    if (ph.week === S.easyWeekTo + 1 && !st.thisWeek) return `<p class="note"><b>You got past week ${S.easyWeekTo}.</b> That was the hard part.</p>`;
+    return '';
   }
   function viewToday() {
     const S = settings(), all = sessions(), d = today(), act = active(), nx = upNext(d), st = E.streak(all, d, S), ph = E.phase(all, d, S), total = E.counted(all, S).length;
+    const top = `${hero(total, st, S)}\n    <div class="stack">${saveNote()}${act ? `<div class="sheet-card"><h1>${esc(wname(act))}</h1><p class="soft">Still open, ${nSets(E.setCount(act))} saved.</p><div class="go"><button class="big" data-act="resume">${U.icon('play')}Continue workout</button><button class="second" data-act="ask-finish">Finish or cancel it</button></div></div>` : ''}</div>`;
+    if (act) return top + weekCard(all, d, st, S);
     const key = ui.pick || nx.workout, other = plan().order.filter(k => k !== key), w = plan().workouts[key];
     const entries = E.build(key, 'full', all, d, plan(), S, pain()), mid = E.build(key, 'mid', all, d, plan(), S, pain()), short = E.build(key, 'short', all, d, plan(), S, pain());
-    const one = entries.every(e => e.target.reason === entries[0].target.reason) ? entries[0].target.reason : '';
+    // A reason that several exercises share is said once, above the list
+    const why = entries.map(e => e.target.reason), times = t => why.filter(x => x === t).length, most = why.reduce((a, t) => times(t) > times(a) ? t : a), shared = times(most) > 1 && times(most) * 2 >= why.length ? most : '';
     const items = w.items.map(i => i.ex), reordered = entries.some(e => e.split) || entries.map(e => e.ex).join() !== items.filter(x => entries.some(e => e.ex === x)).join();
-    let hello = '';
-    if (ph.gap >= S.comebackDays1) hello = `<p class="note"><b>Good to see you.</b> Your history is all here. Today is lighter on purpose, so just enjoy getting going again.</p>`;
-    else if (E.easyOn(d, S)) hello = `<div class="note"><p><b>Easier week until ${fmtDay(E.addDays(S.easyFrom, 6), { weekday: 'long' })}.</b> Same weights, 2 sets, 3 fewer reps. It counts in full.</p><button class="plain" data-act="easier-end">Back to normal now</button></div>`;
-    else if (E.easierWeek(all, d, S, easier().no)) { const x = E.easierWeek(all, d, S, easier().no); hello = `<div class="note"><p><b>${esc(x.reason)}</b> ${x.kind === 'drop' ? 'That often means you need rest, not more effort.' : 'A lighter one now helps you keep going.'} Want an easier week? Same weights, 2 sets, 3 fewer reps.</p><div class="pair" style="margin-top:10px"><button class="second" data-act="easier-yes">Easier week</button><button class="second" data-act="easier-no">Not now</button></div></div>`; }
-    else if (X.hello(st, d)) hello = X.hello(st, d);
-    else if (E.isEasyWeek(all, d, S)) hello = `<p class="note"><b>Week ${ph.week} is short on purpose.</b> Fewer sets at the end, and the short version counts just as much.</p>`;
-    else if (ph.week === S.easyWeekTo + 1 && total) hello = `<p class="note"><b>You got past week ${S.easyWeekTo}.</b> That is where most people stop. Look at you.</p>`;
-    else if (nx.backup && total) hello = `<p class="note">${fmtDay(nx.date, { weekday: 'long' })} works as a backup day this week. The short version is fine too.</p>`;
-    else hello = X.tip(d);
-    const when = nx.doneToday ? `Done for today. Next up ${fmtDay(nx.date)}.` : nx.date === d ? 'Planned for today' : `Planned for ${fmtDay(nx.date)}${nx.moved ? ', moved by you' : ''}`;
-    return `${hero(total, st, S)}
-    <div class="stack">${saveNote()}${act ? `<div class="sheet-card"><h1>${esc(wname(act))}</h1><p class="soft">Still open, ${nSets(E.setCount(act))} saved.</p><div class="go"><button class="big" data-act="resume">${U.icon('play')}Continue workout</button><button class="second" data-act="ask-finish">Finish or cancel it</button></div></div>` : ''}</div>
-    ${act ? '' : `${hello}<div class="sheet-card"><h1>${esc(w.name)}</h1><p class="soft">${when}</p>
-    <div class="go"><button class="${nx.doneToday ? 'second' : 'big'}" data-act="start" data-mode="full" data-key="${esc(key)}">${U.icon('play')}Start, about ${E.minutes(entries, 'full', S)} min</button>
-    <div class="pair"><button class="second" data-act="start" data-mode="short" data-key="${esc(key)}">Short, ${E.minutes(short, 'short', S)} min</button><button class="second" data-act="start" data-mode="mid" data-key="${esc(key)}">Medium, ${E.minutes(mid, 'mid', S)} min</button></div>
-    ${key === nx.workout ? X.later(nx, d) : ''}</div></div>${alertNote()}
-    <div class="section"><h2>What you'll do</h2>${one ? `<p class="small soft">${esc(one)}</p>` : ''}<ul class="lifts pics">${entries.map(e => `<li><button data-act="show" data-ex="${esc(e.ex)}">${LIB[e.ex] ? Figure.thumb(e.ex) : ''}<span><b>${esc(info(e.ex).name)}</b><span class="num">${esc(targetText(e.target))}</span>${one ? '' : `<span class="small soft">${esc(e.target.reason)}</span>`}</span>${U.icon('next', 'end')}</button></li>`).join('')}</ul>
-    ${reordered ? '<p class="small soft">Order changed so you adjust the dumbbells less. <button class="link tall" data-act="my-order">Use my order</button></p>' : ''}</div>`}
-    ${act ? '' : `<div class="list section">${other.map(k => U.go(`Do ${esc(plan().workouts[k].name)} instead`, `data-act="pick" data-key="${esc(k)}"`, 'swap')).join('')}${U.go('Log a run', 'data-act="run"', 'run')}</div>`}
-    ${E.dow(d) === 5 && !act && nx.date !== d ? X.saturday(nx, d) : ''}
+    const now = nx.date === d && !nx.doneToday, back = ph.gap >= S.comebackDays1, free = !now && !ui.pick && total > 0 && !back; // free: nothing to do today, and the page says so
+    const day = E.daysBetween(d, nx.date) === 1 ? 'tomorrow' : fmtDay(nx.date), when = free ? `Next: ${esc(w.name)}, ${day}${nx.moved ? ', moved by you' : ''}.` : now ? nx.backup && !back ? 'A good backup day. The short version is fine too.' : 'Planned for today' : `Planned for ${day}${nx.moved ? ', moved by you' : ''}`;
+    const go = (mode, cls, text) => `<button class="${cls}" data-act="start" data-mode="${mode}" data-key="${esc(key)}">${text}</button>`, full = E.minutes(entries, 'full', S);
+    return `${top}
+    ${hello(all, d, nx, ph, st, S)}<div class="sheet-card"><h1>${free ? nx.doneToday ? 'Done for today' : 'Rest day' : esc(w.name)}</h1><p class="soft">${when}</p>
+    ${free && nx.doneToday ? go('full', 'plain', 'Start it already') : `<div class="go">${free ? go('full', 'second', `Do it today, about ${full} min`) : go('full', 'big', `${U.icon('play')}Start, about ${full} min`)}
+    <div class="pair">${go('short', 'second', `Short, ${E.minutes(short, 'short', S)} min`)}${go('mid', 'second', `Medium, ${E.minutes(mid, 'mid', S)} min`)}</div>
+    ${key === nx.workout ? X.later(nx, d) : ''}</div>`}</div>${alertNote()}
+    ${E.dow(d) === 5 && nx.date !== d ? X.saturday(nx, d) : ''}
+    <div class="section"><h2>${free ? 'Next time' : "What you'll do"}</h2>${shared ? `<p class="small soft">${times(shared) === why.length ? esc(shared) : `If nothing else is said: ${esc(shared[0].toLowerCase() + shared.slice(1))}`}</p>` : ''}<ul class="lifts pics">${entries.map(e => `<li><button data-act="show" data-ex="${esc(e.ex)}">${LIB[e.ex] ? Figure.thumb(e.ex) : ''}<span><b>${esc(info(e.ex).name)}</b><span class="num">${esc(targetText(e.target))}</span>${e.target.reason === shared ? '' : `<span class="small soft">${esc(e.target.reason)}</span>`}</span>${U.icon('next', 'end')}</button></li>`).join('')}</ul>
+    ${reordered ? '<p class="small soft">Order changed so you adjust the dumbbells less. <button class="link tall" data-act="my-order">Use my order</button></p>' : ''}${X.stillTip(d)}</div>
+    <div class="list section">${other.map(k => U.go(`Do ${esc(plan().workouts[k].name)} instead`, `data-act="pick" data-key="${esc(k)}"`, 'swap')).join('')}${U.go('Log a run', 'data-act="run"', 'run')}</div>
     ${weekCard(all, d, st, S)}`;
   }
 
-  const hero = (total, st, S, fresh) => `<div class="rack">${U.rack(X.filled(total), fresh)}<p class="rackline"><b>${X.countLine(total)}</b><span class="pill">${st.now ? `${st.now}-week streak` : `${st.thisWeek} of ${S.sessionsPerWeek} this week`}</span></p></div>`;
+  // Without a streak and before the first session of the week the line is a goal, never a zero
+  const hero = (total, st, S, fresh) => `<div class="rack">${U.rack(X.filled(total), fresh)}<p class="rackline"><b>${X.countLine(total)}</b><span class="pill">${st.now ? `${st.now}-week streak` : st.thisWeek ? `${st.thisWeek} of ${S.sessionsPerWeek} this week` : `Goal: ${S.sessionsPerWeek} a week`}</span></p></div>`;
 
-  // What you did, what improved, what is next. A week without training is simply not shown.
+  // What you did and what improved. What is next stands at the top of the page. A week without training is simply not shown.
   function weekText(all, monday, S) {
-    const x = E.week(all, monday, S); if (!x.sessions && !x.runs) return '';
-    return `${x.sessions ? U.stats([[x.sessions, `session${x.sessions > 1 ? 's' : ''}`], [x.sets, `set${x.sets === 1 ? '' : 's'}`], x.minutes && [x.minutes, 'minutes']]) : ''}${x.runs ? `<p>${x.runs} run${x.runs > 1 ? 's' : ''}, ${x.km} km.</p>` : ''}${x.better.length ? `<h3>What improved</h3><ul class="lifts">${x.better.slice(0, 5).map(b => `<li><p class="row"><b>${esc(info(b.ex).name)}</b><span class="num">${amount(b.to)}</span></p><p class="small soft">Up from ${amount(b.from)}</p></li>`).join('')}</ul>` : ''}`;
+    const x = E.week(all, monday, S), n = x.better.length; if (!x.sessions && !x.runs) return '';
+    return `${x.sessions ? U.stats([[x.sessions, `session${x.sessions > 1 ? 's' : ''}`], [x.sets, `set${x.sets === 1 ? '' : 's'}`], x.minutes && [x.minutes, 'minutes']]) : ''}${x.runs ? `<p>${x.runs} run${x.runs > 1 ? 's' : ''}, ${x.km} km.</p>` : ''}${n ? `<h3>What improved</h3><ul class="lifts slim">${x.better.slice(0, 3).map(b => `<li><p class="row"><b>${esc(info(b.ex).name)}</b><span class="num">${amount(b.to)}</span></p></li>`).join('')}</ul>${n > 3 ? `<p class="small soft">And ${n - 3} more.</p>` : ''}` : ''}`;
   }
   function weekCard(all, d, st, S) {
-    const mon = E.weekStart(d), now = weekText(all, mon, S), last = !now && weekText(all, E.addDays(mon, -7), S), nx = upNext(d);
-    if (!now && !last) return '';
-    return `<div class="section"><h2>${last ? 'Last week' : 'This week'}</h2>${now || last}<p class="note">Next: <b>${esc(plan().workouts[nx.workout].name)}</b>, ${nx.date === d ? 'today' : fmtDay(nx.date)}.</p>
-      <p class="small soft">${st.now ? `Streak: ${st.now} week${st.now > 1 ? 's' : ''}. ` : ''}${st.best > st.now ? `Best: ${st.best} week${st.best > 1 ? 's' : ''}. ` : ''}${X.spareLine(st)}A week counts with ${S.sessionsPerWeek} sessions, short ones included.</p></div>`;
+    const mon = E.weekStart(d), now = weekText(all, mon, S), last = !now && weekText(all, E.addDays(mon, -7), S), month = X.monthTip(d);
+    if (!now && !last) return month;
+    return `<div class="section"><h2>${last ? 'Last week' : 'This week'}</h2>${now || last}
+      <p class="small soft">A week counts with ${S.sessionsPerWeek} sessions, short ones included. ${X.spareLine(st)}${st.best > st.now && st.best > 1 ? `Best streak: ${st.best} weeks.` : ''}</p>${month}</div>`;
   }
 
   // ---- workout ----
@@ -268,11 +275,10 @@
     const past = ph.week === S.easyWeekTo && st.thisWeek === S.sessionsPerWeek && ok;
     return `${hero(total, st, S, ok)}
       <h1>${goal ? goal.title : past ? `Week ${S.easyWeekTo} is done.` : ok ? 'Session done.' : 'Saved.'}</h1>
-      <p>${goal ? goal.text : past ? 'Weeks 3 and 4 are behind you. This is further than the times before.' : ok ? s.mode === 'short' ? 'Short sessions count in full.' : 'Another dumbbell on the rack.' : `${nSets(E.setCount(s))} saved in your history. A session counts towards 16 from ${S.minSetsToCount} sets.`}</p>
+      <p>${goal ? goal.text : past ? 'Weeks 3 and 4 are behind you. That was the hard part.' : ok ? s.mode === 'short' ? 'Short sessions count in full.' : 'Another dumbbell on the rack.' : `${nSets(E.setCount(s))} saved in your history. A session counts towards 16 from ${S.minSetsToCount} sets.`}</p>
       ${ok ? U.stats([[mins, `minute${mins === 1 ? '' : 's'}`], [E.setCount(s), 'sets'], recs.length && [recs.length, `record${recs.length === 1 ? '' : 's'}`]]) : ''}
-      ${recs.length ? `<div class="section"><h2>New records</h2><ul class="lifts records">${recs.map(r => `<li>${U.icon('star')}<p class="row"><b>${esc(info(r.ex).name)}</b><span class="num">${amount(r)}</span></p><p class="small soft">${r.kind === 'weight' ? 'Heaviest weight so far' : r.kg ? `Most reps at ${r.kg} kg` : 'Most reps so far'}</p></li>`).join('')}</ul></div>` : ''}
-      <div class="section"><h2>Next</h2><p class="note dayline">${esc(plan().workouts[nx.workout].name)}, ${fmtDay(nx.date)}.${U.day(nx.date)}</p>
-      <button class="second" data-act="later" data-key="${esc(nx.workout)}">Pick another day</button></div>
+      ${recs.length ? `<div class="section"><h2>New records</h2><ul class="lifts slim records">${recs.map(r => `<li>${U.icon('star')}<p class="row"><b>${esc(info(r.ex).name)}</b><span class="num">${amount(r)}</span></p>${r.kind === 'weight' ? '<p class="small soft">Heaviest weight so far</p>' : ''}</li>`).join('')}</ul></div>` : ''}
+      <div class="section"><h2>Next</h2><div class="note dayline"><p>${esc(plan().workouts[nx.workout].name)}, ${nx.date === today() ? 'today' : fmtDay(nx.date)}</p>${U.day(nx.date)}<button class="mini" data-act="later" data-key="${esc(nx.workout)}" aria-label="Pick another day">Move</button></div></div>
       <div class="go"><button class="big" data-act="tab" data-tab="today">Done</button></div>`;
   }
 
@@ -389,8 +395,7 @@
     const all = sessions(), done = [...E.doneSessions(all), ...E.runs(all)].sort((a, b) => a.date + a.startedAt < b.date + b.startedAt ? 1 : -1), gone = all.filter(s => s.deletedAt);
     const month = d => fmtDay(d, { month: 'long', year: 'numeric' }), months = [...new Set(done.map(s => month(s.date)))];
     const row = s => s.type === 'run' ? `<button class="log" data-act="run-edit" data-id="${esc(s.id)}"><span><b>Run, ${s.km} km</b><span class="soft small"><span class="vh">${esc(fmtDay(s.date))}, </span>${mmss(s.min)}, ${E.pace(s)} per km${s.felt ? ', felt ' + s.felt : ''}</span></span>${U.day(s.date, 'run')}${U.icon('next', 'end')}</button>` : `<button class="log" data-act="open" data-id="${esc(s.id)}"><span><b>${esc(wname(s))}${{ short: ', short', mid: ', medium' }[s.mode] || ''}</b><span class="soft small"><span class="vh">${esc(fmtDay(s.date))}, </span>${nSets(E.setCount(s))}</span></span>${U.day(s.date)}${U.icon('next', 'end')}</button>`;
-    return `<div class="page stack"><h1>History</h1><div class="list">${X.monthRow()}${U.go('Muscle map', 'data-act="muscles"', 'muscles', 'Hard sets for each muscle this week')}</div>${done.length ? months.map(m => `<div class="section"><h2>${m}</h2><div class="list">${done.filter(s => month(s.date) === m).map(row).join('')}</div></div>`).join('') : `<div class="empty"><img src="img/icon.png" alt="" width="72" height="72"><p class="soft">Your finished workouts will be listed here, with every set.</p></div>`}
-      ${X.forgotRow()}
+    return `<div class="page stack"><h1>History</h1><div class="list">${X.monthRow()}${U.go('Muscle map', 'data-act="muscles"', 'muscles', 'Hard sets for each muscle this week')}${X.forgotRow()}</div>${done.length ? months.map(m => `<div class="section"><h2>${m}</h2><div class="list">${done.filter(s => month(s.date) === m).map(row).join('')}</div></div>`).join('') : `<div class="empty"><img src="img/icon.png" alt="" width="72" height="72"><p class="soft">Your finished workouts will be listed here, with every set.</p></div>`}
       ${gone.length ? `<details><summary>Removed (${gone.length})</summary>${gone.map(s => `<p>${s.type === 'run' ? 'Run' : esc(wname(s))}, ${esc(fmtDay(s.date))} <button class="plain" data-act="restore" data-id="${esc(s.id)}">Bring back</button></p>`).join('')}</details>` : ''}</div>`;
   }
   function viewDetail(s) {
