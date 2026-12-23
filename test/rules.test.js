@@ -182,7 +182,7 @@ test('pain in the middle of coming back from a break does not lose the way back'
 
 test('weeks 3 and 4 take about half an hour, and no exercise is dropped', () => {
   const h = []; for (let i = 0; i < 2; i++) h.push(ses(E.addDays('2027-01-04', 7 * i), three), ses(E.addDays('2027-01-07', 7 * i), three, { workout: 'B' }));
-  for (const [k, d] of [['A', '2027-01-18'], ['B', '2027-01-21']]) { const e = E.build(k, 'full', h, d, P, S); A.equal(e.length, P.workouts[k].items.length); A.ok(E.minutes(e, 'full', S) <= 32, k + E.minutes(e, 'full', S)); }
+  for (const [k, d] of [['A', '2027-01-18'], ['B', '2027-01-21']]) { const e = E.build(k, 'full', h, d, P, S); A.equal(e.length, P.workouts[k].items.length); A.ok(E.minutes(e, 'full', S) <= 32, k + E.minutes(e, 'full', S)); A.ok(E.minutes(E.build(k, 'mid', h, d, P, S), 'mid', S) <= E.minutes(e, 'full', S), 'medium is never longer than full'); }
 });
 test('the time limit also holds when a pair is split because the weights differ', () => {
   const p = structuredClone(P); p.workouts.B.items.forEach(i => i.sets = 5); const h = [ses('2027-01-04', [en('db-curl', 8, [9, 9, 9]), en('overhead-triceps', 12, [9, 9, 9])], { workout: 'B' })];

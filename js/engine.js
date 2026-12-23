@@ -375,7 +375,7 @@ const Engine = (() => {
 
   // ---- building a workout ----
   function build(key, mode, all, today, plan, S, pain = {}) {
-    const w = plan.workouts[key], easy = mode === 'full' && isEasyWeek(all, today, S);
+    const w = plan.workouts[key], easy = mode !== 'short' && isEasyWeek(all, today, S);
     let items = mode === 'short' ? w.items.slice(0, S.shortExercises) : w.items;
     let sets = items.map((it, i) => mode === 'short' ? S.shortSets : easy ? Math.min(S.easyWeekSets, it.sets) : it.sets);
     const make = () => items.map((it, i) => ({ ex: it.ex, ...(it.pair ? { pair: it.pair } : {}), target: suggest(it.ex, all, today, sets[i], S, pain[it.ex] && pain[it.ex].on), sets: [], rating: null, skipped: false }));
