@@ -209,6 +209,15 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
         }
     }
 
+    // The page first draws as if there were no status bar, and then moves down. Uncover it when it has.
+    private func settle(_ tries: Int) {
+        guard cover != nil else { return }
+        web.evaluateJavaScript("parseFloat(getComputedStyle(document.getElementById('app')).paddingTop)") { [weak self] top, _ in
+            guard let self else { return }
+            let there = self.view.safeAreaInsets.top < 1 || (top as? Double ?? 0) > 0 || tries == 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + (there ? 0.2 : 0.05)) { [weak self] in there ? self?.uncover() : self?.settle(tries - 1) }
+        }
+    }
     private func uncover() {
         guard let old = cover else { return }
         cover = nil
@@ -272,8 +281,7 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
         case "opened":
             reply(AppDelegate.opened, nil)
             AppDelegate.opened = ""
-            // A moment later: the page first draws as if there were no status bar, and then moves down
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.uncover() }
+            settle(60)
         case "beep": beep(); reply(true, nil)
         case "awake": awake(m["on"] as? Bool ?? false); reply(true, nil)
         case "share": share(m["file"] as? String ?? "backup.json", m["text"] as? String ?? "", reply)
