@@ -124,6 +124,18 @@ enum Alerts {
         }
         UserDefaults.standard.set(ids, forKey: "reminders")
     }
+    // The same every day at the same time, also if the app is never opened again
+    static func daily(_ list: [[String: Any]]) {
+        center.getPendingNotificationRequests { l in
+            center.removePendingNotificationRequests(withIdentifiers: l.map(\.identifier).filter { $0.hasPrefix("daily-") })
+            for x in list.prefix(10) {
+                guard let id = x["id"] as? String, let at = x["at"] as? [Int], at.count == 2 else { continue }
+                let c = UNMutableNotificationContent()
+                c.title = x["title"] as? String ?? ""; c.body = x["body"] as? String ?? ""; c.sound = .default
+                center.add(UNNotificationRequest(identifier: "daily-" + id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: at[0], minute: at[1]), repeats: true)))
+            }
+        }
+    }
 }
 
 // MARK: - The workout on the Lock Screen and in the Dynamic Island. ios/Live.swift has the look.
@@ -247,6 +259,9 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
             reply(true, nil)
         case "reminders":
             Alerts.reminders(m["list"] as? [[String: Any]] ?? [])
+            reply(true, nil)
+        case "daily":
+            Alerts.daily(m["list"] as? [[String: Any]] ?? [])
             reply(true, nil)
         case "live":
             if #available(iOS 16.2, *) { Live.show(m["now"] as? [String: Any]) }

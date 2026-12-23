@@ -206,6 +206,9 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 .setting{display:grid;grid-template-columns:minmax(0,1fr) 44px 58px 44px;gap:4px;align-items:center;padding:8px 10px 8px 16px!important}
 .setting button{height:44px;border-radius:13px;background:var(--blue-soft);color:var(--blue-deep);font-size:24px;font-weight:600}
 .setting b{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.time{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 16px!important}
+.time input{min-height:44px;min-width:104px;padding:0 12px;border:0;border-radius:13px;background:var(--blue-soft);color:var(--blue-deep);font-size:19px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
+.time input:focus{outline:3px solid var(--blue);outline-offset:1px}
 .page{padding-top:16px}
 details summary{min-height:44px;font-weight:600;color:var(--blue);padding:10px 0;cursor:pointer}
 .tips{padding-left:20px;display:grid;gap:8px}
