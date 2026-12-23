@@ -14,10 +14,14 @@ targets:
     platform: iOS
     sources:
       - App.swift
+      - Live.swift
       - SelfTest.swift # empty in the real app
       - Assets.xcassets
       - beeps.wav
       - { path: web, type: folder }
+    dependencies:
+      - target: TrainingLogLive
+      - { sdk: ActivityKit.framework, weak: true } # not on iOS 16.0
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"
@@ -38,6 +42,24 @@ targets:
         UIUserInterfaceStyle: Light
         UIStatusBarStyle: UIStatusBarStyleDarkContent
         ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+  # Draws the workout on the Lock Screen and in the Dynamic Island
+  TrainingLogLive:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources: [live, Live.swift]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: dk.fitnesstracker.traininglog.live
+    info:
+      path: Live-Info.plist
+      properties:
+        CFBundleDisplayName: Training log
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
 schemes:
   TrainingLog:
     build: { targets: { TrainingLog: all } }

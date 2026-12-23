@@ -222,6 +222,18 @@
     const d = draftFor(s, cur);
     return { at: s.rest.endsAt / 1000, title: RESTALERT, body: `${info(s.entries[cur.e].ex).name}, set ${cur.set + 1}: ${amount(d)}`, sound: !!settings().sound };
   }
+  // What the Lock Screen shows during a workout. A workout left open for hours is not going on any more.
+  const LIVEHOURS = 3;
+  function liveNow() {
+    const s = active(); if (!s) return null;
+    const seen = [s.startedAt, ...s.entries.flatMap(e => e.sets.map(x => x.at || ''))].sort().pop();
+    if (Date.now() - Date.parse(seen) > LIVEHOURS * 36e5) return null;
+    const at = { id: s.id, name: wname(s), done: E.setCount(s), total: s.entries.reduce((n, e) => n + (e.skipped ? e.sets.length : E.planned(e)), 0) };
+    if (!s.warm) return { ...at, title: 'Warm-up', line: `Then ${info(s.entries[0].ex).name.toLowerCase()}` };
+    const cur = E.current(s.entries, ui.focus); if (!cur) return { ...at, title: 'All sets done', line: 'Open the app to finish' };
+    const e = s.entries[cur.e], d = draftFor(s, cur);
+    return { ...at, title: info(e.ex).name, line: `Set ${cur.set + 1} of ${E.planned(e)}: ${amount(d)}`, ...(s.rest ? { from: s.rest.endsAt / 1000 - s.rest.total, to: s.rest.endsAt / 1000 } : {}) };
+  }
   function reminderList() {
     const S = settings(), d = today(), now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
     if (!S.remind) return [];
@@ -233,8 +245,8 @@
         body: x.gap >= S.comebackDays1 ? 'It starts lighter than last time. The short version counts just as much.' : x.backup && x.full ? 'One more makes a full week. The short version counts just as much.' : 'Short on time? The short version counts just as much.' };
     });
   }
-  function syncAlerts() { if (Phone.on && Store.loaded) { Phone.rest(restAlert()); Phone.reminders(reminderList()); } }
-  // Coming back to the app: tapping the rest alert opens the workout
+  function syncAlerts() { if (Phone.on && Store.loaded) { Phone.rest(restAlert()); Phone.live(liveNow()); Phone.reminders(reminderList()); } }
+  // Coming back to the app: tapping the rest alert or the workout on the Lock Screen opens the workout
   async function comeBack() {
     if (!Phone.on) return;
     const from = await Phone.call('opened').catch(() => ''); await Phone.check();
@@ -410,6 +422,7 @@
     return `<div class="page stack"><h1>Settings</h1><p class="${st === 'risk' ? 'alert' : 'note'}">${text}</p>
       <div class="section"><h2>Backup</h2><p class="soft">${(n => `${n} workout${n === 1 ? '' : 's'}`)(E.doneSessions(sessions()).length)}. Importing only adds or updates; it never erases.</p><button class="second" data-act="export">Export a backup</button><button class="second" data-act="import">Import a backup</button></div>
       <div class="section"><h2>Rest alert</h2><p class="soft">${Phone.on ? 'Three beeps when rest is over, also over music. With the phone locked you get an alert on the screen. If silent mode is on, a locked phone only vibrates.' : 'Three beeps when rest is over. If you hear nothing, turn off silent mode.'}</p>${alertsOff()}<div class="list">${U.toggle('Sound', S.sound, 'sound')}${U.go('Play the beeps', 'data-act="test-sound"')}</div></div>
+      ${Phone.on ? '<div class="section"><h2>On the Lock Screen</h2><p class="soft">During a workout the Lock Screen shows the rest timer and your next set. iPhones with a Dynamic Island show it there too. You can turn that off under Live Activities in the iPhone settings for this app.</p></div>' : ''}
       ${Phone.on ? viewReminders(S) : ''}
       <div class="section"><h2>Order</h2><p class="soft">Reorders the later exercises so you adjust the dumbbells less.</p><div class="list">${U.toggle('Fewer weight changes', S.fewChanges, 'few-changes')}</div></div>
       ${NUMBERS.map(([h, rows]) => `<div class="section"><h2>${h}</h2><div class="list">${rows.map(([k, l, by, a, b]) => `<div class="setting"><span>${l}</span><button data-act="num" data-k="${k}" data-n="${-by}" aria-label="${l}, less">−</button><b>${S[k]}</b><button data-act="num" data-k="${k}" data-n="${by}" aria-label="${l}, more">+</button></div>`).join('')}</div></div>`).join('')}
@@ -595,6 +608,7 @@
   addEventListener('input', ev => { const k = ev.target.dataset && ev.target.dataset.run; if (k && ui.run) ui.run[k] = ev.target.value; });
   addEventListener('change', ev => { if (ev.target.id === 'file' && ev.target.files[0]) ev.target.files[0].text().then(readText); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (ui.view === 'workout') stayAwake(); render(); comeBack(); } else syncAlerts(); });
+  addEventListener('phone-opened', comeBack);
   // Saving in the background must never take the keyboard away while you type
   const quiet = () => { const a = document.activeElement; if (!(a && a.dataset && a.dataset.run)) render(); };
   Store.subscribe(quiet); Store.subscribe(syncAlerts);

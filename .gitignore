@@ -1,6 +1,7 @@
 node_modules/
 ios/web/
 ios/Info.plist
+ios/Live-Info.plist
 ios/*.xcodeproj/
 ios/build*/
 ios/shots/

@@ -9,7 +9,8 @@ The body: `body3d/` builds `js/3d/body.js` (build.py), the muscle picture `js/3d
 
 ## iPhone app
 `ios/App.swift` shows the same web app full screen and adds what a page can't do: files on the phone, the rest alert with the phone locked, workout reminders, beeps over music. `js/phone.js` is the page's half. In a browser it does nothing.
-Every push to `main` builds an unsigned `TrainingLog.ipa` on GitHub (`.github/workflows/iphone.yml`, artifact "TrainingLog") and uses the app in an iPhone simulator: `ios/simulator.sh` logs a set, leaves the app and waits for the alert. Install the file with AltStore Classic, which signs it with your own Apple ID.
+`ios/Live.swift` and `ios/live/` show the workout on the Lock Screen and in the Dynamic Island (iOS 16.2 and later). iPhone runs the countdown; everything else changes only when the page calls `Phone.live`. When rest ends with the app asleep, iPhone can take a while to swap 0:00 for "Next set", so the rest alert stays the thing to trust. This is an app extension: in AltStore choose to keep it.
+Try changes on the branch `test` first: same build and same simulator run, results on `builds-test` and `simulator-test`. Every push to `main` builds an unsigned `TrainingLog.ipa` on GitHub (`.github/workflows/iphone.yml`, artifact "TrainingLog") and uses the app in an iPhone simulator: `ios/simulator.sh` logs a set, leaves the app and waits for the alert. Install the file with AltStore Classic, which signs it with your own Apple ID.
 Never change the bundle id `dk.fitnesstracker.traininglog`: iOS would install a second, empty app. Installing a newer IPA over the old one keeps the history.
 
 ## Licences of other people's work

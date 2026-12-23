@@ -1,9 +1,11 @@
 name: iPhone app
 on:
-  push: { branches: [main], paths-ignore: ['**.md'] }
+  push: { branches: [main, test], paths-ignore: ['**.md'] }
   workflow_dispatch:
 permissions: { contents: read }
-concurrency: { group: iphone, cancel-in-progress: true }
+# Pushes to the branch test build the same things, but leave the file people install (branch builds) alone
+env: { SUFFIX: "${{ github.ref_name != 'main' && '-test' || '' }}" }
+concurrency: { group: 'iphone-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   rules:
     runs-on: ubuntu-latest
@@ -31,16 +33,17 @@ jobs:
           cd ios
           xcodebuild -project TrainingLog.xcodeproj -scheme TrainingLog -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | grep -E "error|warning: |BUILD" 
           mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/TrainingLog.app Payload/
-          zip -qry TrainingLog.ipa Payload && ls -la TrainingLog.ipa && plutil -p Payload/TrainingLog.app/Info.plist && lipo -info Payload/TrainingLog.app/TrainingLog
+          zip -qry TrainingLog.ipa Payload && ls -la TrainingLog.ipa && plutil -p Payload/TrainingLog.app/Info.plist && lipo -info Payload/TrainingLog.app/TrainingLog Payload/TrainingLog.app/PlugIns/TrainingLogLive.appex/TrainingLogLive
+          plutil -p Payload/TrainingLog.app/PlugIns/TrainingLogLive.appex/Info.plist; otool -L Payload/TrainingLog.app/TrainingLog | grep ActivityKit
           mkdir out && cp TrainingLog.ipa out/
       - uses: actions/upload-artifact@v4
         with: { name: TrainingLog, path: ios/TrainingLog.ipa, if-no-files-found: error }
       - name: Put it on branch "builds", one commit, replaced every time
         if: always()
         run: |
-          cd ios/out && rm -rf .git && git init -q -b builds && git add -A
+          cd ios/out && rm -rf .git && git init -q -b builds$SUFFIX && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds$SUFFIX
   simulator:
     runs-on: macos-26-intel
     permissions: { contents: write }
@@ -60,6 +63,6 @@ jobs:
       - name: Put it on branch "simulator", one commit, replaced every time
         if: always()
         run: |
-          cd ios/shots && rm -rf .git && git init -q -b simulator && git add -A
+          cd ios/shots && rm -rf .git && git init -q -b simulator$SUFFIX && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" simulator
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" simulator$SUFFIX
