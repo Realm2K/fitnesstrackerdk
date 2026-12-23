@@ -67,3 +67,27 @@ jobs:
           cd ios/shots && rm -rf .git && git init -q -b simulator$SUFFIX && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" simulator$SUFFIX
+  live:
+    if: github.ref_name == 'test'
+    strategy: { fail-fast: false, matrix: { os: [macos-26-intel, macos-15-intel, macos-26, macos-15] } }
+    runs-on: ${{ matrix.os }}
+    permissions: { contents: write }
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get XcodeGen
+        run: |
+          curl -sSLo /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  /tmp/x.zip" | shasum -a 256 -c
+          unzip -q /tmp/x.zip -d /tmp && echo /tmp/xcodegen/bin >> $GITHUB_PATH
+      - run: ios/bundle.sh && cd ios && xcodegen generate
+      - run: ios/simulator.sh live 2>&1 | tee sim.log; mv sim.log ios/shots/; grep -q FAILED ios/shots/sim.log && exit 1 || exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'live-${{ matrix.os }}', path: ios/shots }
+      - name: Put it on branch "simulator", one commit, replaced every time
+        if: always()
+        run: |
+          cd ios/shots && rm -rf .git && git init -q -b live-${{ matrix.os }} && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live-${{ matrix.os }}

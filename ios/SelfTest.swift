@@ -39,6 +39,14 @@ enum SelfTest {
         Activity<WorkoutAttributes>.activities.map { "\($0.activityState) | \($0.attributes.name) | \($0.content.state.title) | \($0.content.state.line) | \($0.content.state.done) of \($0.content.state.total) | until \($0.content.state.to.map { ISO8601DateFormatter().string(from: $0) } ?? "-")" }.joined(separator: "\n")
     }
 
+    // Writes down every change of the workout on the Lock Screen, with the time
+    private static var seen = ""
+    static func watch() {
+        let now = liveText.isEmpty ? "nothing" : liveText
+        if now != seen.components(separatedBy: " ~ ").last { seen += (seen.isEmpty ? "" : "\n") + ISO8601DateFormatter().string(from: Date()) + " ~ " + now; write("live-history", seen) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { watch() }
+    }
+
     private static var loads = 0
     static func run(_ web: WKWebView) {
         guard let step else { return }
@@ -57,13 +65,15 @@ enum SelfTest {
             "workout": "await tap('[data-act=start][data-mode=full]'); await tap('[data-act=warm]'); await tap('[data-act=log]'); for (let i = 0; i < 6; i++) document.querySelector('[data-act=rest][data-n=\"15\"]').click(); await wait(() => Store.status() === 'cloud'); return Phone.alerts + ' ' + document.getElementById('time').textContent + ' | ' + text().slice(0, 200);",
             "beep": "await Phone.call('beep'); return 'beeped';",
             // Even with the page's own memory gone, the files bring everything back
-            "restart": "if (!sessionStorage.again) { localStorage.clear(); sessionStorage.again = 1; location.reload(); return new Promise(() => {}); } await tap('[data-act=resume]'); return document.querySelectorAll('.chip.done').length + ' set logged | ' + text().slice(0, 200);",
-            "finish": "await tap('[data-act=resume]'); await tap('[data-act=ask-finish]'); await tap('[data-act=finish]'); await wait(() => Store.status() === 'cloud'); return text().slice(0, 200);",
+            "restart": "if (!sessionStorage.again) { localStorage.clear(); sessionStorage.again = 1; location.reload(); return new Promise(() => {}); } if (!document.querySelector('.chip.done')) await tap('[data-act=resume]'); return document.querySelectorAll('.chip.done').length + ' set logged | ' + text().slice(0, 200);",
+            "finish": "if (!document.querySelector('.chip.done')) await tap('[data-act=resume]'); await tap('[data-act=ask-finish]'); await tap('[data-act=finish]'); await wait(() => Store.status() === 'cloud'); return text().slice(0, 200);",
             "settings": "await tap('[data-tab=settings]'); return text().slice(0, 900);",
         ]
         web.callAsyncJavaScript(common + (steps[step] ?? "throw new Error('no such step')"), arguments: [:], in: nil, in: .page) { r in
             switch r {
-            case .success(let v): DispatchQueue.main.asyncAfter(deadline: .now() + 2) { write("live-after-" + step, liveText); write(step, "ok | \(v)") }
+            case .success(let v):
+                if step == "workout" { watch() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { write("live-after-" + step, liveText); write(step, "ok | \(v)") }
             case .failure(let e): if !reloads { write(step, "FAILED | \((e as NSError).userInfo)") }
             }
         }
