@@ -106,7 +106,8 @@
     const key = ui.pick || nx.workout, other = plan().order.filter(k => k !== key), w = plan().workouts[key];
     const entries = E.build(key, 'full', all, d, plan(), S, pain()), mid = E.build(key, 'mid', all, d, plan(), S, pain()), short = E.build(key, 'short', all, d, plan(), S, pain());
     // A reason that several exercises share is said once, above the list
-    const why = entries.map(e => e.target.reason), times = t => why.filter(x => x === t).length, most = why.reduce((a, t) => times(t) > times(a) ? t : a), shared = times(most) > 1 && times(most) * 2 >= why.length ? most : '';
+    const said = e => e.target.reason.replace(/, rounded down to [^,.]*,/, ' and').replace(/, rounded down to [^,.]*/, ''); // the weight itself stands right above
+    const why = entries.map(said), times = t => why.filter(x => x === t).length, most = why.reduce((a, t) => times(t) > times(a) ? t : a), shared = times(most) > 1 && times(most) * 2 >= why.length ? most : '';
     const items = w.items.map(i => i.ex), reordered = entries.some(e => e.split) || entries.map(e => e.ex).join() !== items.filter(x => entries.some(e => e.ex === x)).join();
     const now = nx.date === d && !nx.doneToday, back = ph.gap >= S.comebackDays1, free = !now && !ui.pick && total > 0 && !back; // free: nothing to do today, and the page says so
     const day = E.daysBetween(d, nx.date) === 1 ? 'tomorrow' : fmtDay(nx.date), when = free ? `Next: ${esc(w.name)}, ${day}${nx.moved ? ', moved by you' : ''}.` : now ? nx.backup && !back ? `A good backup day.${E.isEasyWeek(all, d, S) ? '' : ' The short version is fine too.'}` : 'Planned for today' : `Planned for ${day}${nx.moved ? ', moved by you' : ''}`;
@@ -117,7 +118,7 @@
     <div class="pair">${go('short', 'second', `Short, ${E.minutes(short, 'short', S)} min`)}${go('mid', 'second', `Medium, ${E.minutes(mid, 'mid', S)} min`)}</div>
     ${key === nx.workout ? X.later(nx, d) : ''}</div>`}</div>${alertNote()}
     ${E.dow(d) === 5 && nx.date !== d ? X.saturday(nx, d) : ''}
-    <div class="section"><h2>${free ? 'Next time' : "What you'll do"}</h2>${shared ? `<p class="small soft">${times(shared) === why.length ? esc(shared) : `Mostly: ${esc(shared[0].toLowerCase() + shared.slice(1))}`}</p>` : ''}<ul class="lifts pics">${entries.map(e => `<li><button data-act="show" data-ex="${esc(e.ex)}">${LIB[e.ex] ? Figure.thumb(e.ex) : ''}<span><b>${esc(info(e.ex).name)}</b><span class="num">${esc(targetText(e.target))}</span>${e.target.reason === shared ? '' : `<span class="small soft">${esc(e.target.reason)}</span>`}</span>${U.icon('next', 'end')}</button></li>`).join('')}</ul>
+    <div class="section"><h2>${free ? 'Next time' : "What you'll do"}</h2>${shared ? `<p class="small soft">${times(shared) === why.length ? esc(shared) : `Mostly: ${esc(shared[0].toLowerCase() + shared.slice(1))}`}</p>` : ''}<ul class="lifts pics">${entries.map(e => `<li><button data-act="show" data-ex="${esc(e.ex)}">${LIB[e.ex] ? Figure.thumb(e.ex) : ''}<span><b>${esc(info(e.ex).name)}</b><span class="num">${esc(targetText(e.target))}</span>${said(e) === shared ? '' : `<span class="small soft">${esc(said(e))}</span>`}</span>${U.icon('next', 'end')}</button></li>`).join('')}</ul>
     ${reordered ? '<p class="small soft">Order changed so you adjust the dumbbells less. <button class="link tall" data-act="my-order">Use my order</button></p>' : ''}${X.stillTip(d)}</div>
     <div class="list section">${other.map(k => U.go(`Do ${esc(plan().workouts[k].name)} instead`, `data-act="pick" data-key="${esc(k)}"`, 'swap')).join('')}${U.go('Log a run', 'data-act="run"', 'run')}</div>
     ${weekCard(all, d, st, S)}`;
