@@ -257,7 +257,8 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
         case "opened":
             reply(AppDelegate.opened, nil)
             AppDelegate.opened = ""
-            uncover()
+            // A moment later: the page first draws as if there were no status bar, and then moves down
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.uncover() }
         case "beep": beep(); reply(true, nil)
         case "awake": awake(m["on"] as? Bool ?? false); reply(true, nil)
         case "share": share(m["file"] as? String ?? "backup.json", m["text"] as? String ?? "", reply)
