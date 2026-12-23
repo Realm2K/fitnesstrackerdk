@@ -152,6 +152,7 @@ enum Live {
 
 final class PageController: UIViewController, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKURLSchemeHandler {
     private var web: WKWebView!
+    private var cover: UIView?
     private var player: AVAudioPlayer?
     private var sleepTimer: Timer?
     private let home = URL(string: "training://app/index.html")!
@@ -176,10 +177,25 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
         #endif
         view.backgroundColor = UIColor(named: "Cream")
         view.addSubview(web)
+        // The same picture as the launch screen, until the page has something to show
+        let logo = UIImageView(image: UIImage(named: "LaunchLogo"))
+        logo.contentMode = .center
+        logo.backgroundColor = UIColor(named: "Cream")
+        logo.frame = view.bounds
+        logo.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(logo)
+        cover = logo
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in self?.uncover() }
         web.load(URLRequest(url: home))
         NotificationCenter.default.addObserver(forName: .init("opened"), object: nil, queue: .main) { [weak self] _ in
             self?.web.evaluateJavaScript("dispatchEvent(new Event('phone-opened'))")
         }
+    }
+
+    private func uncover() {
+        guard let old = cover else { return }
+        cover = nil
+        UIView.animate(withDuration: 0.15, animations: { old.alpha = 0 }) { _ in old.removeFromSuperview() }
     }
 
     // The page's own files, and nothing from the internet
@@ -233,6 +249,7 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
         case "opened":
             reply(AppDelegate.opened, nil)
             AppDelegate.opened = ""
+            uncover()
         case "beep": beep(); reply(true, nil)
         case "awake": awake(m["on"] as? Bool ?? false); reply(true, nil)
         case "share": share(m["file"] as? String ?? "backup.json", m["text"] as? String ?? "", reply)

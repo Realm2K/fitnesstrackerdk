@@ -349,7 +349,7 @@ const Engine = (() => {
     if (mv && mv.to >= today && !done.some(s => s.workout === workout && s.startedAt > mv.at)) return { ...base, date: mv.to, backup: false, moved: true };
     let day;
     if (n < days.length) day = days[n] >= d && free(days[n]) ? days[n] : [0, 1, 2, 3, 4, 5, 6].find(x => x >= d && ok(x) && free(x));
-    if (day !== undefined) return { ...base, date: addDays(mon, day), backup: !!last && day !== days[n] };
+    if (day !== undefined) return { ...base, date: addDays(mon, day), backup: !!last && !days.includes(day) };
     day = [7, 8, 9, 10, 11, 12, 13].find(x => x >= 7 + days[0] && ok(x) && free(x));
     return { ...base, date: addDays(mon, day), backup: false };
   }
