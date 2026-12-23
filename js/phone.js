@@ -4,7 +4,7 @@
 const Phone = (() => {
   const app = typeof window !== 'undefined' && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.app;
   const on = !!app, call = (name, args = {}) => on ? app.postMessage({ ...args, name }) : Promise.resolve(null);
-  let restKey = null, planKey = null, liveKey = null, timer = null, alerts = 'unknown';
+  let restKey = null, planKey = null, liveKey = null, nextKey = null, timer = null, nextTimer = null, alerts = 'unknown';
   if (on) {
     // Store.js uses this exactly like the online copy, so the saved formats are the same everywhere
     const db = {
@@ -32,7 +32,14 @@ const Phone = (() => {
     const k = JSON.stringify(list); if (!on || k === planKey) return;
     clearTimeout(timer); timer = setTimeout(() => { planKey = k; call('reminders', { list }).catch(() => { planKey = null; }); }, 400);
   }
+  // What the Home Screen widget shows. list() gives [{ from: day it starts to be right, when, title, line, done }].
+  // It waits for a quiet moment, so it never slows down logging a set. Leaving the app doesn't wait.
+  function next(list) {
+    const send = () => { const text = JSON.stringify(list()); if (text === nextKey) return; nextKey = text; call('next', { text }).catch(() => { nextKey = null; }); };
+    if (!on) return;
+    clearTimeout(nextTimer); if (document.hidden) send(); else nextTimer = setTimeout(send, 600);
+  }
   const check = async () => { if (on) alerts = await call('alerts').catch(() => alerts); return alerts; };
   const ask = async () => { if (on) alerts = await call('ask').catch(() => alerts); return alerts; };
-  return { on, call, rest, live, backup, reminders, check, ask, get alerts() { return alerts; } };
+  return { on, call, rest, live, backup, reminders, next, check, ask, get alerts() { return alerts; } };
 })();

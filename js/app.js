@@ -247,12 +247,28 @@
         body: x.gap >= S.comebackDays1 ? 'It starts lighter than last time. The short version counts just as much.' : x.backup && x.full ? 'One more makes a full week. The short version counts just as much.' : 'Short on time? The short version counts just as much.' };
     });
   }
-  function syncAlerts() { if (Phone.on && Store.loaded) { Phone.rest(restAlert()); Phone.live(liveNow()); Phone.reminders(reminderList()); } }
-  // Coming back to the app: tapping the rest alert or the workout on the Lock Screen opens the workout
+  // The Home Screen widget: what it says today and on each of the next 28 days, since it can't work that out itself.
+  // It never counts missed days. After a break, and when the list runs out, there is no day at all.
+  function nextList() {
+    const S = settings(), all = sessions(), d = today(), p = plan(), act = active(), seen = {};
+    const about = (key, date) => { const k = key + E.weekStart(date); return seen[k] = seen[k] || (n => `${n.length} exercise${n.length === 1 ? '' : 's'}, about ${E.minutes(n, 'full', S)} min`)(E.build(key, 'full', all, date, p, S, pain())); };
+    const list = E.ahead(all, d, p, S, moves()).map(x => {
+      const n = E.daysBetween(x.from, x.date), title = p.workouts[x.workout].name, day = fmtDay(x.date, n > 6 ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long' });
+      if (x.done) return { from: x.from, when: 'Done for today', title, line: `Next, on ${day}`, done: true };
+      if (x.gap >= S.comebackDays1) return { from: x.from, when: 'Whenever you like', title, line: 'Starts lighter than last time', done: false };
+      return { from: x.from, when: n === 0 ? x.backup ? 'Fits today' : 'Today' : n === 1 ? 'Tomorrow' : day, title, line: about(x.workout, x.date), done: false };
+    });
+    if (act) list[0] = { from: d, when: 'Still open', title: wname(act), line: 'Tap to continue', done: false };
+    const end = list[list.length - 1]; list.push({ ...end, from: E.addDays(end.from, 1), when: 'Whenever you like', line: end.line.startsWith('Starts') ? end.line : 'The short version counts too', done: false });
+    return list.filter((x, i) => !i || JSON.stringify({ ...x, from: 0 }) !== JSON.stringify({ ...list[i - 1], from: 0 }));
+  }
+  function syncAlerts() { if (Phone.on && Store.loaded) { Phone.rest(restAlert()); Phone.live(liveNow()); Phone.reminders(reminderList()); Phone.next(nextList); } }
+  // Coming back to the app: tapping the rest alert, the workout on the Lock Screen or the widget opens the workout.
+  // With no workout open, the widget opens Today.
   async function comeBack() {
     if (!Phone.on) return;
     const from = await Phone.call('opened').catch(() => ''); await Phone.check();
-    if (from === 'rest' && active()) ACT.resume(); else render();
+    if (['rest', 'next'].includes(from) && active()) ACT.resume(); else if (from === 'next') ACT.leave(); else render();
     syncAlerts();
   }
 

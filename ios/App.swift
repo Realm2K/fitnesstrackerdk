@@ -5,10 +5,11 @@ import AVFoundation
 import UIKit
 import UserNotifications
 import WebKit
+import WidgetKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    static var opened = "" // what opened the app: "rest" (the rest alert or the workout on the Lock Screen), "remind" or nothing
+    static var opened = "" // what opened the app: "rest" (the rest alert or the workout on the Lock Screen), "remind", "next" (the widget) or nothing
     static func open(_ by: String) { opened = by; NotificationCenter.default.post(name: .init("opened"), object: nil) }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
@@ -33,7 +34,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let w = UIWindow(windowScene: scene)
         w.backgroundColor = UIColor(named: "Cream")
         window = w
-        if !options.urlContexts.isEmpty { AppDelegate.open("rest") }
+        open(options.urlContexts)
         let show = { w.rootViewController = PageController(); w.makeKeyAndVisible() }
         #if DEBUG
         if #available(iOS 16.2, *) { SelfTest.begin(show) }
@@ -41,8 +42,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         show()
         #endif
     }
-    // Only the workout on the Lock Screen opens the app with an address
-    func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) { AppDelegate.open("rest") }
+    func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) { open(contexts) }
+    // Only the workout on the Lock Screen and the Home Screen widget open the app with an address
+    private func open(_ contexts: Set<UIOpenURLContext>) {
+        guard let url = contexts.first?.url else { return }
+        AppDelegate.open(url.host == "next" ? "next" : "rest")
+    }
     #if DEBUG
     func sceneDidEnterBackground(_ scene: UIScene) { if #available(iOS 16.2, *) { SelfTest.writeWaiting() } }
     #endif
@@ -229,6 +234,9 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
             reply(true, nil)
         case "live":
             if #available(iOS 16.2, *) { Live.show(m["now"] as? [String: Any]) }
+            reply(true, nil)
+        case "next":
+            if NextStore.save(m["text"] as? String ?? "[]") { WidgetCenter.shared.reloadTimelines(ofKind: "next") }
             reply(true, nil)
         case "opened":
             reply(AppDelegate.opened, nil)

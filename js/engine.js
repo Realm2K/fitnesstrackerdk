@@ -375,6 +375,14 @@ const Engine = (() => {
       return [{ date, workout: x.workout, backup, full: week === S.sessionsPerWeek - 1, gap: last ? daysBetween(last.date, date) : 0 }];
     });
   }
+  // What to show on each of the coming days if the app is not opened again, one row per change. For the Home Screen widget.
+  function ahead(all, today, plan, S, moves = {}, days = 28) {
+    const main = mainDays(plan), last = counted(all, S).pop();
+    return Array.from({ length: days }, (_, i) => {
+      const from = addDays(today, i), x = next(all, from, plan, S, moves);
+      return { from, workout: x.workout, date: x.date, done: x.doneToday, backup: !x.moved && !main.includes(dow(x.date)), gap: last ? daysBetween(last.date, x.date) : 0 };
+    });
+  }
   // Days you can move a session to, over the next 10 days
   function moveDays(all, today, plan, S, moves, workout) {
     const done = counted(all, S), last = done.length ? [done[done.length - 1].date] : [], at = today + 'T23:59:59.999Z';
@@ -641,6 +649,6 @@ const Engine = (() => {
     return { id, type: 'lift', workout: key, name: plan.workouts[key].name, mode: 'full', status: 'done', date, startedAt: at, endedAt: at, warm: true, later: true, rest: null, draft: null,
       entries: build(key, 'full', past, date, plan, S, pain).map(e => ({ ...e, sets: e.target.sets.map(s => ({ kg: s.kg, reps: s.reps })) })) };
   }
-  return { EXTRA, extra, round, newRecord, warmup, month, addMonths, monthReport, strength, stuck, forgotten, reminders, localDate, addDays, daysBetween, dow, weekStart, roundDown, up, down, ceil, setCount, isDone, counts, counted, doneSessions, perfs, longestGap, wasBad, suggest, changes, generate, validPlan, moveItem, series, week, upcoming, moveDays, mainDays, alternatives, isBody, easyOn, easierWeek, runs, pace, muscles, MUSCLES, swapEntry, swapPlan, phase, isEasyWeek, streak, next, build, planned, steps, current, restAfter, minutes, records };
+  return { EXTRA, extra, round, newRecord, warmup, month, addMonths, monthReport, strength, stuck, forgotten, reminders, ahead, localDate, addDays, daysBetween, dow, weekStart, roundDown, up, down, ceil, setCount, isDone, counts, counted, doneSessions, perfs, longestGap, wasBad, suggest, changes, generate, validPlan, moveItem, series, week, upcoming, moveDays, mainDays, alternatives, isBody, easyOn, easierWeek, runs, pace, muscles, MUSCLES, swapEntry, swapPlan, phase, isEasyWeek, streak, next, build, planned, steps, current, restAfter, minutes, records };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

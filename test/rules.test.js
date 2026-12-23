@@ -347,6 +347,20 @@ test('reminders: Saturday only when it makes the week full', () => {
 test('reminders: a session you moved is reminded on its new day', () => { const l = rem([], '2027-01-04', { A: { to: '2027-01-06', at: '2027-01-04T08:00:00.000Z' } }); A.equal(l[0].date, '2027-01-06'); });
 test('reminders: follow other days in the plan', () => { const p = structuredClone(P); p.workouts.A.day = 2; p.workouts.B.day = 5; A.deepEqual([...new Set(rem([], '2027-01-04', {}, p).map(x => E.dow(x.date)))], [2, 5]); });
 
+// ---- the Home Screen widget ----
+test('widget: every day of four weeks has a workout and a day, never in the past, on a Tuesday or on a Friday', () => {
+  for (let i = 0; i < 14; i++) for (const h of [[], [w('2027-01-04', 'A')], [w('2027-01-04', 'A'), w('2027-01-07', 'B')], [w('2026-12-01', 'B')]]) {
+    const d = E.addDays('2027-01-07', i), l = E.ahead(h, d, P, S); A.equal(l.length, 28); A.equal(l[0].from, d);
+    for (const x of l) { A.ok(P.workouts[x.workout]); A.ok(x.date >= x.from); A.ok(!D_NEVER.includes(E.dow(x.date))); }
+  }
+});
+test('widget: says the same as Today, done only on the day itself, and a planned day is never called a backup', () => {
+  const h = [w('2027-01-04', 'A')], l = E.ahead(h, '2027-01-04', P, S), x = E.next(h, '2027-01-04', P, S);
+  A.deepEqual([l[0].workout, l[0].date, l[0].done], [x.workout, x.date, true]); A.ok(l.slice(1).every(y => !y.done)); A.deepEqual([l[3].from, l[3].date, l[3].backup], ['2027-01-07', '2027-01-07', false]);
+  A.equal(l[5].date, '2027-01-09'); A.ok(l[5].backup); // Thursday passed: Saturday is the backup
+  const m = E.ahead([], '2027-01-04', P, S, { A: { to: '2027-01-06', at: '2027-01-04T08:00:00.000Z' } }); A.deepEqual([m[0].date, m[0].backup], ['2027-01-06', false]);
+});
+
 // ---- extra features ----
 const LIBX = require('../js/library.js').LIB;
 const fullWeeks = (from, n) => Array.from({ length: n }, (_, i) => [w(E.addDays(from, 7 * i), 'A'), w(E.addDays(from, 7 * i + 3), 'B')]).flat();
