@@ -16,9 +16,19 @@ step() {
   sleep 1; xcrun simctl io "$ID" screenshot "shots/$1.png" >/dev/null 2>&1
   echo "== $1 at $(date -u +%T): $(cat "$DOCS/$1.txt" 2>/dev/null || echo 'FAILED | no answer')"; grep -q '^ok' "$DOCS/$1.txt" 2>/dev/null || FAIL=1
 }
-[ "${1:-}" = live ] || { step today; step exercise; step muscles; step beep; step looks; step widgets; }; step workout; rm -f "$DOCS/waiting-alerts.txt" "$DOCS/island-open.txt"
-xcrun simctl launch "$ID" com.apple.Preferences >/dev/null; sleep 5
-for _ in $(seq 1 100); do [ -s "$DOCS/waiting-alerts.txt" ] && break; sleep 1; done; echo "== waiting alerts"; cat "$DOCS/waiting-alerts.txt"; echo
+[ "${1:-}" = live ] || { step today; step exercise; step muscles; step beep; step looks; step widgets; }
+# Logs a set and leaves the app while the rest runs
+leave() {
+  step workout; rm -f "$DOCS/waiting-alerts.txt" "$DOCS/island-open.txt"
+  xcrun simctl launch "$ID" com.apple.Preferences >/dev/null; sleep 5
+  for _ in $(seq 1 100); do [ -s "$DOCS/waiting-alerts.txt" ] && break; sleep 1; done
+}
+leave
+# GitHub's Intel Macs can hang for minutes. If the rest was over before the app was left, there is nothing to check: once more, from nothing
+if [[ "$(cat "$DOCS/background-at.txt")" > "$(sed -n 's/.*until //p' "$DOCS/live.txt" | head -1)" ]] && grep -q 'until 2' "$DOCS/live.txt"; then
+  echo "== this Mac hung until the rest was over ($(cat "$DOCS/live.txt")), once more"; cp "$DOCS"/*.txt shots/; xcrun simctl uninstall "$ID" $APP; put; leave
+fi
+echo "== waiting alerts"; cat "$DOCS/waiting-alerts.txt"; echo
 grep -q '| rest | Rest is over |' "$DOCS/waiting-alerts.txt" || { echo "FAILED: no rest alert waiting"; FAIL=1; }
 grep -q '| remind-' "$DOCS/waiting-alerts.txt" || { echo "FAILED: no reminders waiting"; FAIL=1; }
 echo "== live history"; cat "$DOCS/live-history.txt"; echo; echo "== live"; cat "$DOCS/live.txt"; echo; grep -q '^active | Workout A | Goblet squat | Set 2 of 3' "$DOCS/live.txt" || { echo "FAILED: the workout is not on the Lock Screen"; FAIL=1; }
