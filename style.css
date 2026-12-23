@@ -226,4 +226,10 @@ nav svg{width:24px;height:24px}
 .cal .full{color:var(--ok);font-weight:800;font-size:20px}
 .light{margin-top:6px}
 /* On a short screen the reps must stay above the Log button, also with a note and a light set */
-@media(max-height:700px){.own{margin-top:6px;padding:3px 12px;min-height:34px}.light{margin-top:3px}p:has(+.own+.light){display:none}}
+@media(max-height:700px){.own{margin-top:6px;padding:3px 12px;min-height:34px}.light{margin-top:3px}}
+/* undo, and text as large as the iPhone's own setting */
+#toast.undo{pointer-events:auto;display:flex;align-items:center;gap:16px;padding:6px 8px 6px 20px}
+#toast button{min-height:44px;padding:0 16px;border-radius:12px;background:#fffaf0;color:var(--ink);font-weight:800}
+.panel:focus{outline:none}
+#app,#nav,#sheet,#toast{zoom:var(--zoom,1)}
+.rest{min-height:58px}.rest.over{grid-template-columns:1fr}.rest.over button{display:none}

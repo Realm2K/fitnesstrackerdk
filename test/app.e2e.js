@@ -17,7 +17,8 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
     if (prep) await prep(c); if (init) await c.addInitScript(init); await c.addInitScript(mock);
     const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(e.message)); await p.clock.install({ time: new Date(when) }); await p.goto(url); await p.waitForSelector('h1,.big'); return { c, p };
   };
-  const act = (p, a, x = '') => p.click(`[data-act="${a}"]${x}`), sync = async p => { await p.clock.runFor(1500); await p.waitForTimeout(80); };
+  // A new screen ignores taps for a moment (the second half of a double tap), so wait as a person would
+  const turns = ['warm', 'log', 'start', 'resume', 'finish', 'rate', 'skip', 'rest-skip'], act = async (p, a, x = '') => { await p.click(`[data-act="${a}"]${x}`); if (turns.includes(a)) await p.clock.runFor(450); }, sync = async p => { await p.clock.runFor(1500); await p.waitForTimeout(80); };
   const wide = async (p, n) => A.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ' is wider than the screen');
   const ok = m => console.log('ok  ' + m);
 
@@ -29,12 +30,12 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   await act(p, 'log'); await sync(p); await p.screenshot({ path: shots + '/4-rest.png' });
   A.equal(Object.values(cloud).find(d => d.entries).entries[0].sets.length, 1); ok('one tap logs a set and it reaches the online copy');
   await act(p, 'kg', '[data-n="1"]'); await act(p, 'reps', '[data-n="1"]');
-  await p.reload(); await p.waitForSelector('.big'); await act(p, 'resume');
+  await p.reload(); await p.waitForSelector('.chip.done');
   A.match(await p.textContent('[data-act=open-kg]'), /^16/); A.match(await p.textContent('[data-act=open-reps]'), /^9/); A.ok(await p.$('#rest')); ok('closing mid-set keeps the logged set, the half-chosen numbers and the rest timer');
   await p.clock.fastForward(95000); A.match(await p.textContent('#time'), /Next set/); await p.screenshot({ path: shots + '/5-over.png' });
   online = false; await act(p, 'log'); await sync(p); await p.evaluate(() => 0);
   const state = await c.storageState(); await c.close();
-  ({ c, p } = await open('2026-12-23T18:06:00', state)); await act(p, 'resume'); A.equal(await p.locator('.chip.done').count(), 2); ok('no internet: set survives a full close');
+  ({ c, p } = await open('2026-12-23T18:06:00', state)); A.equal(await p.locator('.chip.done').count(), 2); ok('no internet: set survives a full close');
   online = true; await p.clock.fastForward(60000); await sync(p); A.equal(Object.values(cloud).find(d => d.entries).entries[0].sets.length, 2); ok('it catches up online by itself');
   A.match(await p.textContent('[data-act=open-kg]'), /^16/); await p.clock.runFor(1000); await act(p, 'log'); await p.waitForSelector('.rate'); await p.screenshot({ path: shots + '/6-rate.png' }); await act(p, 'rate', '[data-v=good]');
   await p.clock.runFor(1000); // double tap
@@ -60,7 +61,7 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   // both lost, import
   for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-27T10:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import');
   await p.fill('#paste', '{"hello":1}'); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /not a backup/); 
-  const evil = JSON.parse(backup); evil.docs['sessions/bad'] = { id: 'bad', date: 'x' }; await p.fill('#paste', JSON.stringify(evil)); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /1 are damaged/); await act(p, 'do-import'); await sync(p); await p.click('nav [data-tab=today]'); A.match(await p.textContent('#app'), /2 of 16/); A.equal(cloud['meta/settings'].restLong, 105); ok('export and import bring everything back, and damaged items are left out'); await c.close();
+  const evil = JSON.parse(backup); evil.docs['sessions/bad'] = { id: 'bad', date: 'x' }; await p.fill('#paste', JSON.stringify(evil)); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /1 is damaged/); await act(p, 'do-import'); await sync(p); await p.click('nav [data-tab=today]'); A.match(await p.textContent('#app'), /2 of 16/); A.equal(cloud['meta/settings'].restLong, 105); ok('export and import bring everything back, and damaged items are left out'); await c.close();
 
   }
   if (part === 'all' || part === 'safety') {
@@ -139,7 +140,7 @@ const mock = () => { window.claude = { use: async n => n !== 'db' || window.__no
   await p.click('nav [data-tab=today]'); A.match(await text(), /Push-up3 × 8/); await act(p, 'start', '[data-mode=short]'); A.match(await text(), /Push-up: 5 easy reps/); await act(p, 'warm'); A.equal(await p.locator('.dial').count(), 1); A.doesNotMatch(await p.textContent('.dock'), /Check the locks/); await p.screenshot({ path: shots + '/47-pushup.png' }); await act(p, 'log'); await sync(p); await act(p, 'edit-set'); A.equal(await p.locator('.panel .dial').count(), 1); await act(p, 'save-set'); await sync(p);
   A.deepEqual(Object.values(cloud).find(d => d.status === 'active').entries[0].sets.map(x => [x.kg, x.reps]), [[0, 8]]); A.doesNotMatch(await text(), /\b0 kg|\b0 ×/); ok('push-ups are logged with reps only');
   await act(p, 'leave'); await p.click('nav [data-tab=settings]'); await p.screenshot({ path: shots + '/48-settings.png', fullPage: true }); await act(p, 'export'); await p.waitForTimeout(50); await p.clock.runFor(3500); const bk = await p.inputValue('#backup'); await c.close();
-  for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-21T19:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import'); const bad = JSON.parse(bk); bad.docs['sessions/badrun'] = { ...bad.docs['sessions/' + r.id], id: 'badrun', km: 'five' }; await p.fill('#paste', JSON.stringify(bad)); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /1 are damaged/); await act(p, 'do-import'); await sync(p); A.equal(cloud['sessions/' + r.id].km, 5); A.ok(cloud['meta/easier']); ok('runs and easier weeks travel with the backup'); await c.close();
+  for (const k in cloud) delete cloud[k]; ({ c, p } = await open('2026-12-21T19:00:00')); await p.click('nav [data-tab=settings]'); await act(p, 'import'); const bad = JSON.parse(bk); bad.docs['sessions/badrun'] = { ...bad.docs['sessions/' + r.id], id: 'badrun', km: 'five' }; await p.fill('#paste', JSON.stringify(bad)); await act(p, 'read-paste'); A.match(await p.textContent('.panel'), /1 is damaged/); await act(p, 'do-import'); await sync(p); A.equal(cloud['sessions/' + r.id].km, 5); A.ok(cloud['meta/easier']); ok('runs and easier weeks travel with the backup'); await c.close();
   for (const k in cloud) delete cloud[k];
   }
   if (part === 'all' || part === 'phone') {
