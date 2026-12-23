@@ -7,7 +7,7 @@ permissions: { contents: write }
 concurrency: { group: 'widget-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   widget:
-    runs-on: macos-26
+    runs-on: macos-26-intel # the Apple silicon ones are often never assigned
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
