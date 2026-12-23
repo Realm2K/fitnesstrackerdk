@@ -1,10 +1,10 @@
 // The iPhone app around this page (ios/App.swift). In a browser Phone.on is false and nothing here does anything.
 // The iPhone app keeps every document as a file on the phone, and gives the alerts a web page can't:
-// rest over while the phone is locked, and reminders on training days.
+// rest over while the phone is locked, the workout on the Lock Screen, and reminders on training days.
 const Phone = (() => {
   const app = typeof window !== 'undefined' && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.app;
   const on = !!app, call = (name, args = {}) => on ? app.postMessage({ ...args, name }) : Promise.resolve(null);
-  let restKey = null, planKey = null, timer = null, alerts = 'unknown';
+  let restKey = null, planKey = null, liveKey = null, timer = null, alerts = 'unknown';
   if (on) {
     // Store.js uses this exactly like the online copy, so the saved formats are the same everywhere
     const db = {
@@ -19,6 +19,12 @@ const Phone = (() => {
     const k = JSON.stringify(r); if (!on || k === restKey) return;
     restKey = k; call('rest', r || {}).catch(() => { restKey = null; });
   }
+  // The workout on the Lock Screen and in the Dynamic Island. now: { id, name, title, line, done, total, from, to } or null.
+  // The phone runs the countdown between from and to by itself, also while the app sleeps.
+  function live(now) {
+    const k = JSON.stringify(now); if (!on || k === liveKey) return;
+    liveKey = k; call('live', { now }).catch(() => { liveKey = null; });
+  }
   // list: [{ id, at: [year, month, day, hour, minute], title, body }]. Replaces every reminder set before.
   function reminders(list) {
     const k = JSON.stringify(list); if (!on || k === planKey) return;
@@ -26,5 +32,5 @@ const Phone = (() => {
   }
   const check = async () => { if (on) alerts = await call('alerts').catch(() => alerts); return alerts; };
   const ask = async () => { if (on) alerts = await call('ask').catch(() => alerts); return alerts; };
-  return { on, call, rest, reminders, check, ask, get alerts() { return alerts; } };
+  return { on, call, rest, live, reminders, check, ask, get alerts() { return alerts; } };
 })();
