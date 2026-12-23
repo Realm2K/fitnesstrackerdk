@@ -88,8 +88,9 @@ test('backup days', () => {
 });
 test('streak: this week never breaks it, short counts, a quiet week keeps the best', () => {
   const h = [w('2027-01-04', 'A'), w('2027-01-07', 'B'), w('2027-01-11', 'A'), ses('2027-01-14', three, { mode: 'short', workout: 'B' })];
-  A.deepEqual(E.streak(h, '2027-01-18', S), { now: 2, best: 2, thisWeek: 0 });
-  A.deepEqual(E.streak(h, '2027-01-26', S), { now: 0, best: 2, thisWeek: 0 });
+  const plain = { ...S, spareEvery: 0 };
+  A.deepEqual(E.streak(h, '2027-01-18', plain), { now: 2, best: 2, thisWeek: 0, spare: 0, saved: [] });
+  A.deepEqual(E.streak(h, '2027-01-26', plain), { now: 0, best: 2, thisWeek: 0, spare: 0, saved: [] });
 });
 test('weeks 3 and 4 have fewer sets at the end and week 5 is normal again', () => {
   const h = []; for (let i = 0; i < 5; i++) h.push(w(E.addDays('2027-01-04', 7 * i), 'A'), w(E.addDays('2027-01-07', 7 * i), 'B'));
@@ -233,3 +234,65 @@ test('reminders: Saturday only when it makes the week full', () => {
 });
 test('reminders: a session you moved is reminded on its new day', () => { const l = rem([], '2027-01-04', { A: { to: '2027-01-06', at: '2027-01-04T08:00:00.000Z' } }); A.equal(l[0].date, '2027-01-06'); });
 test('reminders: follow other days in the plan', () => { const p = structuredClone(P); p.workouts.A.day = 2; p.workouts.B.day = 5; A.deepEqual([...new Set(rem([], '2027-01-04', {}, p).map(x => E.dow(x.date)))], [2, 5]); });
+
+// ---- extra features ----
+const LIBX = require('../js/library.js').LIB;
+const fullWeeks = (from, n) => Array.from({ length: n }, (_, i) => [w(E.addDays(from, 7 * i), 'A'), w(E.addDays(from, 7 * i + 3), 'B')]).flat();
+test('week off: two full weeks earn one, it covers a quiet week, and the streak goes on without counting it', () => {
+  const h = fullWeeks('2027-01-04', 2);
+  A.equal(E.streak(h, '2027-01-14', S).spare, 1);
+  let s = E.streak(h, '2027-01-25', S); A.deepEqual([s.now, s.spare, s.saved], [2, 0, ['2027-01-18']]);
+  h.push(...fullWeeks('2027-01-25', 1)); s = E.streak(h, '2027-01-30', S); A.deepEqual([s.now, s.best], [3, 3]);
+  s = E.streak(h.slice(0, 4), '2027-02-01', S); A.deepEqual([s.now, s.spare, s.saved], [0, 0, ['2027-01-18']]); // a second quiet week with nothing saved
+});
+test('week off: never more than two saved, none before two full weeks, one session is still short of a week', () => {
+  A.equal(E.streak(fullWeeks('2027-01-04', 10), '2027-03-13', S).spare, 2);
+  A.equal(E.streak(fullWeeks('2027-01-04', 1), '2027-01-18', S).now, 0);
+  const s = E.streak([...fullWeeks('2027-01-04', 2), w('2027-01-18', 'A')], '2027-01-25', S); A.deepEqual([s.now, s.saved], [2, ['2027-01-18']]);
+  A.deepEqual(E.streak([], '2027-01-04', S), { now: 0, best: 0, thisWeek: 0, spare: 0, saved: [] });
+});
+test('after 16 sessions a new round starts and the total is kept', () => {
+  const r = n => { const x = E.round(n, S); return [x.n, x.done, x.full]; };
+  A.deepEqual([0, 1, 16, 17, 32, 33].map(r), [[1, 0, false], [1, 1, false], [1, 16, true], [2, 1, false], [2, 16, true], [3, 1, false]]); A.equal(E.round(40, S).total, 40);
+});
+test('a record is noticed as the set is logged, once, and never the first time', () => {
+  const old = [ses('2027-01-04', [en(G, 14, [10, 10, 9])])], now = (kg, reps) => ({ ...ses('2027-01-11', [en(G, kg, reps)]), status: 'active' });
+  A.equal(E.newRecord(now(14, [10]), 0, old), null); A.equal(E.newRecord(now(14, [11]), 0, old).reps, 11); A.equal(E.newRecord(now(14, [11, 11]), 0, old), null); A.equal(E.newRecord(now(14, [11, 12]), 0, old).reps, 12);
+  A.equal(E.newRecord(now(16, [7]), 0, old).kind, 'weight'); A.equal(E.newRecord(now(16, [7, 8]), 0, old), null); A.equal(E.newRecord(now(14, [30]), 0, []), null);
+});
+test('warm-up sets: only for heavy, cold muscles, with the weight already on the dumbbells when it fits', () => {
+  const e = (ex, kg, done = 0, at = '') => ({ ex, target: { sets: [{ kg, reps: 8 }] }, sets: Array(done).fill({ kg, reps: 8, at }) }), f = (l, i, mode = 'full', s = S) => E.warmup(l, i, LIBX, s, mode);
+  A.equal(f([e(G, 24)], 0), null); // the warm-up page has the first one
+  A.deepEqual(f([e(G, 24, 3), e('db-bench-press', 20)], 1), { kg: 12, reps: 6, ready: false }); // one dumbbell in use, so the pair must be set
+  A.deepEqual(f([e('db-squat', 14, 3), e('db-bench-press', 24)], 1), { kg: 14, reps: 6, ready: true });
+  A.equal(f([e(G, 24, 3), e('db-bench-press', 14)], 1), null); A.equal(f([e(G, 24, 3), e('romanian-deadlift', 24)], 1), null); A.equal(f([e(G, 24, 3), e('lateral-raise', 16)], 1), null);
+  A.equal(f([e('db-bench-press', 20, 3), e('incline-press', 18)], 1), null); A.equal(f([e(G, 24, 3), e('db-bench-press', 20, 1)], 1), null); A.equal(f([e(G, 24, 3), e('db-bench-press', 20)], 1, 'short'), null);
+  for (const kg of LADDER) { const x = f([e(G, 32, 3), e('db-bench-press', kg)], 1); A.ok(!x || (LADDER.includes(x.kg) && x.kg < kg)); }
+});
+test('month: days, full weeks, totals and what got stronger', () => {
+  const h = [ses('2026-12-28', [en(G, 14, [8, 8, 8])]), ses('2027-01-04', [en(G, 14, [10, 10, 10]), en('db-bench-press', 10, [10])]), ses('2027-01-07', three, { workout: 'B' }), { id: 'r', type: 'run', status: 'done', date: '2027-01-09', startedAt: '2027-01-09T10:00:00Z', km: 5, min: 30, entries: [] }, ses('2027-01-31', three), ses('2027-02-01', three)];
+  const m = E.monthReport(h, '2027-01', S); A.equal(m.sessions, 3); A.equal(m.runs, 1); A.equal(m.weeks.length, 5); A.deepEqual(m.weeks.map(x => x.full), [false, true, false, false, false]);
+  A.equal(m.weeks[0].days.filter(Boolean).length, 3); A.equal(m.weeks.flatMap(x => x.days).filter(Boolean).length, 31); A.equal(m.weeks[1].days[0].lift, 'A'); A.ok(m.weeks[1].days[5].run); A.ok(m.better.some(b => b.ex === G && b.from.reps === 8));
+  A.equal(E.monthReport([ses('2027-01-04', [en('db-bench-press', 10, [10]), en('one-arm-row', 10, [10])])], '2027-01', S).kg, 400); // two dumbbells, two sides
+  A.equal(E.monthReport(h, '2026-11', S).sets, 0); A.deepEqual([E.addMonths('2026-12', 1), E.addMonths('2027-01', -1), E.addMonths('2027-01', -13)], ['2027-01', '2026-12', '2025-12']);
+});
+test('stronger since the start: needs three sessions, ignores bodyweight and one careful first guess', () => {
+  const h = [ses('2027-01-04', [en(G, 10, [8]), en('push-up', 0, [5])]), ses('2027-01-11', [en(G, 14, [8]), en('push-up', 0, [9])])]; A.equal(E.strength(h).n, 0);
+  h.push(ses('2027-01-18', [en(G, 16, [8]), en('push-up', 0, [15])])); const s = E.strength(h); A.equal(s.n, 1); A.equal(s.pct, 15);
+});
+test('standing still: found after 4 sessions without progress, quiet after Keep it, pain, a break or a harder version', () => {
+  const at = (n, reps, o) => Array.from({ length: n }, (_, i) => ses(E.addDays('2027-01-04', 7 * i), [en(G, 14, reps(i), o)])), flat = at(5, () => [10, 10, 10]), d = '2027-02-04', f = (h, seen, pain, day = d) => E.stuck(h, day, S, seen, pain);
+  A.deepEqual(f(flat), [G]); A.deepEqual(f(flat.slice(0, 4)), []); A.deepEqual(f(at(5, i => [10 + (i === 4), 10, 10])), []);
+  A.deepEqual(f(flat, { [G]: '2027-02-01' }), []); A.deepEqual(f(flat, { [G]: '2027-01-01' }), [G]); A.deepEqual(f(flat, {}, { [G]: { on: true } }), []); A.deepEqual(f(flat, {}, {}, '2027-02-20'), []);
+  A.deepEqual(f(at(5, () => [10, 10, 10], T(14, [10], 8, 'harder', { tip: 'x' }))), []);
+  A.deepEqual(f([flat[0], ...flat.slice(1).map(s => ({ ...s, date: E.addDays(s.date, 21) }))], {}, {}, '2027-02-25'), []);
+});
+test('following the suggestions never counts as standing still', () => {
+  for (const ex of Object.keys(EXERCISES)) { const h = []; for (let i = 0; i < 60; i++) { const d = E.addDays('2027-01-04', 7 * i), t = E.suggest(ex, h, d, 3, S); if (['harder'].includes(t.kind)) break; A.deepEqual(E.stuck(h, d, S), [], `${ex}, session ${i}`); h.push(ses(d, [{ ex, target: t, rating: 'good', sets: t.sets.map(s => ({ kg: s.kg, reps: s.reps })) }])); } }
+});
+test('a forgotten workout gets the numbers of its day and sits in the right place', () => {
+  const h = [ses('2027-01-04', [en(G, 14, [10, 10, 10])]), ses('2027-01-14', [en(G, 14, [12, 12, 12])])], x = E.forgotten('A', '2027-01-11', 'f', h, P, S, {});
+  A.equal(E.localDate(new Date(x.startedAt)), '2027-01-11'); A.equal(x.status, 'done'); A.deepEqual(x.entries.find(e => e.ex === G).sets.map(s => s.reps), [11, 11, 11]); A.ok(E.counts(x, S));
+  A.equal(E.counted([...h, x], S).length, 3); A.deepEqual(reps(E.suggest(G, [...h, x], '2027-01-18', 3, S)), [13, 13, 13]);
+  for (const e of x.entries) for (const s of e.sets) A.ok(!s.kg || LADDER.includes(s.kg));
+});

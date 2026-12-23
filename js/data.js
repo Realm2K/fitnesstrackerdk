@@ -69,6 +69,9 @@ const DEFAULT_SETTINGS = {
   easyWeekFrom: 3, easyWeekTo: 4,
   dropLifts: 3, easierAfterWeeks: 8, easierPauseDays: 14, // when an easier week is suggested, and how long "Not now" lasts
   muscleMin: 2, // fewer hard sets a week than this is pointed out
+  spareEvery: 2, spareMax: 2, // full weeks that earn a week off for the streak, and how many can be saved up
+  warmFrom: 16, // a cold muscle gets a light set first from this weight
+  stuckAfter: 4, stuckPause: 28, // sessions without progress before a change is suggested, and how long "Keep it" lasts
   remind: 1, remindAt: 17 * 60, // reminders in the iPhone app: on or off, and minutes after midnight
 };
 
