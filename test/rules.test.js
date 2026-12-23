@@ -296,3 +296,16 @@ test('a forgotten workout gets the numbers of its day and sits in the right plac
   A.equal(E.counted([...h, x], S).length, 3); A.deepEqual(reps(E.suggest(G, [...h, x], '2027-01-18', 3, S)), [13, 13, 13]);
   for (const e of x.entries) for (const s of e.sets) A.ok(!s.kg || LADDER.includes(s.kg));
 });
+test('Saturday extra: three small, different, pain-free exercises that are not in the plan, for what got the least work', () => {
+  const h = fullWeeks('2027-01-04', 2), x = E.extra(h, '2027-01-16', LIBX, P, S), inPlan = P.order.flatMap(k => P.workouts[k].items.map(i => i.ex));
+  A.equal(x.entries.length, 3); A.equal(new Set(x.muscles).size, 3); A.ok(x.minutes <= 15);
+  for (const e of x.entries) { A.equal(EXERCISES[e.ex].rest, 'short'); A.ok(!inPlan.includes(e.ex)); A.equal(e.target.sets.length, 2); for (const s of e.target.sets) A.ok(!s.kg || LADDER.includes(s.kg)); }
+  const first = x.entries[0].ex; A.ok(!E.extra(h, '2027-01-16', LIBX, P, S, { [first]: { on: true } }).entries.some(e => e.ex === first));
+  A.equal(E.extra([], '2027-01-16', LIBX, P, S).entries.length, 3);
+});
+test('a Saturday extra counts as a session but never changes whose turn it is', () => {
+  const h = [w('2027-01-04', 'A'), w('2027-01-07', 'B')], sat = w('2027-01-09', E.EXTRA), a = E.next(h, '2027-01-10', P, S), b = E.next([...h, sat], '2027-01-10', P, S);
+  A.deepEqual([b.workout, b.date], [a.workout, a.date]); A.deepEqual([b.workout, b.date], ['A', '2027-01-11']); A.equal(E.counted([...h, sat], S).length, 3);
+  const c = E.next([w('2027-01-04', 'A'), w('2027-01-07', 'B'), w('2027-01-11', 'A'), w('2027-01-14', 'B'), w('2027-01-16', E.EXTRA)], '2027-01-18', P, S); A.deepEqual([c.workout, c.date], ['A', '2027-01-18']);
+  A.equal(E.next([sat], '2027-01-10', P, S).workout, 'A'); A.ok(!E.reminders([...h, sat], '2027-01-10', P, S).some(x => x.workout === E.EXTRA));
+});

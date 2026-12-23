@@ -59,7 +59,7 @@
 
   // ---- extra screens and lines, in extra.js ----
   const X = Extra({ E, ui, esc, info, today, settings, sessions, plan, pain, upNext, moves, fmtDay, amount, toast,
-    planUse: ex => planUse(ex), render: () => render(), sheet: s => sheet(s), open: id => ACT.open({ id }), start: (key, mode) => start(key, mode) });
+    planUse: ex => planUse(ex), render: () => render(), sheet: s => sheet(s), open: id => ACT.open({ id }), start: (key, mode, own) => start(key, mode, own) });
 
   // ---- pictures ----
   // The 3D figure is redrawn about 30 times a second while it is on screen
@@ -111,7 +111,7 @@
     <div class="section"><h2>What you'll do</h2>${one ? `<p class="small soft">${esc(one)}</p>` : ''}<ul class="lifts pics">${entries.map(e => `<li><button data-act="show" data-ex="${esc(e.ex)}">${LIB[e.ex] ? Figure.thumb(e.ex) : ''}<span><b>${esc(info(e.ex).name)}</b><span class="num">${esc(targetText(e.target))}</span>${one ? '' : `<span class="small soft">${esc(e.target.reason)}</span>`}</span>${U.icon('next', 'end')}</button></li>`).join('')}</ul>
     ${reordered ? '<p class="small soft">Order changed so you adjust the dumbbells less. <button class="link" data-act="my-order">Use my order</button></p>' : ''}</div>`}
     ${act ? '' : `<div class="list section">${other.map(k => U.go(`Do ${esc(plan().workouts[k].name)} instead`, `data-act="pick" data-key="${esc(k)}"`, 'swap')).join('')}${U.go('Log a run', 'data-act="run"', 'run')}</div>`}
-    ${E.dow(d) === 5 && !act && nx.date !== d ? '<p class="note" style="margin-top:18px"><b>Saturday is a free extra.</b> An easy run or a short workout if you feel like it. Resting is just as good.</p>' : ''}
+    ${E.dow(d) === 5 && !act && nx.date !== d ? X.saturday(nx, d) : ''}
     ${weekCard(all, d, st, S)}`;
   }
 
@@ -130,10 +130,10 @@
   }
 
   // ---- workout ----
-  function start(key, mode) {
+  function start(key, mode, own) { // own: a ready-made list of exercises instead of one from the plan
     wakeAudio(); stayAwake(); if (Phone.alerts === 'undecided') Phone.ask().then(render);
     const S = settings(), now = new Date(), id = E.localDate(now) + '-' + Math.random().toString(36).slice(2, 9);
-    save({ id, type: 'lift', workout: key, name: plan().workouts[key].name, mode, status: 'active', date: E.localDate(now), startedAt: now.toISOString(), warm: false, entries: E.build(key, mode, sessions(), E.localDate(now), plan(), S, pain()), rest: null, draft: null });
+    save({ id, type: 'lift', workout: key, name: own ? own.name : plan().workouts[key].name, mode, status: 'active', date: E.localDate(now), startedAt: now.toISOString(), warm: false, entries: own ? own.entries : E.build(key, mode, sessions(), E.localDate(now), plan(), S, pain()), rest: null, draft: null });
     ui.view = 'workout'; ui.focus = null; ui.pick = null; scrollTo(0, 0); render();
   }
   const complete = e => e.skipped || e.sets.length >= E.planned(e);
@@ -442,7 +442,7 @@
     if (k.type === 'edit') return wrap(`<h2>Correct set ${k.s + 1}</h2>${k.kg ? dial('ekg', k.kg, 'kg') : ''}${dial('ereps', k.reps, 'reps')}<button class="big" data-act="save-set">Save</button><button class="plain danger" data-act="del-set">Delete this set</button>${close}`);
     if (k.type === 'swap') {
       const inUse = k.e != null ? active().entries.map(e => e.ex) : plan().workouts[k.key].items.map(i => i.ex), name = info(k.ex).name.toLowerCase();
-      if (k.to) return wrap(`<h2>${esc(info(k.to).name)} instead of ${esc(name)}</h2>${k.e != null ? '<button class="big" data-act="swap-today">Just today</button>' : ''}<button class="${k.e != null ? 'second' : 'big'}" data-act="swap-always">${k.e != null ? 'From now on' : 'Change my plan'}</button><p class="soft small">Your history for both is kept.</p><button class="plain" data-act="swap-to" data-ex="">Other choices</button>`);
+      if (k.to) return wrap(`<h2>${esc(info(k.to).name)} instead of ${esc(name)}</h2>${k.e != null ? '<button class="big" data-act="swap-today">Just today</button>' : ''}${plan().workouts[k.key] ? `<button class="${k.e != null ? 'second' : 'big'}" data-act="swap-always">${k.e != null ? 'From now on' : 'Change my plan'}</button>` : ''}<p class="soft small">Your history for both is kept.</p><button class="plain" data-act="swap-to" data-ex="">Other choices</button>`);
       return wrap(`<h2>Same muscles as ${esc(name)}</h2>${E.alternatives(k.ex, inUse, LIB).length ? '' : '<p class="soft">Nothing else here trains the same muscles.</p>'}<div class="list">${E.alternatives(k.ex, inUse, LIB, k.all ? 20 : 3).map(a => `<button class="card" data-act="swap-to" data-ex="${a}">${Figure.thumb(a)}<span><b>${esc(info(a).name)}</b><span class="small soft">${esc(LIB[a].why)}${hurts(a) ? ' You reported pain here.' : ''}</span></span></button>`).join('')}</div>${!k.all && E.alternatives(k.ex, inUse, LIB, 20).length > 3 ? '<button class="second" data-act="swap-all">Show more</button>' : ''}${close}`);
     }
     if (k.type === 'move') { const name = plan().workouts[k.key].name; return wrap(`<h2>Move ${esc(name)} to</h2><div class="stack">${E.moveDays(sessions(), today(), plan(), settings(), moves(), k.key).map(x => `<button class="second" data-act="move" data-key="${esc(k.key)}" data-to="${x.date}">${fmtDay(x.date)}${x.close ? '<br><span class="small">Next to another session, so take it easy</span>' : ''}</button>`).join('')}</div>${moves()[k.key] ? `<button class="plain" data-act="unmove" data-key="${esc(k.key)}">Back to the planned day</button>` : ''}${close}`); }

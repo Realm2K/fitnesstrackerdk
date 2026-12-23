@@ -273,7 +273,8 @@ const Engine = (() => {
   // moves: { A: { to: date, at: time } } = a session you moved yourself. It holds until that workout is done or the day has passed.
   function next(all, today, plan, S, moves = {}) {
     const done = counted(all, S), last = done[done.length - 1], days = mainDays(plan);
-    const order = plan.order, i = last && !(plan.newAt && last.startedAt < plan.newAt) ? order.indexOf(last.workout) : -1, // a new plan starts with its first workout
+    const order = plan.order, turn = done.filter(s => s.workout !== EXTRA).pop(), // an extra workout never changes whose turn it is
+       i = turn && !(plan.newAt && turn.startedAt < plan.newAt) ? order.indexOf(turn.workout) : -1, // a new plan starts with its first workout
        workout = order[(i + 1) % order.length];
     const mon = weekStart(today), d = dow(today), n = done.filter(s => s.date >= mon && s.date <= today).length;
     const free = day => !last || daysBetween(last.date, addDays(mon, day)) >= 2, ok = x => !D.NEVER.includes(x % 7);
@@ -550,6 +551,19 @@ const Engine = (() => {
     });
   }
 
+  // ---- Saturday extra ----
+  // Three small exercises, 2 sets each, for the muscles that got the least work in the last two weeks. Nothing heavy, so
+  // Monday stays fresh. Exercises from your plan and ones that hurt are left out.
+  const EXTRA = 'extra';
+  function extra(all, today, lib, plan, S, pain = {}) {
+    const sets = Object.fromEntries(muscles(all, today, lib, S).list.map(m => [m.id, m.two])), used = new Set(plan.order.flatMap(k => plan.workouts[k].items.map(i => i.ex)));
+    const main = ex => Object.entries(parts(ex, lib)).filter(([, w]) => w === 1).map(([m]) => m), need = ex => Math.min(...main(ex).map(m => sets[m]));
+    const pool = Object.keys(lib).filter(ex => D.EXERCISES[ex] && D.EXERCISES[ex].rest === 'short' && !used.has(ex) && !(pain[ex] && pain[ex].on)).sort((a, b) => need(a) - need(b)), out = [];
+    for (const ex of pool) if (out.length < 3 && !out.some(o => main(o).some(m => main(ex).includes(m)))) out.push(ex);
+    const entries = out.map(ex => ({ ex, target: suggest(ex, all, today, S.shortSets, S), sets: [], rating: null, skipped: false }));
+    return { entries, muscles: out.map(ex => MUSCLES[main(ex)[0]]), minutes: minutes(entries, 'short', S) };
+  }
+
   // ---- a workout you forgot to log ----
   // Filled with what the plan suggested for that day. You correct it afterwards.
   function forgotten(key, date, id, all, plan, S, pain) {
@@ -557,6 +571,6 @@ const Engine = (() => {
     return { id, type: 'lift', workout: key, name: plan.workouts[key].name, mode: 'full', status: 'done', date, startedAt: at, endedAt: at, warm: true, later: true, rest: null, draft: null,
       entries: build(key, 'full', past, date, plan, S, pain).map(e => ({ ...e, sets: e.target.sets.map(s => ({ kg: s.kg, reps: s.reps })) })) };
   }
-  return { round, newRecord, warmup, month, addMonths, monthReport, strength, stuck, forgotten, reminders, localDate, addDays, daysBetween, dow, weekStart, roundDown, up, down, ceil, setCount, isDone, counts, counted, doneSessions, perfs, longestGap, wasBad, suggest, changes, generate, validPlan, moveItem, series, week, upcoming, moveDays, mainDays, alternatives, isBody, easyOn, easierWeek, runs, pace, muscles, MUSCLES, swapEntry, swapPlan, phase, isEasyWeek, streak, next, build, planned, steps, current, restAfter, minutes, records };
+  return { EXTRA, extra, round, newRecord, warmup, month, addMonths, monthReport, strength, stuck, forgotten, reminders, localDate, addDays, daysBetween, dow, weekStart, roundDown, up, down, ceil, setCount, isDone, counts, counted, doneSessions, perfs, longestGap, wasBad, suggest, changes, generate, validPlan, moveItem, series, week, upcoming, moveDays, mainDays, alternatives, isBody, easyOn, easierWeek, runs, pace, muscles, MUSCLES, swapEntry, swapPlan, phase, isEasyWeek, streak, next, build, planned, steps, current, restAfter, minutes, records };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
