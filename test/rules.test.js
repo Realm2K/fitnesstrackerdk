@@ -240,6 +240,7 @@ test('moving a session: holds, ends when done or when the day has passed', () =>
   A.equal(E.next(h, '2027-01-05', P, S, mv).date, '2027-01-09'); A.equal(E.next(h, '2027-01-10', P, S, mv).date, '2027-01-10');
   A.equal(E.next([...h, w('2027-01-09', 'B')], '2027-01-10', P, S, mv).workout, 'A');
 });
+test('a day from the plan is never called a backup day', () => { const x = E.next([w('2026-12-28', 'A')], '2027-01-07', P, S); A.equal(x.date, '2027-01-07'); A.equal(x.workout, 'B'); A.equal(x.backup, false); });
 test('coming sessions alternate, avoid Tuesday and Friday and back-to-back days', () => { for (let i = 0; i < 14; i++) for (const p of [P, GEN({ days: [0, 3, 5] }), GEN({ days: [2, 6] })]) { const u = E.upcoming([w('2027-01-04', 'A')], E.addDays('2027-01-04', i), p, S, {}, 6); u.forEach((x, j) => { A.ok(![1, 4].includes(E.dow(x.date))); if (j) A.ok(E.daysBetween(u[j - 1].date, x.date) >= 2, u[j - 1].date + ' ' + x.date); }); } });
 test('move choices never include Tuesday, Friday or a day you already trained', () => { for (const x of E.moveDays([w('2027-01-04', 'A')], '2027-01-04', P, S, {}, 'B')) { A.ok(![1, 4].includes(E.dow(x.date))); A.notEqual(x.date, '2027-01-04'); } });
 test('generator: the usual answers give the starting plan', () => { const g = GEN(); for (const k of ['A', 'B']) { A.deepEqual(g.workouts[k].items, P.workouts[k].items); A.equal(g.workouts[k].day, P.workouts[k].day); } });
