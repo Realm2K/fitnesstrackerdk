@@ -29,7 +29,8 @@
   const wname = s => s.name || (plan().workouts[s.workout] || {}).name || 'Workout ' + s.workout;
 
   // ---- text ----
-  const fmtDay = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => new Date(d + 'T12:00').toLocaleDateString('en-GB', o);
+  const formats = {}; // making a date format is slow, using one is not, and a long history needs hundreds
+  const fmtDay = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => { const k = JSON.stringify(o); return (formats[k] = formats[k] || new Intl.DateTimeFormat('en-GB', o)).format(new Date(d + 'T12:00')); };
   const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const each = ex => info(ex).load === 'pair' ? 'kg each' : 'kg';
   const amount = x => x.kg ? `${x.kg} kg × ${x.reps}` : `${x.reps} reps`;
