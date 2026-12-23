@@ -197,14 +197,24 @@ const Engine = (() => {
     for (const s of counted(all, S)) { const w = weekStart(s.date); m[w] = (m[w] || 0) + 1; }
     return m;
   }
-  // The current week never breaks a streak while it is still running.
+  // The current week never breaks a streak while it is still running. Full weeks earn a week off: when a week falls
+  // short, one of those is used and the streak goes on. A week off is never counted as a trained week.
+  // spare: weeks off saved up. saved: the weeks (Mondays) that were covered.
   function streak(all, today, S) {
-    const m = weeks(all, S), ok = w => (m[w] || 0) >= S.sessionsPerWeek, cur = weekStart(today);
-    let n = ok(cur) ? 1 : 0;
-    for (let w = addDays(cur, -7); ok(w); w = addDays(w, -7)) n++;
-    let best = 0, run = 0, prev = null;
-    for (const w of Object.keys(m).sort()) { if (ok(w)) { run = prev && addDays(prev, 7) === w ? run + 1 : 1; best = Math.max(best, run); prev = w; } }
-    return { now: n, best, thisWeek: m[cur] || 0 };
+    const m = weeks(all, S), cur = weekStart(today), first = Object.keys(m).sort()[0], saved = [];
+    let now = 0, best = 0, spare = 0, full = 0;
+    for (let w = first; w && w <= cur; w = addDays(w, 7)) {
+      if ((m[w] || 0) >= S.sessionsPerWeek) { best = Math.max(best, ++now); if (S.spareEvery && ++full % S.spareEvery === 0) spare = Math.min(S.spareMax, spare + 1); }
+      else if (w === cur) break;
+      else if (now && spare) { spare--; saved.push(w); }
+      else now = spare = full = 0;
+    }
+    return { now, best, thisWeek: m[cur] || 0, spare, saved };
+  }
+  // After the goal the count starts a new round. Nothing is reset: total is every session ever.
+  function round(total, S) {
+    const n = Math.max(1, Math.ceil(total / S.goalSessions)), done = total - (n - 1) * S.goalSessions;
+    return { n, done, total, full: done === S.goalSessions };
   }
 
   // ---- easier week ----
@@ -263,7 +273,8 @@ const Engine = (() => {
   // moves: { A: { to: date, at: time } } = a session you moved yourself. It holds until that workout is done or the day has passed.
   function next(all, today, plan, S, moves = {}) {
     const done = counted(all, S), last = done[done.length - 1], days = mainDays(plan);
-    const order = plan.order, i = last && !(plan.newAt && last.startedAt < plan.newAt) ? order.indexOf(last.workout) : -1, // a new plan starts with its first workout
+    const order = plan.order, turn = done.filter(s => s.workout !== EXTRA).pop(), // an extra workout never changes whose turn it is
+       i = turn && !(plan.newAt && turn.startedAt < plan.newAt) ? order.indexOf(turn.workout) : -1, // a new plan starts with its first workout
        workout = order[(i + 1) % order.length];
     const mon = weekStart(today), d = dow(today), n = done.filter(s => s.date >= mon && s.date <= today).length;
     const free = day => !last || daysBetween(last.date, addDays(mon, day)) >= 2, ok = x => !D.NEVER.includes(x % 7);
@@ -474,6 +485,92 @@ const Engine = (() => {
     }
     return out;
   }
-  return { reminders, localDate, addDays, daysBetween, dow, weekStart, roundDown, up, down, ceil, setCount, isDone, counts, counted, doneSessions, perfs, longestGap, wasBad, suggest, changes, generate, validPlan, moveItem, series, week, upcoming, moveDays, mainDays, alternatives, isBody, easyOn, easierWeek, runs, pace, muscles, MUSCLES, swapEntry, swapPlan, phase, isEasyWeek, streak, next, build, planned, steps, current, restAfter, minutes, records };
+  // Did the set you just logged beat everything before it? Compares with earlier workouts and the sets before it today.
+  function newRecord(session, i, all) {
+    const e = session.entries[i], at = sets => records({ ...session, entries: [{ ...e, sets }] }, all)[0], now = at(e.sets), was = at(e.sets.slice(0, -1));
+    if (!now || (was && was.kind === now.kind && was.kg === now.kg && (now.kind === 'weight' || was.reps >= now.reps))) return null;
+    return now;
+  }
+
+  // ---- warm-up sets ----
+  // The warm-up covers the first exercise. Later ones get one light set, but only when they are heavy and use muscles that
+  // are still cold. The weight that is already on the dumbbells is used when it is light enough.
+  function warmup(entries, i, lib, S, mode) {
+    const e = entries[i], info = D.EXERCISES[e.ex], kg = e.target.sets[0].kg;
+    if (!i || !info || info.rest !== 'long' || isBody(e.ex) || e.sets.length || kg < S.warmFrom) return null;
+    const worked = entries.filter(x => x !== e && x.sets.length), main = x => Object.entries(parts(x.ex, lib)).filter(([, w]) => w === 1).map(([m]) => m);
+    const warm = new Set(worked.flatMap(main));
+    if (!worked.length || main(e).some(m => warm.has(m))) return null;
+    // The exercise trained last decides what is on the dumbbells now. A single dumbbell says nothing about the other one.
+    const last = worked.map(x => ({ x, s: x.sets[x.sets.length - 1] })).sort((a, b) => ((a.s.at || '') < (b.s.at || '') ? -1 : 1)).pop();
+    const on = info.load === 'single' || (D.EXERCISES[last.x.ex] || {}).load === 'pair' ? last.s.kg : 0;
+    if (on >= kg * .4 && on <= kg * .75) return { kg: on, reps: 6, ready: true };
+    return mode === 'short' ? null : { kg: roundDown(kg * .6), reps: 6, ready: false };
+  }
+
+  // ---- months ----
+  const month = d => d.slice(0, 7);
+  const addMonths = (m, n) => { const x = +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1 + n; return `${Math.floor(x / 12)}-${pad(x % 12 + 1)}`; };
+  const minutesOf = s => Math.max(0, Math.round((Date.parse(s.endedAt || s.startedAt) - Date.parse(s.startedAt)) / 6e4));
+  // Everything that was moved: both dumbbells, and both sides
+  const moved = e => { const x = D.EXERCISES[e.ex] || {}; return e.sets.reduce((n, s) => n + s.kg * s.reps, 0) * (x.load === 'pair' ? 2 : 1) * (x.perSide ? 2 : 1); };
+  function monthReport(all, m, S) {
+    const lifts = doneSessions(all).filter(s => month(s.date) === m && setCount(s)), ran = runs(all).filter(r => month(r.date) === m), w = weeks(all, S), days = {}, better = [];
+    for (const r of ran) days[r.date] = { run: true };
+    for (const s of lifts) days[s.date] = { ...days[s.date], lift: s.workout };
+    const first = m + '-01', before = all.filter(s => s.date < first), rows = [];
+    for (let d = weekStart(first); d < addMonths(m, 1) + '-01'; d = addDays(d, 7)) rows.push({ monday: d, full: (w[d] || 0) >= S.sessionsPerWeek, days: Array.from({ length: 7 }, (_, i) => addDays(d, i)).map(x => month(x) === m ? { date: x, ...days[x] } : null) });
+    for (const ex of new Set(lifts.flatMap(s => s.entries.filter(e => e.sets.length).map(e => e.ex)))) {
+      const top = l => l.length ? l.reduce((a, b) => b.score > a.score ? b : a) : null, was = top(series(ex, before)), now = top(series(ex, lifts));
+      if (was && now && now.score > was.score) better.push({ ex, from: was, to: now, pct: now.score / was.score - 1 });
+    }
+    return { month: m, sessions: lifts.filter(s => counts(s, S)).length, sets: lifts.reduce((n, s) => n + setCount(s), 0), minutes: lifts.reduce((n, s) => n + minutesOf(s), 0), kg: lifts.reduce((n, s) => n + s.entries.reduce((k, e) => k + moved(e), 0), 0),
+      runs: ran.length, km: Math.round(ran.reduce((n, r) => n + r.km, 0) * 10) / 10, weeks: rows, better: better.sort((a, b) => b.pct - a.pct) };
+  }
+  // How much stronger than at the start, averaged over the exercises done at least 3 times. The better of the first two
+  // sessions against the better of the last two, so one careful first guess or one bad day doesn't decide it.
+  function strength(all) {
+    const list = Object.keys(D.EXERCISES).filter(ex => !isBody(ex)).flatMap(ex => {
+      const a = series(ex, all).map(x => x.score); if (a.length < 3) return [];
+      return [{ ex, pct: Math.max(...a.slice(-2)) / Math.max(...a.slice(0, 2)) - 1 }];
+    });
+    return { n: list.length, pct: list.length ? Math.round(list.reduce((s, x) => s + x.pct, 0) / list.length * 100) : 0, list };
+  }
+
+  // ---- exercises that stand still ----
+  // No heavier weight, no better set and no better average than before for S.stuckAfter sessions, without a break, pain or a harder version
+  // that explains it. seen: { ex: the day you said "Keep it" }.
+  function stuck(all, today, S, seen = {}, pain = {}) {
+    return Object.keys(D.EXERCISES).filter(ex => {
+      const h = normal(ex, all), n = S.stuckAfter, late = h.slice(-n), old = h.slice(0, -n), t = p => p.target || {};
+      if (!n || h.length <= n || (pain[ex] && pain[ex].on) || (seen[ex] && daysBetween(seen[ex], today) < S.stuckPause)) return false;
+      if (daysBetween(h[h.length - 1].date, today) >= S.comebackDays1 || late.some(p => p.pain || t(p).tip || t(p).pre || ['start', 'comeback', 'return'].includes(t(p).kind))) return false;
+      if (late.some((p, i) => daysBetween((late[i - 1] || old[old.length - 1]).date, p.date) >= S.comebackDays1)) return false;
+      const top = (l, f) => Math.max(...l.map(f)), kg = p => top(p.sets, s => s.kg), sc = p => score(best(p)), avg = p => sum(p.sets.map(score)) / p.sets.length;
+      return [kg, sc, avg].every(f => top(late, f) <= top(old, f) + 1e-9);
+    });
+  }
+
+  // ---- Saturday extra ----
+  // Three small exercises, 2 sets each, for the muscles that got the least work in the last two weeks. Nothing heavy, so
+  // Monday stays fresh. Exercises from your plan and ones that hurt are left out.
+  const EXTRA = 'extra';
+  function extra(all, today, lib, plan, S, pain = {}) {
+    const sets = Object.fromEntries(muscles(all, today, lib, S).list.map(m => [m.id, m.two])), used = new Set(plan.order.flatMap(k => plan.workouts[k].items.map(i => i.ex)));
+    const main = ex => Object.entries(parts(ex, lib)).filter(([, w]) => w === 1).map(([m]) => m), need = ex => Math.min(...main(ex).map(m => sets[m]));
+    const pool = Object.keys(lib).filter(ex => D.EXERCISES[ex] && D.EXERCISES[ex].rest === 'short' && !used.has(ex) && !(pain[ex] && pain[ex].on)).sort((a, b) => need(a) - need(b)), out = [];
+    for (const ex of pool) if (out.length < 3 && !out.some(o => main(o).some(m => main(ex).includes(m)))) out.push(ex);
+    const entries = out.map(ex => ({ ex, target: suggest(ex, all, today, S.shortSets, S), sets: [], rating: null, skipped: false }));
+    return { entries, muscles: out.map(ex => MUSCLES[main(ex)[0]]), minutes: minutes(entries, 'short', S) };
+  }
+
+  // ---- a workout you forgot to log ----
+  // Filled with what the plan suggested for that day. You correct it afterwards.
+  function forgotten(key, date, id, all, plan, S, pain) {
+    const past = all.filter(s => s.date < date), at = new Date(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), 12).toISOString();
+    return { id, type: 'lift', workout: key, name: plan.workouts[key].name, mode: 'full', status: 'done', date, startedAt: at, endedAt: at, warm: true, later: true, rest: null, draft: null,
+      entries: build(key, 'full', past, date, plan, S, pain).map(e => ({ ...e, sets: e.target.sets.map(s => ({ kg: s.kg, reps: s.reps })) })) };
+  }
+  return { EXTRA, extra, round, newRecord, warmup, month, addMonths, monthReport, strength, stuck, forgotten, reminders, localDate, addDays, daysBetween, dow, weekStart, roundDown, up, down, ceil, setCount, isDone, counts, counted, doneSessions, perfs, longestGap, wasBad, suggest, changes, generate, validPlan, moveItem, series, week, upcoming, moveDays, mainDays, alternatives, isBody, easyOn, easierWeek, runs, pace, muscles, MUSCLES, swapEntry, swapPlan, phase, isEasyWeek, streak, next, build, planned, steps, current, restAfter, minutes, records };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

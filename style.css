@@ -215,3 +215,15 @@ nav svg{width:24px;height:24px}
 @media(max-width:350px){h1{font-size:28px}.dial{grid-template-columns:60px minmax(0,1fr) 60px}.pics img{width:52px}.second{padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 .live:not(.on)+.hint{visibility:hidden}
+/* extra.js: your own note, month calendar */
+.own{display:block;width:100%;text-align:left;margin-top:8px;padding:8px 12px;min-height:44px;border-left:4px solid var(--gold);background:var(--card);border-radius:4px 12px 12px 4px;font-weight:600;overflow-wrap:anywhere}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 24px;gap:6px;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
+.cal b{font-size:15px;font-weight:600;color:var(--soft)}
+.cal i{font-style:normal;height:40px;display:grid;place-items:center;border-radius:12px;border:2px solid transparent}
+.cal .on{background:var(--blue);color:#fff;font-weight:800}
+.cal .ran{border-color:var(--blue);font-weight:600}
+.cal .now:not(.on){background:var(--card);border-color:var(--line)}
+.cal .full{color:var(--ok);font-weight:800;font-size:20px}
+.light{margin-top:6px}
+/* On a short screen the reps must stay above the Log button, also with a note and a light set */
+@media(max-height:700px){.own{margin-top:6px;padding:3px 12px;min-height:34px}.light{margin-top:3px}p:has(+.own+.light){display:none}}
