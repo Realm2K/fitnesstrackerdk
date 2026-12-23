@@ -40,6 +40,12 @@ const Extra = h => {
     return `<h2>${now ? 'No problem' : `Move ${esc(name)}`}</h2>${now ? `<button class="big" data-act="later-short" data-key="${esc(k.key)}">Short version now, ${min} min</button><p class="soft">It counts in full. Or pick another day:</p>` : ''}<div class="stack">${days.map(x => `<button class="second" data-act="move" data-key="${esc(k.key)}" data-to="${x.date}">${fmtDay(x.date)}${x.close ? ', next to another session' : ''}</button>`).join('')}</div>`;
   }
 
+  // ---- Saturday ----
+  function saturday(nx, d) {
+    const x = nx.doneToday ? null : E.extra(sessions(), d, LIB, plan(), settings(), pain()), list = x && x.muscles.map(m => m.toLowerCase());
+    return `<div class="note gap"><p><b>Saturday is a free extra.</b> An easy run or a short workout if you feel like it. Resting is just as good.</p>${x && x.entries.length ? `<button class="second gap" data-act="extra">Extra workout, ${x.minutes} min</button><p class="small soft gap">${esc(list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0]).replace(/^./, c => c.toUpperCase())}, which got the least work lately. Nothing heavy.</p>` : ''}</div>`;
+  }
+
   // ---- while training ----
   const noteLine = ex => note(ex) ? `<button class="own" data-act="note" data-ex="${esc(ex)}" aria-label="Your note: ${esc(note(ex))}. Edit">${esc(note(ex))}</button>` : '';
   const noteAdd = ex => note(ex) ? '' : `<button class="plain" data-act="note" data-ex="${esc(ex)}">Add your own note</button>`;
@@ -90,6 +96,7 @@ const Extra = h => {
   const acts = {
     later: d => sheet({ type: 'later', key: d.key }),
     'later-short': d => { ui.sheet = null; start(d.key, 'short'); },
+    extra: () => start(E.EXTRA, 'short', { name: 'Extra workout', entries: E.extra(sessions(), today(), LIB, plan(), settings(), pain()).entries }),
     note: d => sheet({ type: 'note', ex: d.ex }),
     'note-save': d => { const text = document.getElementById('note').value.trim().slice(0, 140); ui.sheet = null; Store.put('meta/notes', { ...Store.get('meta/notes'), [d.ex]: { text, at: new Date().toISOString() } }); toast(text ? 'Note saved' : 'Note removed'); },
     'stuck-keep': d => { const s = seen(); Store.put('meta/seen', { ...s, stuck: { ...s.stuck, [d.ex]: today() } }); toast('It stays in your plan'); },
@@ -98,5 +105,5 @@ const Extra = h => {
     'forgot-key': d => sheet({ ...ui.sheet, key: d.key }),
     'forgot-day': d => { const key = ui.sheet.key, id = d.day + '-' + Math.random().toString(36).slice(2, 9); ui.sheet = null; Store.put('sessions/' + id, E.forgotten(key, d.day, id, sessions(), plan(), settings(), pain())); open(id); },
   };
-  return { forgotRow, monthRow, filled, countLine, spareLine, goalText, hello, tip, later, noteLine, noteAdd, warmLine, logged, viewMonth, laterNote, acts, sheets: { later: laterSheet, note: noteSheet, forgot: forgotSheet } };
+  return { saturday, forgotRow, monthRow, filled, countLine, spareLine, goalText, hello, tip, later, noteLine, noteAdd, warmLine, logged, viewMonth, laterNote, acts, sheets: { later: laterSheet, note: noteSheet, forgot: forgotSheet } };
 };
