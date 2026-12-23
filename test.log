@@ -1,0 +1,7 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test -project TrainingLog.xcodeproj -scheme WidgetTest -configuration Debug -destination id=0AA1F280-BBF7-4AF3-B47D-5C7929129639 -derivedDataPath build-widget CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = -
+    CODE_SIGNING_ALLOWED = YES
+
