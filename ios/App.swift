@@ -1,5 +1,6 @@
 // The iPhone app: the web app in a full-screen page, plus what a web page can't do on an iPhone.
 // Everything stays on the phone. js/phone.js is the other half of this file.
+import ActivityKit
 import AVFoundation
 import UIKit
 import UserNotifications
@@ -7,7 +8,8 @@ import WebKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    static var opened = "" // the alert that opened the app: "rest", "remind" or nothing
+    static var opened = "" // what opened the app: "rest" (the rest alert or the workout on the Lock Screen), "remind" or nothing
+    static func open(_ by: String) { opened = by; NotificationCenter.default.post(name: .init("opened"), object: nil) }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = self
@@ -19,7 +21,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         done(n.request.identifier == Alerts.restID ? [] : [.banner, .list, .sound])
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
-        AppDelegate.opened = r.notification.request.identifier == Alerts.restID ? "rest" : "remind"
+        AppDelegate.open(r.notification.request.identifier == Alerts.restID ? "rest" : "remind")
         done()
     }
 }
@@ -31,15 +33,18 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let w = UIWindow(windowScene: scene)
         w.backgroundColor = UIColor(named: "Cream")
         window = w
+        if !options.urlContexts.isEmpty { AppDelegate.open("rest") }
         let show = { w.rootViewController = PageController(); w.makeKeyAndVisible() }
         #if DEBUG
-        SelfTest.begin(show)
+        if #available(iOS 16.2, *) { SelfTest.begin(show) }
         #else
         show()
         #endif
     }
+    // Only the workout on the Lock Screen opens the app with an address
+    func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) { AppDelegate.open("rest") }
     #if DEBUG
-    func sceneDidEnterBackground(_ scene: UIScene) { SelfTest.writeWaiting() }
+    func sceneDidEnterBackground(_ scene: UIScene) { if #available(iOS 16.2, *) { SelfTest.writeWaiting() } }
     #endif
 }
 
@@ -107,6 +112,33 @@ enum Alerts {
     }
 }
 
+// MARK: - The workout on the Lock Screen and in the Dynamic Island. ios/Live.swift has the look.
+
+@available(iOS 16.2, *)
+@MainActor
+enum Live {
+    private static var queue: Task<Void, Never>?
+    static func show(_ now: [String: Any]?) {
+        let before = queue
+        queue = Task { await before?.value; await set(now) } // one at a time, in order
+    }
+    private static func set(_ now: [String: Any]?) async {
+        let shown = Activity<WorkoutAttributes>.activities, saved = UserDefaults.standard
+        guard let now, let id = now["id"] as? String else {
+            for a in shown { await a.end(nil, dismissalPolicy: .immediate) }
+            return saved.removeObject(forKey: "live")
+        }
+        let date = { (k: String) in (now[k] as? Double).map { Date(timeIntervalSince1970: $0) } }, text = { (k: String) in now[k] as? String ?? "" }
+        let state = WorkoutAttributes.ContentState(title: text("title"), line: text("line"), done: now["done"] as? Int ?? 0, total: now["total"] as? Int ?? 0, from: date("from"), to: date("to"))
+        let content = ActivityContent(state: state, staleDate: state.to.flatMap { $0 > Date() ? $0 : nil })
+        for a in shown where a.attributes.id != id { await a.end(nil, dismissalPolicy: .immediate) }
+        if let a = shown.first(where: { $0.attributes.id == id && ($0.activityState == .active || $0.activityState == .stale) }) { return await a.update(content) }
+        // Swiped away: leave it away until the next workout
+        guard saved.string(forKey: "live") != id, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        if (try? Activity.request(attributes: WorkoutAttributes(id: id, name: text("name")), content: content)) != nil { saved.set(id, forKey: "live") }
+    }
+}
+
 // MARK: - The page
 
 final class PageController: UIViewController, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKURLSchemeHandler {
@@ -136,6 +168,9 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
         view.backgroundColor = UIColor(named: "Cream")
         view.addSubview(web)
         web.load(URLRequest(url: home))
+        NotificationCenter.default.addObserver(forName: .init("opened"), object: nil, queue: .main) { [weak self] _ in
+            self?.web.evaluateJavaScript("dispatchEvent(new Event('phone-opened'))")
+        }
     }
 
     // The page's own files, and nothing from the internet
@@ -154,7 +189,7 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
         decisionHandler(action.request.url?.scheme == "training" ? .allow : .cancel)
     }
     #if DEBUG
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { SelfTest.run(webView) }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { if #available(iOS 16.2, *) { SelfTest.run(webView) } }
     #endif
     // iOS can close the page in the background to free memory. Everything is saved, so just open it again.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.load(URLRequest(url: home)) }
@@ -180,6 +215,9 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
             reply(true, nil)
         case "reminders":
             Alerts.reminders(m["list"] as? [[String: Any]] ?? [])
+            reply(true, nil)
+        case "live":
+            if #available(iOS 16.2, *) { Live.show(m["now"] as? [String: Any]) }
             reply(true, nil)
         case "opened":
             reply(AppDelegate.opened, nil)

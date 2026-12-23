@@ -1,9 +1,12 @@
 // Only in test builds: uses the app in a simulator without a finger. Started with "-selftest <step>" by ios/simulator.sh.
 #if DEBUG
+import ActivityKit
+import SwiftUI
 import UIKit
 import UserNotifications
 import WebKit
 
+@available(iOS 16.2, *)
 enum SelfTest {
     static let step = UserDefaults.standard.string(forKey: "selftest")
     static let out = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -13,12 +16,27 @@ enum SelfTest {
     // Before the page loads: which alerts did the phone show while the app was away? (Quiet permission needs no question.)
     static func begin(_ go: @escaping () -> Void) {
         guard step != nil else { return go() }
+        if step == "looks" { return looks() }
         Alerts.center.requestAuthorization(options: [.alert, .sound, .provisional]) { _, _ in
             Alerts.center.getDeliveredNotifications { l in
                 write("delivered-before-" + step!, l.map { "\($0.date) | \($0.request.identifier) | \($0.request.content.title) | \($0.request.content.body)" }.joined(separator: "\n"))
                 DispatchQueue.main.async(execute: go)
             }
         }
+    }
+
+    // The Lock Screen view in every state, drawn inside the app
+    static func looks() {
+        let now = Date(), S = { (t: String, l: String, d: Int, from: Double?, to: Double?) in WorkoutAttributes.ContentState(title: t, line: l, done: d, total: 15, from: from.map { now + $0 }, to: to.map { now + $0 }) }
+        let all = [S("Warm-up", "Then goblet squat", 0, nil, nil), S("Goblet squat", "Set 2 of 3: 14 kg × 8", 1, -60, 119), S("One-arm dumbbell overhead triceps extension", "Set 3 of 3: 14 kg × 12", 9, -10, 600),
+                   S("Goblet squat", "Set 2 of 3: 14 kg × 8", 1, -90, -1), S("All sets done", "Open the app to finish", 15, nil, nil)]
+        let view = VStack(spacing: 14) { ForEach(all, id: \.self) { LockScreenView(name: "Workout A", state: $0, stale: false).background(Ink.cream, in: RoundedRectangle(cornerRadius: 22)) } }.padding(12).frame(maxHeight: .infinity).background(Color.gray)
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first ?? ($0.delegate as? SceneDelegate)?.window }.first.map { $0.rootViewController = UIHostingController(rootView: view); $0.makeKeyAndVisible() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { write("looks", "ok | drawn") }
+    }
+
+    static var liveText: String {
+        Activity<WorkoutAttributes>.activities.map { "\($0.activityState) | \($0.attributes.name) | \($0.content.state.title) | \($0.content.state.line) | \($0.content.state.done) of \($0.content.state.total) | until \($0.content.state.to.map { ISO8601DateFormatter().string(from: $0) } ?? "-")" }.joined(separator: "\n")
     }
 
     private static var loads = 0
@@ -40,11 +58,12 @@ enum SelfTest {
             "beep": "await Phone.call('beep'); return 'beeped';",
             // Even with the page's own memory gone, the files bring everything back
             "restart": "if (!sessionStorage.again) { localStorage.clear(); sessionStorage.again = 1; location.reload(); return new Promise(() => {}); } await tap('[data-act=resume]'); return document.querySelectorAll('.chip.done').length + ' set logged | ' + text().slice(0, 200);",
+            "finish": "await tap('[data-act=resume]'); await tap('[data-act=ask-finish]'); await tap('[data-act=finish]'); await wait(() => Store.status() === 'cloud'); return text().slice(0, 200);",
             "settings": "await tap('[data-tab=settings]'); return text().slice(0, 900);",
         ]
         web.callAsyncJavaScript(common + (steps[step] ?? "throw new Error('no such step')"), arguments: [:], in: nil, in: .page) { r in
             switch r {
-            case .success(let v): write(step, "ok | \(v)")
+            case .success(let v): DispatchQueue.main.asyncAfter(deadline: .now() + 2) { write("live-after-" + step, liveText); write(step, "ok | \(v)") }
             case .failure(let e): if !reloads { write(step, "FAILED | \((e as NSError).userInfo)") }
             }
         }
@@ -53,12 +72,21 @@ enum SelfTest {
     static func writeWaiting() {
         write("background-at", ISO8601DateFormatter().string(from: Date()))
         let more = UIApplication.shared.beginBackgroundTask() // otherwise the app is frozen before the answer comes
+        write("live", liveText)
+        // An update with an alert opens the Dynamic Island for a few seconds, so its large view gets on a picture too
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
+            Task {
+                if let a = Activity<WorkoutAttributes>.activities.first { await a.update(a.content, alertConfiguration: .init(title: "Rest", body: "Test", sound: .default)) }
+                write("island-open", ISO8601DateFormatter().string(from: Date()))
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                UIApplication.shared.endBackgroundTask(more)
+            }
+        }
         Alerts.center.getPendingNotificationRequests { l in
             write("waiting-alerts", l.map { r -> String in
                 let at = (r.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? (r.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate()
                 return "\(at.map { ISO8601DateFormatter().string(from: $0) } ?? "-") | \(r.identifier) | \(r.content.title) | \(r.content.body)"
             }.sorted().joined(separator: "\n"))
-            DispatchQueue.main.async { UIApplication.shared.endBackgroundTask(more) }
         }
     }
 }
