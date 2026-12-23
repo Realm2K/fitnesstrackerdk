@@ -2,7 +2,7 @@
 // the month page, exercises that stand still, and a workout you forgot to log. The rules are in engine.js.
 // Saved: meta/notes { ex: { text, at } }, meta/seen { month, stuck: { ex: day } }.
 const Extra = h => {
-  const { E, ui, esc, info, today, settings, sessions, plan, pain, upNext, moves, fmtDay, amount, planUse, toast, render, sheet, open, start } = h;
+  const { E, ui, esc, info, today, settings, sessions, plan, pain, upNext, moves, fmtDay, amount, planUse, toast, render, sheet, open, start } = h, U = UI;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const monthName = (m, year) => fmtDay(m + '-15', { month: 'long', ...(year ? { year: 'numeric' } : {}) });
   const seen = () => Store.get('meta/seen') || {}, note = ex => { const n = (Store.get('meta/notes') || {})[ex]; return n && typeof n.text === 'string' ? n.text : ''; };
@@ -27,7 +27,7 @@ const Extra = h => {
   }
   function tip(d) {
     const last = E.addMonths(E.month(d), -1);
-    if (+d.slice(8) <= 7 && seen().month !== last && hadMonth(last)) return `<div class="note"><p><b>${monthName(last)} is done.</b> See what you did and what got stronger.</p><button class="plain" data-act="month" data-m="${last}">Look at ${monthName(last)}</button></div>`;
+    if (+d.slice(8) <= 7 && seen().month !== last && hadMonth(last)) return `<div class="note"><p><b>${monthName(last)} is done.</b> See what you did and what got stronger.</p><button class="second gap" data-act="month" data-m="${last}">Look at ${monthName(last)}</button></div>`;
     const ex = still(d)[0]; return ex ? stillNote(ex) : '';
   }
 
@@ -37,7 +37,7 @@ const Extra = h => {
     const S = settings(), d = today(), name = plan().workouts[k.key].name, nx = upNext(d), now = nx.date === d && !nx.doneToday;
     const days = E.moveDays(sessions(), d, plan(), S, moves(), k.key).filter(x => x.date !== d && x.date !== nx.date).slice(0, 5);
     const min = E.minutes(E.build(k.key, 'short', sessions(), d, plan(), S, pain()), 'short', S);
-    return `<h2>${now ? 'No problem' : `Move ${esc(name)}`}</h2>${now ? `<button class="big" data-act="later-short" data-key="${esc(k.key)}">Short version now, ${min} min</button><p class="soft">It counts in full. Or pick another day:</p>` : ''}<div class="stack">${days.map(x => `<button class="second" data-act="move" data-key="${esc(k.key)}" data-to="${x.date}">${fmtDay(x.date)}${x.close ? '<br><span class="small">Next to another session, so take it easy</span>' : ''}</button>`).join('')}</div>`;
+    return `<h2>${now ? 'No problem' : `Move ${esc(name)}`}</h2>${now ? `<button class="big" data-act="later-short" data-key="${esc(k.key)}">Short version now, ${min} min</button><p class="soft">It counts in full. Or pick another day:</p>` : ''}<div class="stack">${days.map(x => `<button class="second" data-act="move" data-key="${esc(k.key)}" data-to="${x.date}">${fmtDay(x.date)}${x.close ? ', next to another session' : ''}</button>`).join('')}</div>`;
   }
 
   // ---- while training ----
@@ -59,18 +59,19 @@ const Extra = h => {
   const stillNote = ex => `<div class="note"><p><b>${esc(info(ex).name)} has stood still for ${settings().stuckAfter} sessions.</b> That happens to everyone. A similar exercise for a few weeks can get it moving again.</p><div class="pair" style="margin-top:10px"><button class="second" data-act="ask-swap-plan" data-ex="${esc(ex)}" data-key="${esc(planUse(ex)[0])}">See swaps</button><button class="second" data-act="stuck-keep" data-ex="${esc(ex)}">Keep it</button></div></div>`;
 
   // ---- month ----
-  const hours = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? m % 60 + ' min' : ''}`.trim();
   function viewMonth() {
     const S = settings(), d = today(), now = E.month(d), m = ui.month || now, all = sessions(), x = E.monthReport(all, m, S), prev = E.monthReport(all, E.addMonths(m, -1), S), g = E.strength(all);
     const first = all.filter(s => s.status === 'done' && !s.deletedAt).map(s => E.month(s.date)).sort()[0] || now, name = monthName(E.addMonths(m, -1));
     // Only ever says "more than", never "less than"
-    const row = (label, v, was, val, unit = val) => v ? `<li><p class="row"><b>${label}</b><span class="num">${val(v)}</span></p>${was && v > was ? `<p class="small soft">${unit(v - was)} more than in ${name}</p>` : ''}</li>` : '';
+    const more = [[x.sessions - prev.sessions, n => plural(n, 'session')], [x.sets - prev.sets, n => plural(n, 'set')], [Math.round(x.km - prev.km), n => `${n} km of running`]].filter(([n]) => n > 0).map(([n, t]) => t(n));
+    const against = prev.sets || prev.runs ? more : [];
     const cell = c => !c ? '<i></i>' : `<i class="${c.lift ? 'on' : c.run ? 'ran' : ''}${c.date === d ? ' now' : ''}"${c.lift || c.run ? ` role="img" aria-label="${fmtDay(c.date)}: ${c.lift ? 'workout' : 'run'}"` : ''}>${+c.date.slice(8)}</i>`;
     const go = (to, t) => `<button class="second" data-act="month" data-m="${to}">${t}</button>`;
-    return `<div class="page stack"><button class="plain" data-act="tab" data-tab="history">Back to history</button><h1>${monthName(m, m.slice(0, 4) !== now.slice(0, 4))}</h1>
+    return `<div class="page stack">${U.back('History', 'tab', 'data-tab="history"')}<h1>${monthName(m, m.slice(0, 4) !== now.slice(0, 4))}</h1>
       <div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(t => `<b>${t}</b>`).join('')}<b></b>${x.weeks.map(w => w.days.map(cell).join('') + (w.full ? '<i class="full" role="img" aria-label="Full week">✓</i>' : '<i></i>')).join('')}</div>
       <p class="small soft">Blue is a workout${x.runs ? ', the outline is a run' : ''}. ✓ is a week with ${S.sessionsPerWeek} sessions.</p>
-      ${x.sets || x.runs ? `<ul class="lifts">${row('Sessions', x.sessions, prev.sessions, String)}${row('Sets', x.sets, prev.sets, String)}${row('Time training', x.minutes, prev.minutes, hours)}${row('Weight lifted in total', Math.round(x.kg), Math.round(prev.kg), v => v.toLocaleString('en-GB') + ' kg')}${x.runs ? row('Runs', x.km, prev.km, v => `${Math.round(v * 10) / 10} km`) : ''}</ul>` : `<p class="soft">Nothing here yet.</p>`}
+      ${x.sessions ? U.stats([[x.sessions, `session${x.sessions > 1 ? 's' : ''}`], [x.sets, 'sets'], x.minutes && (x.minutes < 90 ? [x.minutes, 'minutes'] : [Math.round(x.minutes / 6) / 10, 'hours'])]) : ''}
+      ${x.sets || x.runs ? `<p>${x.kg ? `You lifted <b>${Math.round(x.kg).toLocaleString('en-GB')} kg</b> in total. ` : ''}${x.runs ? `${plural(x.runs, 'run')}, ${x.km} km. ` : ''}${against.length ? `That is ${against.slice(0, 2).join(' and ')} more than in ${name}.` : ''}</p>` : '<p class="soft">Nothing here yet.</p>'}
       ${x.better.length ? `<div class="section"><h2>What got stronger</h2><ul class="lifts">${x.better.slice(0, 6).map(b => `<li><p class="row"><b>${esc(info(b.ex).name)}</b><span class="num">${amount(b.to)}</span></p><p class="small soft">Up from ${amount(b.from)}</p></li>`).join('')}</ul></div>` : ''}
       ${m === now && g.n >= 2 && g.pct >= 1 ? `<div class="section"><h2>Since you started</h2><p><b>About ${g.pct}% stronger</b>, on average over ${g.n} exercises.</p><p class="small soft">An estimate from weight and reps together, for exercises you did at least 3 times.</p></div>` : ''}
       ${m === now ? still(d).map(stillNote).join('') : ''}
@@ -82,6 +83,8 @@ const Extra = h => {
     const d = today(), done = new Set(E.doneSessions(sessions()).map(s => s.date)), days = Array.from({ length: 14 }, (_, i) => E.addDays(d, -i)).filter(x => !done.has(x));
     return `<h2>Add a workout you forgot</h2><div class="opts">${plan().order.map(o => `<button data-act="forgot-key" data-key="${esc(o)}" aria-pressed="${o === k.key}">${esc(plan().workouts[o].name)}</button>`).join('')}</div><p class="soft">Which day? The sets are filled in from your plan, and you correct them on the next page.</p><div class="stack">${days.map((x, i) => `<button class="second" data-act="forgot-day" data-day="${x}">${i === 0 && x === d ? 'Today' : fmtDay(x)}</button>`).join('')}</div>`;
   }
+  const forgotRow = () => `<div class="list">${U.go('Add a workout you forgot', 'data-act="forgot"', 'plus')}</div>`;
+  const monthRow = () => U.go('Your month', 'data-act="month"', 'plan', 'Training days, totals and what got stronger');
   const laterNote = s => s.later ? '<p class="note">Added afterwards, with the numbers from your plan. Correct the sets that were different.</p>' : '';
 
   const acts = {
@@ -95,5 +98,5 @@ const Extra = h => {
     'forgot-key': d => sheet({ ...ui.sheet, key: d.key }),
     'forgot-day': d => { const key = ui.sheet.key, id = d.day + '-' + Math.random().toString(36).slice(2, 9); ui.sheet = null; Store.put('sessions/' + id, E.forgotten(key, d.day, id, sessions(), plan(), settings(), pain())); open(id); },
   };
-  return { filled, countLine, spareLine, goalText, hello, tip, later, noteLine, noteAdd, warmLine, logged, viewMonth, laterNote, acts, sheets: { later: laterSheet, note: noteSheet, forgot: forgotSheet } };
+  return { forgotRow, monthRow, filled, countLine, spareLine, goalText, hello, tip, later, noteLine, noteAdd, warmLine, logged, viewMonth, laterNote, acts, sheets: { later: laterSheet, note: noteSheet, forgot: forgotSheet } };
 };
