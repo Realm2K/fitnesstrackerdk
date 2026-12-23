@@ -14,6 +14,16 @@ const Stage3D = (() => {
   }
   const mat = (c, r = .8, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
   const iron = mat(LOOK.iron, .55, .35), chrome = mat(LOOK.bar, .3, .8), pad = mat(LOOK.pad, .75), frame = mat(LOOK.frame, .4, .6);
+  // Paints small things on a material without a picture, from where each point sits on the body at rest (p, left and right alike)
+  const painted = (m, code) => { m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 p = vec3(abs(vRest.x), vRest.yz);\n' + code); }; m.customProgramCacheKey = () => code; return m; };
+  const EYE = 'float e = length(p.xy - vec2(.0294, 1.6402)); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.012), vec3(.13, .07, .035), smoothstep(.0022, .0030, e)), 1. - smoothstep(.0056, .0066, e));';
+  const FACE = `if (p.z > .09 && p.y > 1.5) {
+    float b = (p.x - .030) / .019, w = .0034 - .0014 * max(b, 0.), y = p.y - (1.6585 - .0035 * b * b); // eyebrows
+    float brow = (1. - smoothstep(w * .5, w, abs(y))) * (1. - smoothstep(.8, 1.05, abs(b)));
+    float l = p.x / .025, lip = (1. - smoothstep(.6, 1., l * l + pow((p.y - 1.5715) / .0085, 2.)));
+    diffuseColor.rgb = mix(mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.95, .74, .70), lip * .8), vec3(.085, .045, .026), brow * .75); }`;
   const shadow = o => { o.traverse(x => { x.castShadow = x.receiveShadow = true; }); return o; };
   // Adjustable dumbbell, 34 cm long, handle along x
   function dumbbell() {
@@ -42,7 +52,7 @@ const Stage3D = (() => {
       const rim = this.rim = new T.DirectionalLight('#dbe8ff', 1.1); s.add(rim, rim.target);
       const fl = this.floor = new T.Mesh(new T.PlaneGeometry(12, 12), new T.ShadowMaterial({ opacity: .2, color: '#4a3510' })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; s.add(fl);
       this.cam = new T.PerspectiveCamera(24, 1, .1, 40); this.checkShadows();
-      const g = bodyGeometry(); this.skin = mat(LOOK.skin, .72); this.mats = [this.skin, mat(LOOK.shorts, .9), mat(LOOK.shoes, .7), mat('#f7f4ee', .3), mat(LOOK.hair, .95), mat(LOOK.sole, .8)]; this.mats[1].side = this.mats[2].side = T.DoubleSide;
+      const g = bodyGeometry(); this.skin = painted(mat(LOOK.skin, .72), FACE); this.mats = [this.skin, mat(LOOK.shorts, .9), mat(LOOK.shoes, .7), painted(mat('#f3eee6', .35), EYE), mat(LOOK.hair, .95), mat(LOOK.sole, .8)]; this.mats[1].side = this.mats[2].side = T.DoubleSide;
       const bones = BODY.bones.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
       this.body = new T.SkinnedMesh(g, this.mats); this.body.frustumCulled = false; this.body.castShadow = this.body.receiveShadow = true;
       this.sk = new T.Skeleton(bones, bones.map(() => new T.Matrix4())); this.body.bind(this.sk, new T.Matrix4()); s.add(this.body); this.m = new Float32Array(BODY.bones.length * 16);

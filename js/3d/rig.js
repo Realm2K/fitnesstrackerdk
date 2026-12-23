@@ -39,8 +39,8 @@ const Rig = (() => {
   }
 
   /* pose: hip [x,y,z] middle of the hips, lean / turn / tip of the pelvis in degrees, bend: extra lean of the chest,
-     twistUp, look: extra lean of the head. legs {L,R}: ankle [x,y,z], toe: degrees out, pitch: heel up, pole.
-     arms {L,R}: grip [x,y,z] with thumb and elbow directions, or up and fore directions with thumb; back: shoulder blade back, hand: own hand direction. */
+     twistUp, look: extra lean of the head, neck: extra lean of the neck below it. legs {L,R}: ankle [x,y,z], toe: degrees out, pitch: heel up, pole.
+     arms {L,R}: grip [x,y,z] with thumb and elbow directions (hang: a: the height follows from an arm that hangs with the elbow bent only a degrees), or up and fore directions with thumb; back: shoulder blade back, hand: own hand direction. */
   function solve(p) {
     const q = {}, o = {}, info = { L: {}, R: {} };
     const qp = axis(Y, p.turn || 0).multiply(axis(X, p.lean || 0)).multiply(axis(Z, p.tip || 0));
@@ -49,7 +49,8 @@ const Rig = (() => {
     q.root = qp; o.root = sub(J.root, HIP).applyQuaternion(qp).add(hip);
     let last = 'root';
     SPINE.forEach((b, i) => { o[b] = from(last, b); q[b] = slerp(qp, qc, (i + 1) / 5); last = b; });
-    NECK.forEach((b, i) => { o[b] = from(last, b); q[b] = slerp(qc, qh, (i + 1) / 4); last = b; });
+    const qn = p.neck === undefined ? null : qc.clone().multiply(axis(X, p.neck)); // the neck on its own, so the head can rest flat on a bench or the floor
+    NECK.forEach((b, i) => { o[b] = from(last, b); q[b] = !qn ? slerp(qc, qh, (i + 1) / 4) : i < 2 ? slerp(qc, qn, (i + 1) / 2) : slerp(qn, qh, (i - 1) / 2); last = b; });
     for (const s of ['L', 'R']) {
       const R = REST[s], m = s === 'L' ? 1 : -1, a = p.arms[s], g = p.legs[s], n = b => b + '.' + s, I = info[s];
       // ---- arm ----
@@ -67,6 +68,7 @@ const Rig = (() => {
           const G = vec(a.grip); f = f || unit(sub(G, S)); d = a.hand ? unit(vec(a.hand)) : f;
           const t2 = th.clone().addScaledVector(d, -th.dot(d)).normalize(); nrm = cross(d, t2).multiplyScalar(m);
           const want = a.wrist ? G : G.clone().addScaledVector(d, -(a.reach ?? .083)).addScaledVector(nrm, -(a.palm ?? .032));
+          if (a.hang) want.y = S.y - Math.sqrt(R.L1 ** 2 + R.L2 ** 2 + 2 * R.L1 * R.L2 * Math.cos(rad(a.hang)) - (want.x - S.x) ** 2 - (want.z - S.z) ** 2);
           const r = middle(S, want, R.L1, R.L2, unit(vec(a.elbow))); E = r.mid; W = r.end; I.short = r.short; u = unit(sub(E, S)); f = f.clone().lerp(unit(sub(W, E)), .7).normalize();
           if (i === 13) f = unit(sub(W, E));
         }
