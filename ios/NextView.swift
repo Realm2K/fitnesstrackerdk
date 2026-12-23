@@ -12,7 +12,7 @@ struct NextView: View {
             Spacer(minLength: 6)
             Text(day?.when ?? "Training log").font(.subheadline.weight(.semibold)).foregroundColor(Ink.soft).lineLimit(1).minimumScaleFactor(0.8)
             Text(day?.title ?? "Your next workout").font(.title3.weight(.bold)).foregroundColor(Ink.ink).lineLimit(2).minimumScaleFactor(0.8)
-            Text(day?.line ?? "Tap to open").font(.footnote).foregroundColor(Ink.soft).lineLimit(2).minimumScaleFactor(0.85).padding(.top, 2)
+            Text(day?.line ?? "Tap to open").font(.footnote).foregroundColor(Ink.soft).lineLimit(1).minimumScaleFactor(0.8).padding(.top, 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(URL(string: "traininglog://next"))

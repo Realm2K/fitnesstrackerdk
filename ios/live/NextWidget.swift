@@ -5,7 +5,7 @@ import WidgetKit
 struct NextEntry: TimelineEntry { let date: Date; let day: NextDay? }
 
 struct NextProvider: TimelineProvider {
-    static let sample = NextDay(from: "2027-01-04", when: "Monday", title: "Workout A", line: "5 exercises, about 40 min", done: false)
+    static let sample = NextDay(from: "2027-01-04", when: "Monday", title: "Workout A", line: "About 40 min", done: false)
     func placeholder(in context: Context) -> NextEntry { NextEntry(date: Date(), day: Self.sample) }
     func getSnapshot(in context: Context, completion: @escaping (NextEntry) -> Void) {
         completion(context.isPreview ? placeholder(in: context) : Self.entries(NextStore.load(), Date())[0])

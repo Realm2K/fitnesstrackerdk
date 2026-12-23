@@ -33,19 +33,26 @@ final class WidgetTest: XCTestCase {
         let app = XCUIApplication(); app.launch()
         XCTAssertTrue(app.webViews.staticTexts["Workout A"].firstMatch.waitForExistence(timeout: 90)); sleep(4)
         XCUIDevice.shared.press(.home); sleep(2); note("home")
-        // Holding an empty spot does nothing in the simulator, so in through the menu of the app's icon
-        home.icons.matching(identifier: "Training log").allElementsBoundByIndex.last { $0.isHittable }?.press(forDuration: 1.5); sleep(2); note("held")
-        press(["Edit Home Screen"]); sleep(2); note("moving"); press(["Edit"]); sleep(2); note("edit"); press(["Add Widget"]); sleep(4); note("gallery")
-        let search = home.searchFields.firstMatch; XCTAssertTrue(search.waitForExistence(timeout: 15)); search.tap(); search.typeText("Training"); sleep(3); note("found")
-        let mine = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Training log' AND elementType != %d", XCUIElement.ElementType.icon.rawValue)).allElementsBoundByIndex.last { $0.isHittable }
-        XCTAssertNotNil(mine, "the widget is not in the gallery"); mine?.tap(); sleep(3); note("chosen")
-        press(["Add Widget", " Add Widget"]); sleep(3)
-        if home.buttons["Done"].firstMatch.exists { home.buttons["Done"].firstMatch.tap(); sleep(2) }
-        look(for: "exercises, about"); note("next-workout")
+        // Hold the app's icon and pick the small widget
+        holdIcon(); note("held"); press(["Small widget"]); sleep(6); note("added")
+        look(for: "About"); note("next-workout")
 
         // A workout is started in the app: the widget has to change by itself
         app.launchArguments = ["-selftest", "workout"]; app.launch(); sleep(25); XCUIDevice.shared.press(.home); sleep(2)
         let open = look(for: "Still open"); note("still-open")
         open.tap(); XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20)); sleep(3); note("tapped")
+    }
+
+    func holdIcon() { home.icons.matching(identifier: "Training log").allElementsBoundByIndex.last { $0.isHittable }?.press(forDuration: 1.5); sleep(2) }
+
+    // The other way in: the widget gallery
+    func testZGallery() {
+        continueAfterFailure = false
+        XCUIDevice.shared.press(.home); sleep(2); holdIcon()
+        press(["Edit Home Screen"]); sleep(2); press(["Edit"]); sleep(2); press(["Add Widget"]); sleep(4)
+        let search = home.searchFields.firstMatch; XCTAssertTrue(search.waitForExistence(timeout: 15)); search.tap(); search.typeText("Training"); sleep(3)
+        let mine = home.cells["Training log"].firstMatch; XCTAssertTrue(mine.waitForExistence(timeout: 10)); mine.tap(); sleep(3); note("gallery")
+        press(["Add Widget", " Add Widget"]); sleep(1); note("gallery-added")
+        press(["Done"]); sleep(2); note("gallery-done")
     }
 }

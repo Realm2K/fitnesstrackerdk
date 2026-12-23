@@ -265,15 +265,15 @@
   // It never counts missed days. After a break, and when the list runs out, there is no day at all.
   function nextList() {
     const S = settings(), all = sessions(), d = today(), p = plan(), act = active(), seen = {};
-    const about = (key, date) => { const k = key + E.weekStart(date); return seen[k] = seen[k] || (n => `${n.length} exercise${n.length === 1 ? '' : 's'}, about ${E.minutes(n, 'full', S)} min`)(E.build(key, 'full', all, date, p, S, pain())); };
+    const about = (key, date) => { const k = key + E.weekStart(date); return seen[k] = seen[k] || `About ${E.minutes(E.build(key, 'full', all, date, p, S, pain()), 'full', S)} min`; };
     const list = E.ahead(all, d, p, S, moves()).map(x => {
       const n = E.daysBetween(x.from, x.date), title = p.workouts[x.workout].name, day = fmtDay(x.date, n > 6 ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long' });
       if (x.done) return { from: x.from, when: 'Done for today', title, line: `Next, on ${day}`, done: true };
-      if (x.gap >= S.comebackDays1) return { from: x.from, when: 'Whenever you like', title, line: 'Starts lighter than last time', done: false };
+      if (x.gap >= S.comebackDays1) return { from: x.from, when: 'Whenever you like', title, line: 'Starts lighter', done: false };
       return { from: x.from, when: n === 0 ? x.backup ? 'Fits today' : 'Today' : n === 1 ? 'Tomorrow' : day, title, line: about(x.workout, x.date), done: false };
     });
     if (act) list[0] = { from: d, when: 'Still open', title: wname(act), line: 'Tap to continue', done: false };
-    const end = list[list.length - 1]; list.push({ ...end, from: E.addDays(end.from, 1), when: 'Whenever you like', line: end.line.startsWith('Starts') ? end.line : 'The short version counts too', done: false });
+    const end = list[list.length - 1]; list.push({ ...end, from: E.addDays(end.from, 1), when: 'Whenever you like', line: end.line.startsWith('Starts') ? end.line : 'A short one counts', done: false });
     return list.filter((x, i) => !i || JSON.stringify({ ...x, from: 0 }) !== JSON.stringify({ ...list[i - 1], from: 0 }));
   }
   function syncAlerts() { if (Phone.on && Store.loaded) { Phone.rest(restAlert()); Phone.live(liveNow()); Phone.reminders(reminderList()); Phone.next(nextList); } }

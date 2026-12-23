@@ -1,5 +1,5 @@
 name: Home Screen widget
-# Puts the widget on the Home Screen of a simulator with a robot finger, and reads what it says. Pictures on branch widget-shots.
+# Puts the widget on the Home Screen of a simulator with a robot finger, and reads what it says. Pictures on branches widget-shots-home and widget-shots-plain.
 on:
   push: { branches: [test, claude/project-thread-9glltb], paths-ignore: ['**.md'] }
   workflow_dispatch:
@@ -7,8 +7,9 @@ permissions: { contents: write }
 concurrency: { group: 'widget-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   widget:
+    strategy: { fail-fast: false, matrix: { part: [home, plain] } }
     runs-on: macos-26-intel # the Apple silicon ones are often never assigned
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Get XcodeGen
@@ -17,10 +18,11 @@ jobs:
           echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  /tmp/x.zip" | shasum -a 256 -c
           unzip -q /tmp/x.zip -d /tmp && echo /tmp/xcodegen/bin >> $GITHUB_PATH
       - run: ios/bundle.sh && cd ios && xcodegen generate
-      - run: ios/widget.sh
-      - name: Put the pictures on branch "widget-shots", one commit, replaced every time
+      - run: ios/widget.sh ${{ matrix.part }}
+      - name: Put the pictures on branch "widget-shots-...", one commit, replaced every time
         if: always()
+        env: { PART: '${{ matrix.part }}' }
         run: |
-          cd /tmp/widget-shots && git init -q -b widget-shots && git add -A
+          cd /tmp/widget-shots && git init -q -b widget-shots-$PART && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" widget-shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" widget-shots-$PART

@@ -39,8 +39,8 @@ enum SelfTest {
     // The Home Screen widget in every state, at its smallest and its usual size
     static func widgets() {
         let D = { (w: String, t: String, l: String, d: Bool) in NextDay(from: "2027-01-04", when: w, title: t, line: l, done: d) }
-        let all: [NextDay?] = [D("Today", "Workout A", "5 exercises, about 40 min", false), D("Done for today", "Workout B", "Next, on Thursday", true), D("Fits today", "Upper body and shoulders", "5 exercises, about 40 min", false),
-                               D("Whenever you like", "Workout A", "Starts lighter than last time", false), D("Still open", "Workout A", "Tap to continue", false), nil]
+        let all: [NextDay?] = [D("Today", "Workout A", "About 40 min", false), D("Done for today", "Workout B", "Next, on Thursday", true), D("Fits today", "Upper body and shoulders", "About 40 min", false),
+                               D("Whenever you like", "Workout A", "Starts lighter", false), D("Still open", "Workout A", "Tap to continue", false), nil]
         let box = { (d: NextDay?, n: CGFloat) in NextView(day: d).padding(16).frame(width: n, height: n).background(Ink.cream, in: RoundedRectangle(cornerRadius: 24)) }
         let view = VStack(spacing: 12) { ForEach(0..<3) { r in HStack(spacing: 12) { box(all[r * 2], 170); box(all[r * 2 + 1], 170) } }; HStack(spacing: 12) { box(all[2], 141); box(all[3], 141) } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.gray)
         UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first ?? ($0.delegate as? SceneDelegate)?.window }.first.map { $0.rootViewController = UIHostingController(rootView: view); $0.makeKeyAndVisible() }
