@@ -163,6 +163,21 @@ test('a new exercise starts near what you lift on a similar one, on the careful 
   A.deepEqual(kg(f(bench(24))), [20, 20, 20]); A.match(f(bench(24)).reason, /from your dumbbell bench press/); A.deepEqual(kg(f(bench(12))), [12, 12, 12]); A.deepEqual(kg(f(bench(8))), [8, 8, 8]);
   A.deepEqual(kg(f(bench(24), '2027-02-01')), [12, 12, 12]); A.deepEqual(kg(E.suggest('calf-raise', bench(24), '2027-01-11', 3, S)), [14, 14, 14]);
 });
+
+test('pain: a set at the weight that hurt is not suggested again if you went on lighter', () => {
+  const h = [ses('2027-01-04', [en(G, 20, [10, 10, 10])]), ses('2027-01-11', [en(G, [20, 12, 12], [6, 8, 8], { pain: true })])];
+  A.deepEqual(kg(E.suggest(G, h, '2027-01-18', 3, S, true)), [12, 12, 12]); A.deepEqual(kg(E.suggest(G, h, '2027-01-18', 2, { ...S, easyFrom: '2027-01-18' }, true)), [12, 12]);
+});
+test('pain that is over: 2 kg a session back to where you were, and nothing goes up before you say so', () => {
+  const h = [ses('2027-01-04', [en(G, 20, [10, 10, 10])]), ses('2027-01-11', [en(G, 14, [8, 8, 8], { pain: true })])]; let t = E.suggest(G, h, '2027-01-18', 3, S, true); A.equal(t.kind, 'hold'); A.deepEqual(kg(t), [14, 14, 14]);
+  h.push(ses('2027-01-18', [en(G, 14, [8, 8, 8], { target: t })])); const seen = [];
+  for (const d of ['2027-01-25', '2027-02-01', '2027-02-08']) { t = next(h, d); seen.push(t.reason, kg(t)[0]); h.push(ses(d, [en(G, kg(t)[0], reps(t), { target: t })])); }
+  A.deepEqual(seen, ['Working back up after the pain.', 16, 'Working back up after the pain.', 18, 'Back to 20 kg, where you were before the pain.', 20]); A.equal(next(h, '2027-02-15').kind, 'reps');
+});
+test('pain in the middle of coming back from a break does not lose the way back', () => {
+  const h = [ses('2027-01-04', [en(G, 20, [10, 10, 10])])]; let t = next(h, '2027-02-04'); h.push(ses('2027-02-04', [en(G, 16, [10, 10, 10], { target: t })]));
+  t = E.suggest(G, h, '2027-02-11', 3, S, true); A.deepEqual(kg(t), [16, 16, 16]); h.push(ses('2027-02-11', [en(G, 16, [10, 10, 10], { target: t })])); A.deepEqual(kg(next(h, '2027-02-18')), [18, 18, 18]);
+});
 // ---- swapping and pain ----
 const { LIB, GROUPS } = require('../js/library.js');
 test('library is complete', () => { A.deepEqual(Object.keys(LIB).sort(), Object.keys(EXERCISES).sort()); for (const [k, l] of Object.entries(LIB)) { A.ok(GROUPS[l.group], k); A.ok(l.cues.length >= 3 && l.cues.length <= 4 && l.mistakes.length >= 2 && l.setup && l.easier && l.harder && l.main.length && l.why, k); A.ok(LADDER.includes(EXERCISES[k].start), k); } });

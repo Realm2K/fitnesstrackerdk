@@ -96,15 +96,26 @@ const Engine = (() => {
   function suggest(ex, all, today, nSets, S, hold) {
     const t = progress(ex, all, today, nSets, S);
     if (easyOn(today, S) && !['start', 'comeback'].includes(t.kind)) {
-      const p = normal(ex, all).pop();
+      const p = usable(ex, all).pop();
       return { kind: 'easy', sets: fit(p.sets.map(s => ({ kg: s.kg, reps: Math.min(s.reps, Math.max(5, s.reps - 3)), min: 1 })), Math.min(2, nSets)), reason: 'Easier week: same weight, 2 sets, 3 fewer reps.' };
     }
     if (!hold || ['start', 'comeback', 'repeat', 'down'].includes(t.kind)) return t;
-    const last = perfs(ex, all).pop();
-    return { kind: 'hold', sets: fit(last.sets.map(s => ({ kg: s.kg, reps: s.reps, min: 1 })), nSets), reason: 'You reported pain here, so nothing goes up until you say it feels fine.' };
+    const last = usable(ex, all).pop(), { pre, why, tip } = last.target || {};
+    return { kind: 'hold', sets: fit(last.sets.map(s => ({ kg: s.kg, reps: s.reps, min: 1 })), nSets), ...(pre ? { pre } : {}), ...(why ? { why } : {}), ...(tip ? { tip } : {}), reason: 'You reported pain here, so nothing goes up until you say it feels fine.' };
   }
   const easyOn = (today, S) => !!S.easyFrom && today >= S.easyFrom && daysBetween(S.easyFrom, today) < 7;
   // Sets from an easier week are kept in your history, but the next suggestion starts from the last normal session
+  // If you went on lighter after "This hurts", only the lighter sets count for what comes next
+  const lightest = p => { if (!p.pain) return p; const kg = Math.min(...p.sets.map(s => s.kg)); return { ...p, sets: p.sets.filter(s => s.kg === kg) }; };
+  const usable = (ex, all) => normal(ex, all).map(lightest);
+  // What you did before the pain, if you are now lighter than that
+  function beforePain(hist) {
+    let i = hist.length - 1; const held = p => p.pain || (p.target && p.target.kind === 'hold');
+    if (!held(hist[i])) return null;
+    const now = Math.max(...hist[i].sets.map(s => s.kg));
+    while (i >= 0 && held(hist[i])) i--;
+    return i >= 0 && Math.max(...hist[i].sets.map(s => s.kg)) > now ? hist[i].sets.map(s => ({ kg: s.kg, reps: s.reps })) : null;
+  }
   const normal = (ex, all) => perfs(ex, all).filter(p => !p.target || p.target.kind !== 'easy');
 
   // No weight to add, so only the reps move
@@ -130,7 +141,7 @@ const Engine = (() => {
   }
   function progress(ex, all, today, nSets, S) {
     const info = D.EXERCISES[ex] || { start: 8 };
-    const hist = normal(ex, all);
+    const hist = usable(ex, all);
     if (isBody(ex)) return bodyProgress(ex, hist, all, today, nSets, S);
     if (!hist.length) {
       const reps = S.startReps, g = firstGuess(ex, all, today, S);
@@ -185,12 +196,13 @@ const Engine = (() => {
       return out('repeat', same ? t.sets : did.map(s => ({ ...s, min: least(s.reps, S) })), again(last, rest), { ...keep, ...(t.pre ? { pre: t.pre } : {}) });
     }
 
-    // Back towards the weights from before a break
-    if (t.pre) {
-      const next = did.map((s, i) => { const p = t.pre[i] || t.pre[t.pre.length - 1]; return s.kg < p.kg ? { kg: Math.min(p.kg, up(s.kg)), reps: Math.max(S.afterJumpReps, Math.min(p.reps, Math.max(S.floorReps, Math.min(p.reps - 2, 12)))), min: S.afterJumpReps } : { ...s, min: least(s.reps, S) }; });
+    // Back towards the weights from before a break, or before pain that is over
+    const old = beforePain(hist), pre = old || t.pre, why = old ? 'pain' : t.why;
+    if (pre) {
+      const next = did.map((s, i) => { const p = pre[i] || pre[pre.length - 1]; return s.kg < p.kg ? { kg: Math.min(p.kg, up(s.kg)), reps: Math.max(S.afterJumpReps, Math.min(p.reps, Math.max(S.floorReps, Math.min(p.reps - 2, 12)))), min: S.afterJumpReps } : { ...s, min: least(s.reps, S) }; });
       if (next.some((s, i) => s.kg !== did[i].kg)) {
-        const done = next.every((s, i) => s.kg >= (t.pre[i] || t.pre[t.pre.length - 1]).kg);
-        return out('return', next, done ? `Back to ${kgText(next)}, where you were before the break.` : `Working back up after the break.`, done ? {} : { pre: t.pre });
+        const done = next.every((s, i) => s.kg >= (pre[i] || pre[pre.length - 1]).kg), then = why === 'pain' ? 'pain' : 'break';
+        return out('return', next, done ? `Back to ${kgText(next)}, where you were before the ${then}.` : `Working back up after the ${then}.`, { ...(done ? {} : { pre }), ...(why ? { why } : {}) });
       }
     }
 
