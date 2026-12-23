@@ -19,7 +19,7 @@ printf '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict/></pl
 xcodebuild build $XC -scheme TrainingLog -derivedDataPath build-plain CODE_SIGN_ENTITLEMENTS=/tmp/none.entitlements > $OUT/build.log 2>&1 || { grep error: $OUT/build.log; fail "the build"; exit 1; }
 P=build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app
 rm -r $P/PlugIns; codesign -f -s - $P
-for f in $(grep -rl TEAMID.dk.fitnesstracker $P); do fail "the keychain group is still in $f"; done
+for f in $(grep -rlF dk.fitnesstracker.traininglog.shared $P); do fail "the keychain group is still in $f"; done
 xcrun simctl install "$ID" $P; DOCS="$(xcrun simctl get_app_container "$ID" $APP data)/Documents"
 for s in today workout restart; do
   xcrun simctl terminate "$ID" $APP 2>/dev/null; xcrun simctl launch "$ID" $APP -selftest $s >/dev/null
