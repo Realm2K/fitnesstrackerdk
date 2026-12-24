@@ -587,6 +587,17 @@ const Engine = (() => {
     }
     return out;
   }
+  // The ids of all workouts with a heavier weight than ever before, in one go through the history: records() for each would be slow.
+  // One more rep is a record too, but that happens almost every time, so it would mark nearly every workout.
+  function heaviest(all) {
+    const out = new Set(), max = {};
+    for (const s of all.filter(isDone).sort((a, b) => a.startedAt < b.startedAt ? -1 : 1)) {
+      const tops = s.entries.filter(e => e.sets.length).map(e => [e.ex, Math.max(...e.sets.map(x => x.kg))]);
+      if (tops.some(([ex, kg]) => kg > max[ex])) out.add(s.id);
+      for (const [ex, kg] of tops) max[ex] = Math.max(max[ex] ?? 0, kg);
+    }
+    return out;
+  }
   // Did the set you just logged beat everything before it? Compares with earlier workouts and the sets before it today.
   function newRecord(session, i, all) {
     const e = session.entries[i], at = sets => records({ ...session, entries: [{ ...e, sets }] }, all)[0], now = at(e.sets), was = at(e.sets.slice(0, -1));
@@ -673,6 +684,6 @@ const Engine = (() => {
     return { id, type: 'lift', workout: key, name: plan.workouts[key].name, mode: 'full', status: 'done', date, startedAt: at, endedAt: at, warm: true, later: true, rest: null, draft: null,
       entries: build(key, 'full', past, date, plan, S, pain).map(e => ({ ...e, sets: e.target.sets.map(s => ({ kg: s.kg, reps: s.reps })) })) };
   }
-  return { EXTRA, extra, round, newRecord, warmup, month, addMonths, monthReport, strength, stuck, forgotten, reminders, ahead, localDate, addDays, daysBetween, dow, weekStart, roundDown, up, down, ceil, setCount, isDone, counts, counted, doneSessions, perfs, longestGap, wasBad, suggest, changes, generate, validPlan, moveItem, series, week, upcoming, moveDays, mainDays, alternatives, isBody, easyOn, easierWeek, runs, pace, muscles, MUSCLES, swapEntry, swapPlan, phase, isEasyWeek, streak, next, build, planned, steps, current, restAfter, minutes, records };
+  return { EXTRA, extra, round, newRecord, warmup, month, addMonths, monthReport, strength, stuck, forgotten, reminders, ahead, localDate, addDays, daysBetween, dow, weekStart, roundDown, up, down, ceil, setCount, isDone, counts, counted, doneSessions, perfs, longestGap, wasBad, suggest, changes, generate, validPlan, moveItem, series, week, upcoming, moveDays, mainDays, alternatives, isBody, easyOn, easierWeek, runs, pace, muscles, MUSCLES, swapEntry, swapPlan, phase, isEasyWeek, streak, next, build, planned, steps, current, restAfter, minutes, records, heaviest };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

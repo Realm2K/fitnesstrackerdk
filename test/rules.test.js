@@ -334,6 +334,11 @@ test('no weight: tough once repeats, tough twice drops 2 reps, a break means few
   h.push(ses('2027-01-18', [body([9, 8, 8], { target: t, rating: 'hard' })])); t = pu(h, '2027-01-25'); A.equal(t.kind, 'down'); A.deepEqual(reps(t), [7, 6, 6]);
   t = pu([ses('2027-01-04', [body([10, 10, 10])])], '2027-02-10'); A.equal(t.kind, 'comeback'); A.deepEqual(reps(t), [8, 8]);
 });
+test('the star in the history marks the workouts with a new heaviest weight, the same ones as on the finish page', () => {
+  const list = [], ex = ['goblet-squat', 'one-arm-row', 'push-up']; for (let i = 0; i < 30; i++) list.push(ses(E.addDays('2026-10-01', i * 3), ex.slice(i % 2).map((x, k) => en(x, k === 2 || x === 'push-up' ? 0 : 10 + 2 * ((i * 7 + k * 3) % 5), [8 + i % 4, 8, 8]))));
+  const want = list.filter(s => E.records(s, list).some(r => r.kind === 'weight')).map(s => s.id), got = E.heaviest(list); A.ok(want.length > 1 && want.length < 15); A.deepEqual(list.filter(s => got.has(s.id)).map(s => s.id), want);
+  A.equal(E.heaviest([{ ...list[0], deletedAt: 'x' }]).size, 0);
+});
 test('no weight never counts as a weight change, and records are about reps', () => {
   A.equal(E.changes([{ ex: G, target: { sets: [{ kg: 14 }] }, sets: [] }, { ex: PU, target: { sets: [{ kg: 0 }] }, sets: [] }, { ex: G, target: { sets: [{ kg: 14 }] }, sets: [] }]), 0);
   const a = ses('2027-01-04', [body([8, 8, 8])]), b = ses('2027-01-11', [body([10, 8, 8])]); A.deepEqual(E.records(b, [a, b]), [{ ex: PU, kind: 'reps', kg: 0, reps: 10 }]); A.deepEqual(E.series(PU, [a, b]).map(x => x.score), [8, 10]);

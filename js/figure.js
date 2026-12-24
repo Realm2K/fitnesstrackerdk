@@ -14,6 +14,9 @@ const Figure = (() => {
     return x < stop ? 0 : x < stop + a ? e((x - stop) / a) : x < end ? 1 : 1 - e((x - end) / b);
   }
 
+  // The small figure on the workout page shows this many repetitions and then rests, which saves battery. It starts again
+  // with the next exercise, and after a look at the exercise page.
+  const SHOWN = 4;
   let view = null, canvas = null, off = false, shown = '', setUp = '', what = '', turn = 0, colors = '', loading = false, started = 0, lost = 0, back = false, last = 0;
   const has = () => typeof Stage3D !== 'undefined' && typeof Moves !== 'undefined';
   function start() {
@@ -34,6 +37,14 @@ const Figure = (() => {
     if (same) { const focus = document.activeElement === old; el.replaceWith(old); if (focus) old.focus({ preventScroll: true }); }
     if (canvas) { shown = ''; tick(last); }
   }
+  // In a small square box the figure stands a little further away, so that no head, foot or dumbbell is cut off
+  function body(id, t, side, w, h) { const s = Moves.at(id, t, side), f = Moves.framing(id, w / h, turn); view.pose(s, s.dbs); view.aspect(w / h); view.look(f.c, f.yaw, f.pitch, f.dist * (w < 200 ? 1.03 : 1)); view.draw(); }
+  // Gets the 3D ready before it is needed, for example during the warm-up: the first drawing is slow
+  function prepare(id) {
+    if (!has() || canvas || !Moves.LIST[id]) return;
+    start(); if (!view) return;
+    view.setup(Moves.LIST[id]); setUp = id; view.size(100, 100, 1); body(id, 0, 1, 100, 100);
+  }
   function tick(now) {
     last = now; const el = document.querySelector('[data-live],[data-map]'); if (!el) { shown = what = ''; return; }
     if (!has()) return;
@@ -43,14 +54,14 @@ const Figure = (() => {
     if (off || !view) return pictures(el, now);
     if (back) { back = false; view.checkShadows(); canvas.dataset.size = ''; }
     const box = el.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight || !box.width) return;
-    const id = el.dataset.live, is = id || 'map'; if (what !== is) { what = is; turn = 0; started = now; }
+    const id = el.dataset.live, is = id || 'map', big = el.classList.contains('turn'), place = is + big; if (what !== place) { what = place; turn = 0; started = now; }
     if (!id && !Stage3D.View.atlas) { if (!loading) { loading = true; Stage3D.atlas().catch(() => { off = true; }).finally(() => { loading = false; }); } return; }
-    const w = Math.round(box.width), h = Math.round(box.height), px = Math.min(devicePixelRatio || 1, w < 200 ? 3 : 2), mode = el.dataset.t, t = !id ? 0 : mode === 'move' ? phase(id, now - started) : +mode, side = mode === 'move' && Math.floor((now - started) / all(id)) % 2 ? -1 : 1;
+    const w = Math.round(box.width), h = Math.round(box.height), px = Math.min(devicePixelRatio || 1, w < 200 ? 3 : 2), mode = el.dataset.t, ms = big || !id || now - started < SHOWN * all(id) ? now - started : 0, t = !id ? 0 : mode === 'move' ? phase(id, ms) : +mode, side = mode === 'move' && Math.floor(ms / all(id)) % 2 ? -1 : 1;
     const key = [is, t, side, turn, w, h, px, el.dataset.map].join(); if (key === shown && canvas.parentNode === el) return;
     if (canvas.parentNode !== el) el.append(canvas);
     const size = [w, h, px].join(); if (canvas.dataset.size !== size) { canvas.dataset.size = size; view.size(w, h, px); }
     if (setUp !== is) { setUp = is; view.setup(id ? Moves.LIST[id] : { db: 0, map: true }); if (id && colors) { view.muscles(null); colors = ''; } }
-    if (id) { const s = Moves.at(id, t, side), f = Moves.framing(id, w / h, turn); view.pose(s, s.dbs); view.aspect(w / h); view.look(f.c, f.yaw, f.pitch, f.dist * (w < 200 ? .93 : 1)); view.draw(); }
+    if (id) body(id, t, side, w, h);
     else { if (colors !== el.dataset.map) { colors = el.dataset.map; view.muscles(JSON.parse(colors)); view.pose(Rig.solve(Moves.relaxed()), []); } view.pair(w, h, [0, .87, 0], 14 + turn, 194 + turn, 4, 4.45); }
     shown = key; el.classList.add('on');
   }
@@ -76,6 +87,6 @@ const Figure = (() => {
     return `<svg viewBox="-56 -2 216 220" ${attrs}>` + side(0, el('front', 21, 40, 6, 7, 20) + el('side', 29, 44, 4.6, 8.5, -12) + el('chest', 9.5, 51, 9, 8) + el('biceps', 32, 63, 4.8, 9, -12) + arms + `<rect x="-8" y="62" width="16" height="33" rx="6" fill="${fill('core')}"/>` + el('quads', 11, 126, 8, 19, -2), 'Front')
       + side(104, `<path d="M0 36L17 44L11 74L0 80L-11 74L-17 44Z" fill="${fill('back')}" stroke-linejoin="round"/><rect x="-8" y="82" width="16" height="11" rx="4" fill="${fill('lower')}"/>` + el('rear', 23.5, 41, 7, 6, 25) + el('triceps', 31.5, 61, 4.8, 10, -12) + arms + el('glutes', 9, 104, 8.6, 8.5) + el('hams', 11.5, 131, 7.6, 16) + el('calves', 12, 166, 6, 13), 'Back') + '</svg>';
   }
-  return { thumb, still, live, map, phase, rep: all, tick, keep, state: () => ({ on: !!view && !off, shown, shadows: view ? view.shadows : null, lost }) };
+  return { thumb, still, live, map, phase, rep: all, tick, keep, prepare, state: () => ({ on: !!view && !off, shown, shadows: view ? view.shadows : null, lost }) };
 })();
 if (typeof module !== 'undefined') module.exports = Figure;

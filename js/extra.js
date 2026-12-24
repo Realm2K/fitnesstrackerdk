@@ -2,7 +2,7 @@
 // the month page, exercises that stand still, and a workout you forgot to log. The rules are in engine.js.
 // Saved: meta/notes { ex: { text, at } }, meta/seen { month, hint: day, stuck: { ex: day } }.
 const Extra = h => {
-  const { E, ui, esc, info, low, today, settings, sessions, plan, pain, upNext, moves, fmtDay, amount, planUse, toast, render, sheet, open, start } = h, U = UI;
+  const { E, ui, esc, info, low, today, settings, sessions, plan, pain, upNext, moves, fmtDay, inDays, amount, planUse, toast, render, sheet, open, start } = h, U = UI;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const monthName = (m, year) => fmtDay(m + '-15', { month: 'long', ...(year ? { year: 'numeric' } : {}) });
   const seen = () => Store.get('meta/seen') || {}, note = ex => { const n = (Store.get('meta/notes') || {})[ex]; return n && typeof n.text === 'string' ? n.text : ''; };
@@ -39,7 +39,7 @@ const Extra = h => {
     const S = settings(), d = today(), name = plan().workouts[k.key].name, nx = upNext(d), now = nx.date === d && !nx.doneToday;
     const days = E.moveDays(sessions(), d, plan(), S, moves(), k.key).filter(x => x.date !== d && x.date !== nx.date).slice(0, 5);
     const min = E.minutes(E.build(k.key, 'short', sessions(), d, plan(), S, pain()), 'short', S);
-    return `<h2>${now ? 'No problem' : `Move ${esc(name)}`}</h2>${now ? `<button class="big" data-act="later-short" data-key="${esc(k.key)}">Short version now, ${min} min</button><p class="soft">It counts in full. Or pick another day:</p>` : ''}<div class="stack">${days.map(x => `<button class="second" data-act="move" data-key="${esc(k.key)}" data-to="${x.date}">${fmtDay(x.date)}${x.close ? ', next to another session' : ''}</button>`).join('')}</div>`;
+    return `<h2>${now ? 'No problem' : `Move ${esc(name)}`}</h2>${now ? `<button class="big" data-act="later-short" data-key="${esc(k.key)}">Short version now, ${min} min</button><p class="soft">It counts in full. Or pick another day:</p>` : ''}<div class="list">${days.map(x => U.pickDay(x.date, `data-act="move" data-key="${esc(k.key)}" data-to="${x.date}"`, x.close ? 'Next to another session, so take it easy' : inDays(x.date))).join('')}</div>`;
   }
 
   // ---- Saturday ----
@@ -59,7 +59,7 @@ const Extra = h => {
   // Said the moment the set is logged
   function logged(s, i) {
     const r = E.newRecord(s, i, sessions());
-    if (r) toast(r.kind === 'weight' ? `New record: ${amount(r)}, your heaviest yet` : `New record: ${amount(r)}`);
+    if (r) toast(r.kind === 'weight' ? `New record: ${amount(r)}, your heaviest yet` : `New record: ${amount(r)}`, null, 'star');
   }
 
   // ---- exercises that stand still ----
@@ -89,7 +89,7 @@ const Extra = h => {
   // ---- a workout you forgot to log ----
   function forgotSheet(k) {
     const d = today(), done = new Set(E.doneSessions(sessions()).map(s => s.date)), days = Array.from({ length: 14 }, (_, i) => E.addDays(d, -i)).filter(x => !done.has(x));
-    return `<h2>Add a workout you forgot</h2><div class="opts">${plan().order.map(o => `<button data-act="forgot-key" data-key="${esc(o)}" aria-pressed="${o === k.key}">${esc(plan().workouts[o].name)}</button>`).join('')}</div><p class="soft">Which day? The sets are filled in from your plan, and you correct them on the next page.</p><div class="stack">${days.map((x, i) => `<button class="second" data-act="forgot-day" data-day="${x}">${i === 0 && x === d ? 'Today' : fmtDay(x)}</button>`).join('')}</div>`;
+    return `<h2>Add a workout you forgot</h2><div class="opts">${plan().order.map(o => `<button data-act="forgot-key" data-key="${esc(o)}" aria-pressed="${o === k.key}">${esc(plan().workouts[o].name)}</button>`).join('')}</div><p class="soft">Which day? The sets are filled in from your plan, and you correct them on the next page.</p><div class="list">${days.map(x => U.pickDay(x, `data-act="forgot-day" data-day="${x}"`, (n => n ? n === 1 ? 'Yesterday' : `${n} days ago` : 'Today')(E.daysBetween(x, d)))).join('')}</div>`;
   }
   const forgotRow = () => U.go('Add a workout you forgot', 'data-act="forgot"', 'plus');
   const monthRow = () => U.go('Your month', 'data-act="month"', 'plan', 'Training days, totals and what got stronger');

@@ -25,6 +25,9 @@ const UI = (() => {
   // The date as a small calendar page. The date is always in the text beside it too, so this is only for the eye.
   const day = (d, cls = '') => { const x = new Date(d + 'T12:00'), f = o => x.toLocaleDateString('en-GB', o); return `<span class="day ${cls}" aria-hidden="true" data-top="${f({ weekday: 'short' })}" data-day="${x.getDate()}"></span>`; };
 
+  // A row to pick a day from a list
+  const pickDay = (d, attrs, note = '') => { const x = new Date(d + 'T12:00'), f = o => x.toLocaleDateString('en-GB', o); return `<button class="pickday" ${attrs}><span><b>${f({ weekday: 'long' })}<span class="vh"> ${f({ day: 'numeric', month: 'long' })}</span></b>${note ? `<span class="small soft">${note}</span>` : ''}</span>${day(d)}</button>`; };
+
   // 16 sessions, 16 dumbbells: one for each weight from 2 to 32 kg. fresh: the one just earned lands on the shelf.
   // After 16 a new set begins in another colour in front of the full rack, so every session still adds something.
   const PAINT = [['#1d4f91', '#163e73', '#4f82c4'], ['#2c6b45', '#1f5033', '#5c9b75'], ['#8f3a2a', '#6e2a1d', '#c06f5f']];
@@ -39,5 +42,5 @@ const UI = (() => {
     const post = x => `<rect x="${x}" y="40" width="9" height="102" rx="2" fill="#6b470c"/>`;
     return `<svg viewBox="0 0 520 142" role="img" aria-label="${n > 16 ? `Rack full, ${here} of 16 dumbbells in a new colour` : `${n} of 16 dumbbells filled`}">${post(8)}${post(503)}${[54, 124].map((y, r) => shelf(y) + Array.from({ length: 8 }, (_, c) => bell(r * 8 + c, 46 + c * 61.2, y)).join('')).join('')}</svg>`;
   }
-  return { icon, level, back, go, toggle, stats, day, rack };
+  return { icon, level, back, go, toggle, stats, day, pickDay, rack };
 })();

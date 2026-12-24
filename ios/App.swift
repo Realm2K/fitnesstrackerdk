@@ -288,6 +288,9 @@ final class PageController: UIViewController, WKScriptMessageHandlerWithReply, W
             AppDelegate.opened = ""
             settle()
         case "beep": beep(); reply(true, nil)
+        case "buzz":
+            if m["kind"] as? String == "end" { UINotificationFeedbackGenerator().notificationOccurred(.success) } else { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+            reply(true, nil)
         case "awake": awake(m["on"] as? Bool ?? false); reply(true, nil)
         case "share": share(m["file"] as? String ?? "backup.json", m["text"] as? String ?? "", reply)
         default: reply(nil, "unknown call")

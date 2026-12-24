@@ -44,7 +44,9 @@ const Phone = (() => {
     if (!on) return;
     clearTimeout(nextTimer); if (document.hidden) send(); else nextTimer = setTimeout(send, 600);
   }
+  // A light tap in the hand. A browser on the iPhone can't do this.
+  const buzz = kind => { if (on) call('buzz', { kind }).catch(() => {}); };
   const check = async () => { if (on) alerts = await call('alerts').catch(() => alerts); return alerts; };
   const ask = async () => { if (on) alerts = await call('ask').catch(() => alerts); return alerts; };
-  return { on, call, rest, live, backup, reminders, daily, next, check, ask, get alerts() { return alerts; } };
+  return { on, call, rest, live, backup, reminders, daily, next, buzz, check, ask, get alerts() { return alerts; } };
 })();

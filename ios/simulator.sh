@@ -45,10 +45,11 @@ grep -q '| rest | Rest is over |' "$DOCS/delivered-before-restart.txt" || { echo
 grep -q '1 set logged' "$DOCS/restart.txt" || { echo "FAILED: the set is gone"; FAIL=1; }
 grep -q '| daily-creatine | Creatine |' "$DOCS/delivered-before-restart.txt" || { echo "FAILED: the creatine reminder never came"; FAIL=1; }
 xcrun simctl io "$ID" recordVideo --codec h264 --force shots/weights.mp4 >/dev/null 2>&1 & FILM=$!; sleep 3; step weights; kill -INT $FILM; wait $FILM
+step bench
 # The largest normal text size, the launch picture and the icon
-xcrun simctl ui "$ID" content_size extra-extra-extra-large; step restart; mv shots/restart.png shots/large-text.png; xcrun simctl ui "$ID" content_size large
+xcrun simctl ui "$ID" content_size extra-extra-extra-large; step restart; mv shots/restart.png shots/large-text.png; step bench; mv shots/bench.png shots/bench-large.png; xcrun simctl ui "$ID" content_size large
 xcrun simctl terminate "$ID" $APP; sleep 2; shot home; xcrun simctl launch "$ID" $APP >/dev/null; for i in 1 2 3; do shot launch-$i; done; sleep 3; shot open-again
-step settings; step finish; echo "== backup for the Files app"; ls -la "$DOCS"/training-backup-*.json || { echo "FAILED: no backup"; FAIL=1; }
+step settings; step finish; step scrolled; echo "== backup for the Files app"; ls -la "$DOCS"/training-backup-*.json || { echo "FAILED: no backup"; FAIL=1; }
 echo "== live after finishing (should be empty)"; cat "$DOCS/live-after-finish.txt"
 grep -q '^active' "$DOCS/live-after-finish.txt" && { echo "FAILED: still on the Lock Screen after finishing"; FAIL=1; }
 cp "$DOCS"/*.txt shots/; exit $FAIL
