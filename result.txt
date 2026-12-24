@@ -1,0 +1,5 @@
+-- iOS 18.6 --     iPhone 16 Pro Max (F7E99E4E-32F8-4695-93D3-B4D35D12D4BB) (Shutdown) 
+FAILED: the robot finger test
+Test Case '-[WidgetTest.WidgetTest testWidget]' started.
+/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/widget-test/WidgetTest.swift:19: error: -[WidgetTest.WidgetTest testWidget] : failed - no button ["Small widget"]
+Test Case '-[WidgetTest.WidgetTest testWidget]' failed (348.060 seconds).

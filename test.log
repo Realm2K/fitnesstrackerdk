@@ -1,0 +1,501 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project TrainingLog.xcodeproj -configuration Debug -destination id=F7E99E4E-32F8-4695-93D3-B4D35D12D4BB CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES -scheme WidgetTest -derivedDataPath build-widget
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = -
+    CODE_SIGNING_ALLOWED = YES
+
+2026-12-24 12:10:45.926133+0000 WidgetTest-Runner[9442:32393] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-24 12:11:40.385.
+Test Suite 'WidgetTest.xctest' started at 2026-12-24 12:11:40.387.
+Test Suite 'WidgetTest' started at 2026-12-24 12:11:40.389.
+Test Case '-[WidgetTest.WidgetTest testWidget]' started.
+    t =     0.00s Start Test at 2026-12-24 12:11:40.392
+    t =     7.62s Set Up
+    t =     7.63s Open dk.fitnesstracker.traininglog
+    t =     7.63s     Launch dk.fitnesstracker.traininglog
+    t =    13.22s         Setting up automation session
+    t =    15.96s         Wait for dk.fitnesstracker.traininglog to idle
+    t =    25.31s Waiting 90.0s for "Workout A" StaticText to exist
+    t =    26.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Workout A" StaticText`
+    t =    26.38s         Checking existence of `"Workout A" StaticText`
+    t =    27.09s         Capturing element debug description
+    t =    27.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Workout A" StaticText`
+    t =    27.36s         Checking existence of `"Workout A" StaticText`
+    t =    28.21s         Capturing element debug description
+    t =    28.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Workout A" StaticText`
+    t =    28.32s         Checking existence of `"Workout A" StaticText`
+    t =    30.15s         Capturing element debug description
+    t =    30.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Workout A" StaticText`
+    t =    30.38s         Checking existence of `"Workout A" StaticText`
+    t =    34.95s Pressing Home button
+    t =    39.99s Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =    41.82s Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =    43.01s Get all elements bound by index for: Elements matching predicate '"Training log" IN identifiers'
+    t =    43.18s Find the "Training log" Icon
+    t =    43.55s Press "Training log" Icon for 1.5 seconds
+    t =    43.55s     Wait for com.apple.springboard to idle
+    t =    43.56s     Find the "Training log" Icon
+    t =    43.78s     Check for interrupting elements affecting "Training log" Icon
+    t =    43.96s     Synthesize event
+    t =    45.79s     Wait for com.apple.springboard to idle
+    t =    47.80s Waiting 5.0s for "Small widget" Button to exist
+    t =    48.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    48.83s         Checking existence of `"Small widget" Button`
+    t =    51.29s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    51.29s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    51.31s         Capturing element debug description
+    t =    51.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    51.81s         Checking existence of `"Small widget" Button`
+    t =    52.50s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    52.50s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    52.51s         Capturing element debug description
+    t =    52.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    52.80s         Checking existence of `"Small widget" Button`
+    t =    53.10s         Capturing element debug description
+    t =    53.10s     Checking existence of `"Small widget" Button`
+    t =    54.04s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    54.04s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    54.05s Collecting debug information to assist test failure triage
+    t =    54.05s     Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =    54.41s Pressing Home button
+    t =    74.88s Get all elements bound by index for: Elements matching predicate '"Training log" IN identifiers'
+    t =    75.06s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    75.07s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    75.08s Find the "Training log" Icon
+    t =    75.37s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    75.37s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    75.44s Press "Training log" Icon for 1.5 seconds
+    t =    75.44s     Wait for com.apple.springboard to idle
+    t =    75.45s     Find the "Training log" Icon
+    t =    75.66s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    75.66s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    75.68s     Check for interrupting elements affecting "Training log" Icon
+    t =    75.81s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    75.81s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    75.83s     Synthesize event
+    t =    77.75s     Wait for com.apple.springboard to idle
+    t =    79.77s Waiting 5.0s for "Small widget" Button to exist
+    t =    80.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    80.80s         Checking existence of `"Small widget" Button`
+    t =    81.17s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    81.18s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    81.19s         Capturing element debug description
+    t =    81.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    81.80s         Checking existence of `"Small widget" Button`
+    t =    82.24s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    82.25s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    82.25s         Capturing element debug description
+    t =    82.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    82.77s         Checking existence of `"Small widget" Button`
+    t =    83.47s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    83.48s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    83.49s         Capturing element debug description
+    t =    83.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    83.80s         Checking existence of `"Small widget" Button`
+    t =    84.30s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    84.31s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    84.32s         Capturing element debug description
+    t =    84.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =    84.78s         Checking existence of `"Small widget" Button`
+    t =    85.08s         Capturing element debug description
+    t =    85.08s     Checking existence of `"Small widget" Button`
+    t =    85.96s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    85.96s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =    85.97s Collecting debug information to assist test failure triage
+    t =    85.97s     Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =    86.43s Pressing Home button
+    t =   106.90s Get all elements bound by index for: Elements matching predicate '"Training log" IN identifiers'
+    t =   107.06s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   107.07s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   107.07s Find the "Training log" Icon
+    t =   107.21s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   107.21s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   107.25s Press "Training log" Icon for 1.5 seconds
+    t =   107.25s     Wait for com.apple.springboard to idle
+    t =   107.26s     Find the "Training log" Icon
+    t =   107.39s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   107.39s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   107.41s     Check for interrupting elements affecting "Training log" Icon
+    t =   107.52s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   107.53s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   107.53s     Synthesize event
+    t =   109.33s     Wait for com.apple.springboard to idle
+    t =   111.34s Waiting 5.0s for "Small widget" Button to exist
+    t =   112.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   112.40s         Checking existence of `"Small widget" Button`
+    t =   112.80s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   112.81s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   112.81s         Capturing element debug description
+    t =   113.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   113.34s         Checking existence of `"Small widget" Button`
+    t =   113.92s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   113.95s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   113.96s         Capturing element debug description
+    t =   114.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   114.34s         Checking existence of `"Small widget" Button`
+    t =   114.72s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   114.73s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   114.73s         Capturing element debug description
+    t =   115.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   115.35s         Checking existence of `"Small widget" Button`
+    t =   115.79s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   115.80s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   115.80s         Capturing element debug description
+    t =   116.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   116.35s         Checking existence of `"Small widget" Button`
+    t =   116.62s         Capturing element debug description
+    t =   116.62s     Checking existence of `"Small widget" Button`
+    t =   117.55s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   117.56s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   117.57s Collecting debug information to assist test failure triage
+    t =   117.57s     Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =   117.86s Pressing Home button
+    t =   138.39s Get all elements bound by index for: Elements matching predicate '"Training log" IN identifiers'
+    t =   138.66s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   138.66s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   138.67s Find the "Training log" Icon
+    t =   138.87s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   138.87s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   138.91s Press "Training log" Icon for 1.5 seconds
+    t =   138.91s     Wait for com.apple.springboard to idle
+    t =   138.92s     Find the "Training log" Icon
+    t =   139.42s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   139.43s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   139.45s     Check for interrupting elements affecting "Training log" Icon
+    t =   139.64s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   139.64s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   139.67s     Synthesize event
+    t =   141.64s     Wait for com.apple.springboard to idle
+    t =   143.66s Waiting 5.0s for "Small widget" Button to exist
+    t =   144.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   144.70s         Checking existence of `"Small widget" Button`
+    t =   145.31s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   145.32s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   145.33s         Capturing element debug description
+    t =   145.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   145.73s         Checking existence of `"Small widget" Button`
+    t =   146.26s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   146.28s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   146.29s         Capturing element debug description
+    t =   146.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   146.70s         Checking existence of `"Small widget" Button`
+    t =   147.38s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   147.39s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   147.40s         Capturing element debug description
+    t =   147.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   147.70s         Checking existence of `"Small widget" Button`
+    t =   148.24s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   148.25s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   148.26s         Capturing element debug description
+    t =   148.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   148.66s         Checking existence of `"Small widget" Button`
+    t =   148.91s         Capturing element debug description
+    t =   148.92s     Checking existence of `"Small widget" Button`
+    t =   149.54s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   149.55s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   149.56s Collecting debug information to assist test failure triage
+    t =   149.56s     Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =   149.95s Pressing Home button
+    t =   170.43s Get all elements bound by index for: Elements matching predicate '"Training log" IN identifiers'
+    t =   170.63s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   170.63s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   170.64s Find the "Training log" Icon
+    t =   170.84s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   170.85s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   170.89s Press "Training log" Icon for 1.5 seconds
+    t =   170.89s     Wait for com.apple.springboard to idle
+    t =   170.90s     Find the "Training log" Icon
+    t =   171.12s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   171.13s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   171.14s     Check for interrupting elements affecting "Training log" Icon
+    t =   171.28s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   171.29s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   171.30s     Synthesize event
+    t =   173.11s     Wait for com.apple.springboard to idle
+    t =   175.12s Waiting 5.0s for "Small widget" Button to exist
+    t =   176.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   176.15s         Checking existence of `"Small widget" Button`
+    t =   177.27s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   177.28s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   177.28s         Capturing element debug description
+    t =   178.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   178.13s         Checking existence of `"Small widget" Button`
+    t =   179.02s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   179.03s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   179.04s         Capturing element debug description
+    t =   179.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   179.14s         Checking existence of `"Small widget" Button`
+    t =   180.39s         Capturing element debug description
+    t =   180.39s     Checking existence of `"Small widget" Button`
+    t =   181.48s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   181.50s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   181.51s Collecting debug information to assist test failure triage
+    t =   181.51s     Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =   182.40s Pressing Home button
+    t =   202.89s Get all elements bound by index for: Elements matching predicate '"Training log" IN identifiers'
+    t =   203.13s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   203.13s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   203.15s Find the "Training log" Icon
+    t =   203.38s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   203.39s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   203.45s Press "Training log" Icon for 1.5 seconds
+    t =   203.45s     Wait for com.apple.springboard to idle
+    t =   203.46s     Find the "Training log" Icon
+    t =   203.62s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   203.63s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   203.64s     Check for interrupting elements affecting "Training log" Icon
+    t =   203.78s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   203.79s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   203.80s     Synthesize event
+    t =   205.66s     Wait for com.apple.springboard to idle
+    t =   207.67s Waiting 5.0s for "Small widget" Button to exist
+    t =   208.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   208.71s         Checking existence of `"Small widget" Button`
+    t =   209.43s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   209.43s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   209.44s         Capturing element debug description
+    t =   209.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   209.73s         Checking existence of `"Small widget" Button`
+    t =   210.49s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   210.50s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   210.51s         Capturing element debug description
+    t =   210.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   210.71s         Checking existence of `"Small widget" Button`
+    t =   211.52s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   211.52s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   211.54s         Capturing element debug description
+    t =   211.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Small widget" Button`
+    t =   211.74s         Checking existence of `"Small widget" Button`
+    t =   212.77s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   212.82s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   212.86s         Capturing element debug description
+    t =   212.86s     Checking existence of `"Small widget" Button`
+    t =   213.69s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   213.70s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   213.71s Collecting debug information to assist test failure triage
+    t =   213.71s     Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =   214.08s Pressing Home button
+    t =   234.55s Get all elements bound by index for: Elements matching predicate '"Training log" IN identifiers'
+    t =   234.72s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   234.73s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   234.75s Find the "Training log" Icon
+    t =   234.95s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   234.97s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   235.03s Press "Training log" Icon for 1.5 seconds
+    t =   235.03s     Wait for com.apple.springboard to idle
+    t =   235.04s     Find the "Training log" Icon
+    t =   235.24s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   235.24s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   235.25s     Check for interrupting elements affecting "Training log" Icon
+    t =   235.46s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   235.47s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   235.48s     Synthesize event
+    t =   237.36s     Wait for com.apple.springboard to idle
+    t =   239.76s Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =   241.84s Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =   242.12s Find the "Small widget" Button
+    t =   242.96s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   242.97s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   243.99s     Find the "Small widget" Button (retry 1)
+    t =   244.51s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   244.52s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   245.54s     Find the "Small widget" Button (retry 2)
+    t =   245.97s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   245.98s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   247.00s Find the "Small widget" Button
+    t =   247.70s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   247.70s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   248.72s     Find the "Small widget" Button (retry 1)
+    t =   249.49s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   249.50s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   250.51s     Find the "Small widget" Button (retry 2)
+    t =   251.31s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   251.31s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   252.33s Find the "Small widget" Button
+    t =   253.11s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   253.12s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   254.14s     Find the "Small widget" Button (retry 1)
+    t =   254.93s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   254.93s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   255.95s     Find the "Small widget" Button (retry 2)
+    t =   256.75s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   256.76s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   257.77s Find the "Small widget" Button
+    t =   258.58s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   258.59s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   259.60s     Find the "Small widget" Button (retry 1)
+    t =   260.47s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   260.47s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   261.49s     Find the "Small widget" Button (retry 2)
+    t =   262.64s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   262.66s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   263.68s Find the "Small widget" Button
+    t =   264.44s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   264.44s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   265.46s     Find the "Small widget" Button (retry 1)
+    t =   266.10s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   266.10s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   267.11s     Find the "Small widget" Button (retry 2)
+    t =   267.90s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   267.91s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   268.92s Find the "Small widget" Button
+    t =   269.70s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   269.70s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   270.72s     Find the "Small widget" Button (retry 1)
+    t =   271.45s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   271.46s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   272.47s     Find the "Small widget" Button (retry 2)
+    t =   273.12s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   273.12s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   274.13s Find the "Small widget" Button
+    t =   274.80s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   274.80s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   275.81s     Find the "Small widget" Button (retry 1)
+    t =   276.44s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   276.44s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   277.46s     Find the "Small widget" Button (retry 2)
+    t =   278.07s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   278.07s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   279.08s Find the "Small widget" Button
+    t =   279.69s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   279.70s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   280.71s     Find the "Small widget" Button (retry 1)
+    t =   281.27s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   281.28s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   282.30s     Find the "Small widget" Button (retry 2)
+    t =   282.78s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   282.78s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   283.80s Find the "Small widget" Button
+    t =   284.42s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   284.43s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   285.44s     Find the "Small widget" Button (retry 1)
+    t =   286.17s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   286.18s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   287.20s     Find the "Small widget" Button (retry 2)
+    t =   287.95s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   287.95s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   288.97s Find the "Small widget" Button
+    t =   289.74s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   289.74s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   290.76s     Find the "Small widget" Button (retry 1)
+    t =   291.62s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   291.63s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   292.64s     Find the "Small widget" Button (retry 2)
+    t =   293.28s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   293.28s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   294.30s Find the "Small widget" Button
+    t =   294.82s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   294.82s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   295.83s     Find the "Small widget" Button (retry 1)
+    t =   296.55s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   296.55s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   297.56s     Find the "Small widget" Button (retry 2)
+    t =   298.20s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   298.20s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   299.21s Find the "Small widget" Button
+    t =   299.89s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   299.90s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   300.91s     Find the "Small widget" Button (retry 1)
+    t =   301.70s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   301.71s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   302.73s     Find the "Small widget" Button (retry 2)
+    t =   303.53s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   303.54s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   304.56s Find the "Small widget" Button
+    t =   305.45s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   305.46s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   306.47s     Find the "Small widget" Button (retry 1)
+    t =   307.25s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   307.25s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   308.27s     Find the "Small widget" Button (retry 2)
+    t =   309.07s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   309.08s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   310.09s Find the "Small widget" Button
+    t =   310.53s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   310.53s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   311.55s     Find the "Small widget" Button (retry 1)
+    t =   312.03s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   312.03s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   313.04s     Find the "Small widget" Button (retry 2)
+    t =   313.47s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   313.47s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   314.48s Find the "Small widget" Button
+    t =   315.02s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   315.03s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   316.05s     Find the "Small widget" Button (retry 1)
+    t =   316.82s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   316.83s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   317.84s     Find the "Small widget" Button (retry 2)
+    t =   318.60s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   318.61s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   319.62s Find the "Small widget" Button
+    t =   320.47s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   320.47s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   321.49s     Find the "Small widget" Button (retry 1)
+    t =   322.30s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   322.31s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   323.32s     Find the "Small widget" Button (retry 2)
+    t =   324.20s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   324.21s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   325.23s Find the "Small widget" Button
+    t =   326.08s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   326.09s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   327.10s     Find the "Small widget" Button (retry 1)
+    t =   327.78s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   327.78s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   328.80s     Find the "Small widget" Button (retry 2)
+    t =   329.37s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   329.39s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   330.40s Find the "Small widget" Button
+    t =   330.98s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   330.98s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   332.00s     Find the "Small widget" Button (retry 1)
+    t =   332.59s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   332.59s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   333.60s     Find the "Small widget" Button (retry 2)
+    t =   334.13s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   334.14s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   335.15s Find the "Small widget" Button
+    t =   335.59s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   335.59s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   336.61s     Find the "Small widget" Button (retry 1)
+    t =   337.00s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   337.01s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   338.02s     Find the "Small widget" Button (retry 2)
+    t =   338.44s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   338.45s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   339.46s Find the "Small widget" Button
+    t =   340.11s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   340.11s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   341.13s     Find the "Small widget" Button (retry 1)
+    t =   341.57s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   341.58s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   342.59s     Find the "Small widget" Button (retry 2)
+    t =   342.99s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   343.00s Ignoring failure to get hierarchy for remote element in process 13373 (Error getting main window kAXErrorServerNotFound)
+    t =   344.25s Requesting snapshot of accessibility hierarchy for app with pid 3194
+    t =   345.90s Requesting snapshot of accessibility hierarchy for app with pid 3194
+/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/widget-test/WidgetTest.swift:19: error: -[WidgetTest.WidgetTest testWidget] : failed - no button ["Small widget"]
+    t =   347.40s Tear Down
+Test Case '-[WidgetTest.WidgetTest testWidget]' failed (348.060 seconds).
+Test Suite 'WidgetTest' failed at 2026-12-24 12:17:28.452.
+	 Executed 1 test, with 1 failure (0 unexpected) in 348.060 (348.063) seconds
+Test Suite 'WidgetTest.xctest' failed at 2026-12-24 12:17:28.453.
+	 Executed 1 test, with 1 failure (0 unexpected) in 348.060 (348.066) seconds
+Test Suite 'All tests' failed at 2026-12-24 12:17:28.454.
+	 Executed 1 test, with 1 failure (0 unexpected) in 348.060 (348.069) seconds
+2026-12-24 12:18:52.534 xcodebuild[6760:25456] [MT] IDETestOperationsObserverDebug: 519.801 elapsed -- Testing started completed.
+2026-12-24 12:18:52.536 xcodebuild[6760:25456] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 12:18:52.536 xcodebuild[6760:25456] [MT] IDETestOperationsObserverDebug: 519.803 sec, +519.802 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-widget/Logs/Test/Test-WidgetTest-2026.12.24_12-10-09-+0000.xcresult
+
+Failing tests:
+	WidgetTest.testWidget()
+
+** TEST EXECUTE FAILED **
+
+Testing started
