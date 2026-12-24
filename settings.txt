@@ -1,0 +1,35 @@
+ok | Settings
+Everything is saved on this phone only. Export a backup now and then, because deleting the app deletes your history.
+Backup
+0 workouts. No backup yet. Importing only adds or updates; it never erases.
+Export a backup
+Import a backup
+Rest
+Big lifts, seconds
+−
+90
++
+Small lifts, seconds
+−
+75
++
+Between paired exercises
+−
+20
++
+Longest rest in the short version
+−
+60
++
+Rest alert
+Three beeps when rest is over, also over music. With the phone locked you get an alert on the screen. If silent mode is on, a locked phone only vibrates.
+
+Sound
+
+Play the beeps
+On the Lock Screen
+During a workout the Lock Screen shows the rest timer and your next set. iPhones with a Dynamic Island show it there too. You can turn that off under Live Activities in the iPhone settings for this app.
+Workout reminders
+On the days in your plan, and only if you haven't trained yet. Never on Tuesday or Friday.
+
+Reminde
