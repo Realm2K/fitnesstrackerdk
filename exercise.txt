@@ -1,0 +1,1 @@
+ok | {"on":true,"shown":"goblet-squat,0.9938441702975689,-1,0,404,337,2,","shadows":"plain","lost":0}
