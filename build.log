@@ -1,0 +1,904 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild build -project TrainingLog.xcodeproj -configuration Debug -destination id=0AA1F280-BBF7-4AF3-B47D-5C7929129639 CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES -scheme TrainingLog -derivedDataPath build-plain CODE_SIGN_ENTITLEMENTS=/tmp/none.entitlements
+
+Build settings from command line:
+    CODE_SIGN_ENTITLEMENTS = /tmp/none.entitlements
+    CODE_SIGN_IDENTITY = -
+    CODE_SIGNING_ALLOWED = YES
+
+note: Using codesigning identity override: -
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'TrainingLog' in project 'TrainingLog'
+        ➜ Explicit dependency on target 'TrainingLogLive' in project 'TrainingLog'
+    Target 'TrainingLogLive' in project 'TrainingLog' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: a4d238db2e000e9cfb1c21216723de83
+Build description path: /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/XCBuildData/a4d238db2e000e9cfb1c21216723de83.xcbuilddata
+CreateBuildDirectory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/TrainingLog.xcodeproj
+    builtin-create-build-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products
+
+CreateBuildDirectory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/TrainingLog.xcodeproj
+    builtin-create-build-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/TrainingLog.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/TrainingLog.xcodeproj
+    builtin-create-build-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/TrainingLog.xcodeproj
+    builtin-create-build-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog-b69b01c0ac8a95f53f33810ef939f975-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/TrainingLog.xcodeproj
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog-b69b01c0ac8a95f53f33810ef939f975-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/TrainingLog.xcodeproj
+    builtin-create-build-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/TrainingLog.xcodeproj
+    builtin-create-build-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.DependencyStaticMetadataFileList (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.hmap (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.DependencyMetadataFileList (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-project-headers.hmap (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-own-target-headers.hmap (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-generated-files.hmap (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-all-target-headers.hmap (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-all-non-framework-target-headers.hmap (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-DebugEntryPoint-normal-x86_64.txt (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-DebugEntryPoint-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-DebugDylibPath-normal-x86_64.txt (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-DebugDylibPath-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-DebugDylibInstallName-normal-x86_64.txt (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-DebugDylibInstallName-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive_const_extract_protocols.json (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.SwiftFileList (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.SwiftConstValuesFileList (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.LinkFileList (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-OutputFileMap.json (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources/Entitlements-Simulated.plist (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources/Entitlements-Simulated.plist
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.hmap (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.DependencyStaticMetadataFileList (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.DependencyMetadataFileList (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-project-headers.hmap (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-own-target-headers.hmap (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-generated-files.hmap (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-all-target-headers.hmap (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-all-non-framework-target-headers.hmap (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-DebugDylibPath-normal-x86_64.txt (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-DebugDylibPath-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-DebugDylibInstallName-normal-x86_64.txt (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-DebugDylibInstallName-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.SwiftFileList (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog_const_extract_protocols.json (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.SwiftConstValuesFileList (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.LinkFileList (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-OutputFileMap.json (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/Entitlements-Simulated.plist (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    write-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/Entitlements-Simulated.plist
+
+MkDir /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /bin/mkdir -p /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex
+
+MkDir /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/PlugIns (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /bin/mkdir -p /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/PlugIns
+
+MkDir /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /bin/mkdir -p /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app
+
+ProcessProductPackaging /tmp/none.entitlements /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex.xcent (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Entitlements:
+    
+    {
+}
+    
+    builtin-productPackagingUtility /tmp/none.entitlements -entitlements -format xml -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex.xcent
+
+ProcessProductPackaging /tmp/none.entitlements /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "FAKETEAMID.dk.fitnesstracker.traininglog.live";
+}
+    
+    builtin-productPackagingUtility /tmp/none.entitlements -entitlements -format xml -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent
+
+ProcessProductPackagingDER /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex.xcent /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex.xcent.der (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /usr/bin/derq query -f xml -i /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex.xcent -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex.xcent.der --raw
+
+ProcessProductPackagingDER /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent.der (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /usr/bin/derq query -f xml -i /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent.der --raw
+
+ProcessInfoPlistFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/Info.plist /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Live-Info.plist (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-infoPlistUtility /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Live-Info.plist -producttype com.apple.product-type.app-extension -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/Info.plist
+
+Ld /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/__preview.dylib normal (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios16.2-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -install_name @rpath/TrainingLogLive.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/__preview.dylib
+
+SwiftDriver TrainingLogLive normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TrainingLogLive -Onone @/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target x86_64-apple-ios16.2-simulator -g -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -Xfrontend -serialize-debugging-options -application-extension -enable-testing -index-store-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-generated-files.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-own-target-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-project-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-Swift.h -working-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_SwiftConcurrencyShims-3A0WIWU1T24BL5JYOWOAW10BE.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ptrauth-ZC6D6F8VZJGUYKI23D6KSDVB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ActivityKit-8X8MJI8MFS0I588BGCXVXXS4J.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stdarg-64H4BOUVPQSO6TBUNJDF9N3W0.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ptrcheck-737H0CBCL63GO2M9KHK1OXO11.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/SwiftShims-B3YDAQMS0JFLQ2AYCVVOMABCN.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_AvailabilityInternal-B8M5UVWXNNL9CH7HQ2R4I9LDK.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stddef-4Y953PW9RUQAYIZ06HR81QL2D.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_float-65NGGDJZYVOR7WCHIEFWPQMDK.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stdbool-520U3EGLVAHFEMFV7U0G4NZNH.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/DeveloperToolsSupport-1Y2MMZMWMMID6GKHWVNZ11UNR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_DarwinFoundation1-5Z8KN614HOBCERA8T7UNZO0JU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ExtensionFoundation-B27QLTKR2LFB8G062NRK5AJAW.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_DarwinFoundation2-80L308XHJ4PW5F5OXGTP2KTOL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_limits-A40DS9RAXV0R3H38TFVPGFXQA.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/sys_types-3861BNN184LHY5A1FNBPF96HG.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stdint-TZ8ACJC7Y63P6W87UBCH9K7O.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_tgmath-2FKOY4DDGFPSB79FNPAK71IYH.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stdatomic-37ZFZLUP5MGI1C95MAD92QDHD.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_DarwinFoundation3-FG1Z4T9B1OQRF17AXF03AXLU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_inttypes-6ETIL5KUTTFESSXPHJN1ZON3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_intrinsics-CZWYU1FP774AXNJOLCFV5MEXV.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Darwin-3CXOJDR3MBPBLMPAJNOFUMJ8N.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ObjectiveC-APMSJXD4O1EXJF74Z7ASBKUMJ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/MachO-59WGAZV5MO0K5LI80MFY2I6IG.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/os_object-7MX6WLGEPT01HEPL619AS1YOX.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/simd-7XM6GVTUCHW779M9G7LRZ3ZN4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/os_workgroup-2YABJE6ZYN89VG0VZG36OARA2.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Dispatch-2RV6FML809PVW1NK8EZULVTSU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/dnssd-7U3XPVXM1H3QUG3TZXXKCVD96.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/XPC-EYGL8BFLPGLEXK23PBW3FBGGX.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreFoundation-8CAO9NLY7GCAMAMQSEOTDG5AB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/os-CCT7826HI0HRPNA2ANINWP0L7.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Security-6OHB4CEWZRBZ444DUEULM021O.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreGraphics-3FVGMZVMLHZAPJH0NGWWUWZTR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CFNetwork-68M9NKQX5S1DLNOZAAZGISL3B.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Foundation-DTUBP51K8ML3E0FOT06OB3QOI.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ImageIO-9Q684LHTUBWFRGKXGVG83ECS.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreText-EOHF5H54YL2XR6OJ819AJHLDH.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Spatial-4QSEETRTVV7PXLJMDWO1YIK61.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreTransferable-DMYPDUN76UKZGSDE379F9FCSL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/FileProvider-698VWZ6V3T40CNBZOWWNP5Q4J.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Accessibility-2YYN9IAFD3YLUACA10X8XUVOS.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/RelevanceKit-2QM9BHS5QQYOMF5M89OSTW0LF.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/UIUtilities-8BHEFHJ2KA89KHQR45913DU16.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/AppIntents-CV813SEJAL53OANQNCPAPBX23.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/WidgetKit-BS391T51TVC0IML51AK3IJKH0.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Symbols-8VTIUFGI6LYYS042R5YH42EON.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Network-97MC82M71AR9NVCF4N5DS6K7L.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/DataDetection-E2R1Q2HM6LI0OAKS785O6QR17.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreData-QYQUKPPCEFO87L9VLB10HK7W.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/OSLog-L2PZ8WDSNK2YJMLT8J81RLZF.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/UniformTypeIdentifiers-6LGZNLX8RHGIW8ACKBI66F4XL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/OpenGLES-4WHKYEQ6S91UGG2Q09I0V8N17.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreSpotlight-9WKCDDZR4JDB86DQ7LKXUAFGY.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/UserNotifications-A42YYOHHCL3KZMYAD8Q3ELM1C.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_LocationEssentials-9GH8X6IWGDSXVV0OULYSC705W.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/IOSurface-8H4O4BG7Q6SR423YE8HB3YZ1R.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreLocation-AK3UX2EUI8MBR29CATJU72ZF2.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Metal-A62ZJ04BPMOHHPXNETCNBYL83.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Intents-2EW9WP0PA8YKB8KLKN1WDNQGK.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreVideo-A53W02GK61NJJM8CIPTGZQ5S0.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/QuartzCore-DRSW36HV8AJ1PB2JRCJWRVQ2H.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreImage-5ROPKIQN24T84TIWC34M7D4QW.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/SwiftUICore-2JIIAK5WCWWQDJIT2CTBSG9IH.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/UIKit-8RLASJE98CHHI0FXADTHE8EBF.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/SwiftUI-7AL88KLK19NBCRX082CI5C4SF.pcm
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ TrainingLogLive (in target 'TrainingLogLive' from project 'TrainingLog')
+
+EmitSwiftModule normal x86_64 (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ NextWidget.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/live/NextWidget.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/live/NextWidget.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ NextView.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/NextView.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/NextView.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ Live.swift,\ Next.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Live.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Next.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Live.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Next.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ Workout.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/live/Workout.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/live/Workout.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for TrainingLogLive (in target 'TrainingLogLive' from project 'TrainingLog')
+
+SwiftDriver\ Compilation\ Requirements TrainingLogLive normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TrainingLogLive -Onone @/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target x86_64-apple-ios16.2-simulator -g -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -Xfrontend -serialize-debugging-options -application-extension -enable-testing -index-store-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-generated-files.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-own-target-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-project-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-Swift.h -working-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling Live.swift, Next.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling NextView.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+
+SwiftMergeGeneratedHeaders /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources/TrainingLogLive-Swift.h /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-Swift.h (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-swiftHeaderTool -arch x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-Swift.h -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources/TrainingLogLive-Swift.h
+
+Copy /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftmodule (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftmodule /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftdoc (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftdoc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.abi.json (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.abi.json /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftsourceinfo (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftsourceinfo /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+ProcessProductPackaging /tmp/none.entitlements /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "FAKETEAMID.dk.fitnesstracker.traininglog";
+}
+    
+    builtin-productPackagingUtility /tmp/none.entitlements -entitlements -format xml -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent
+
+ProcessProductPackaging /tmp/none.entitlements /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app.xcent (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Entitlements:
+    
+    {
+}
+    
+    builtin-productPackagingUtility /tmp/none.entitlements -entitlements -format xml -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app.xcent
+
+ProcessProductPackagingDER /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app.xcent /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app.xcent.der (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /usr/bin/derq query -f xml -i /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app.xcent -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app.xcent.der --raw
+
+ProcessProductPackagingDER /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent.der (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /usr/bin/derq query -f xml -i /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent.der --raw
+
+MkDir /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/thinned (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /bin/mkdir -p /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/thinned
+
+MkDir /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/unthinned (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /bin/mkdir -p /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/unthinned
+
+GenerateAssetSymbols /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Assets.xcassets (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Assets.xcassets --compile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 16.0 --platform iphonesimulator --bundle-identifier dk.fitnesstracker.traininglog --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Assets.xcassets (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Assets.xcassets --compile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone18,2 --filter-for-device-os-version 26.5 --development-region en --target-device iphone --minimum-deployment-target 16.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver TrainingLog normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TrainingLog -Onone @/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target x86_64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-generated-files.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-own-target-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-project-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-Swift.h -working-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stdarg-36RZIY3NZMKOH7OWB7MA2JNNP.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ActivityKit-45O9M2939P2A0SSKEI26ZOELZ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stdbool-9MEVFIQ4A4SY4M03EPQTAA5C4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/DeveloperToolsSupport-BH8Q36LDXB44IH5RILK8JJC3C.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stddef-60378XGMS29VPCE3P2VSWOKZK.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_SwiftConcurrencyShims-9KYHBW9HALR0SA2HHIXPTLDCD.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ptrauth-593Z8U93IRA6VFPL8FJCKKG7Q.pcm
+
+SwiftDriverJobDiscovery normal x86_64 Compiling NextWidget.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ptrcheck-27X37M6T1ULL8LJE9TEJXH7SK.pcm
+
+SwiftDriverJobDiscovery normal x86_64 Compiling Workout.swift (in target 'TrainingLogLive' from project 'TrainingLog')
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_AvailabilityInternal-5DTOG6FXC9D4F44L2T9NFT8RG.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/SwiftShims-1YVE3FV20CZJSL01MS2E99R2H.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_float-9YVZW043ZS0P58ETQWN5R7V67.pcm
+
+SwiftDriver\ Compilation TrainingLogLive normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TrainingLogLive -Onone @/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target x86_64-apple-ios16.2-simulator -g -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -Xfrontend -serialize-debugging-options -application-extension -enable-testing -index-store-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-generated-files.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-own-target-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-project-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-Swift.h -working-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_DarwinFoundation1-6VSJ9VG1MB5YD8GCFIIU5T81F.pcm
+
+Ld /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/TrainingLogLive.debug.dylib normal (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios16.2-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.LinkFileList -install_name @rpath/TrainingLogLive.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/../../Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive_dependency_info.dat -fapplication-extension -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.swiftmodule @/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive-linker-args.resp -Xlinker -alias -Xlinker _NSExtensionMain -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/TrainingLogLive.debug.dylib
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_DarwinFoundation2-E9PTUCF87LPVR1L7014PTVH.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ExtensionFoundation-5ZF7LUFKABCQNCMOX0K0AFOWE.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_limits-53DUCTUASPJIQ0JMLKE6PQGXU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_tgmath-BFSGZSRU7L5PFLFGRKSCQ71XO.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/sys_types-931CR3HXROTVC31CIA0EJ66XE.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stdint-9MAMRAJ5A5W4GSZ4VX2D19ZH4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_DarwinFoundation3-8PAPXP8NX22EYOFT77TKNTGIY.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_stdatomic-E30B7PZMT89UMK0IWXHU2Y3RL.pcm
+
+ConstructStubExecutorLinkFileList /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-ExecutorLinkFileList-normal-x86_64.txt (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    construct-stub-executor-link-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/TrainingLogLive.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-ExecutorLinkFileList-normal-x86_64.txt
+note: Using stub executor library with Swift entry point. (in target 'TrainingLogLive' from project 'TrainingLog')
+
+Ld /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/TrainingLogLive normal (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios16.2-simulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/../../Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-DebugDylibPath-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_entry -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-DebugEntryPoint-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-DebugDylibInstallName-normal-x86_64.txt -Xlinker -filelist -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive-ExecutorLinkFileList-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex-Simulated.xcent.der /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/TrainingLogLive.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/TrainingLogLive
+
+ExtractAppIntentsMetadata (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain --module-name TrainingLogLive --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 16.2 --bundle-identifier dk.fitnesstracker.traininglog.live --output /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex --target-triple x86_64-apple-ios16.2-simulator --binary-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/TrainingLogLive --dependency-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive_dependency_info.dat --stringsdata-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.SwiftFileList --metadata-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/Objects-normal/x86_64/TrainingLogLive.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-24 12:07:23.769 appintentsmetadataprocessor[2812:13831] Starting appintentsmetadataprocessor export
+2026-12-24 12:07:24.234 appintentsmetadataprocessor[2812:13831] Extracted no relevant App Intents symbols, skipping writing output
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_intrinsics-C60CPSSFTE7ONLAW12EEOR5ZZ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_Builtin_inttypes-B3QXD5G97KP4SE09XRDQ19019.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Darwin-DKD5894CV9316B2UHQNH0516X.pcm
+
+AppIntentsSSUTraining (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/Info.plist --temp-dir-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/ssu --bundle-id dk.fitnesstracker.traininglog.live --product-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex --extracted-metadata-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/Metadata.appintents --metadata-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.DependencyMetadataFileList --source-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/Info.plist --archive-ssu-assets
+2026-12-24 12:07:24.300 appintentsnltrainingprocessor[2819:13886] Parsing options for appintentsnltrainingprocessor
+2026-12-24 12:07:24.301 appintentsnltrainingprocessor[2819:13886] Starting AppIntents SSU YAML Generation
+2026-12-24 12:07:24.309 appintentsnltrainingprocessor[2819:13886] No AppShortcuts found - Skipping.
+
+CodeSign /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/TrainingLogLive.debug.dylib (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/TrainingLogLive.debug.dylib
+
+CodeSign /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/__preview.dylib (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex/__preview.dylib
+
+CodeSign /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLogLive.build/TrainingLogLive.appex.xcent --timestamp\=none --generate-entitlement-der /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex
+
+RegisterExecutionPolicyException /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex
+
+Touch /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex (in target 'TrainingLogLive' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /usr/bin/touch -c /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex
+
+Ld /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/__preview.dylib normal (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios16.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -install_name @rpath/TrainingLog.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/__preview.dylib
+
+CpResource /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/web /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/web (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/web /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app
+
+CpResource /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/beeps.wav /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/beeps.wav (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/beeps.wav /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ObjectiveC-8OE2MOO3LWG84S79QOVT5RGQ5.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/MachO-CDIHQ96AYW4ZRDDMJEBBIBFOZ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/os_object-7INU27UWM5DHURJ2N3ZYMAG32.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/os_workgroup-CPB7DQDVWVUGY7R5T4CMFNOJD.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Dispatch-86GDSHONP9AC30W2I8J53UB2T.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/dnssd-1DUSVSV55PZ3GRV78RTYJIPP5.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/XPC-722PW81973F3C9H09RJPJF6XU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreFoundation-DHGI92IAN63B4WBW6HOGLA0PI.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/os-5XYIR5PHRKX5O73BB9UEKLJQM.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/simd-A3XZH8YX5UVS0E1FYX6025JTS.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Security-ERCGGVMSNXCAM52NM05N36KBV.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreGraphics-YTJ318Z3S4IX1TGB4UBG0NHS.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreAudioTypes-3LP8O2VQXNV0I1CQP2PFAEV44.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/ImageIO-DXO9D5KJEK369TXH191A3J71Z.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreText-92IHD81DGUUBOS1F335H74YHX.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreAudio-37J969DL73CANTX998BTLO1M4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CFNetwork-8MXB7Q2B4EO0S1SQ0QJWW0IVK.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Foundation-90CN2X93TVWS2OZYEZV1X97YR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Spatial-D4JIR16GW1TJS7QKVK86K2R68.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreData-5UR9MS0YVBUBP1QE9DW4G6RYS.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/UIUtilities-1QLR4WVXBF4C5MGF4RUM7KXR1.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/OSLog-28W2OF0IM2W74P9IJJ0IC2WDX.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/OpenGLES-6X5L4M9TWF337ZQVMYJNZEQU8.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/_LocationEssentials-4TJF1MCEUA5HPWY6ZDCA7IINB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/WidgetKit-1VUUJCZGJSVVJI5KM9N435W8F.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/DataDetection-2KYX41IXY79HX9Y3W8QPM22UU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/UniformTypeIdentifiers-I0B1S2V9H6BO2B2ELM9JB7Q3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Symbols-BFCBYP24BYZIPPSD6GJLD3JQP.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/IOSurface-34NFFSEIOQ5H1X519VUUQRNIH.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/UserNotifications-7HA7UST0S8T5XMQWJLQMUNMIZ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/RelevanceKit-8WSK9LNR42JKCIB6UQD8S1FI6.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/FileProvider-9JGEGP9BMIEE1KKIO892FU3YB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Metal-AON4JRJZHWKOUB2CL4JMGNWXN.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/AppIntents-DVWF63EO383VZ1UNBMLPAO5CU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Network-C2ZQ5KSATLVWU06PR0Z6T6M7D.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreSpotlight-DJX6LOGHXZ5GR6SRM7KJWSP9E.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreTransferable-QCV4TN10CXO5JW47SH7E6RF.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Accessibility-6BRICC9EE096BO9VF2WCJZKPI.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/AVRouting-4G960F7VGBF8QN1RVCUPON9W3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreMIDI-84XDWC0ZLXVOQMERD8SZEB691.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreVideo-B8II0DQ6Y6VPZX6ZIAV96FV0J.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreLocation-2EI14EK8UBSTW0DSIB2RULLA0.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreMedia-4I7MO5864S9UHFEJ19ESCDQ8S.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/CoreImage-E7XSAWKJFV32VF8YJDDFECKJH.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/AudioToolbox-D191JI2QD9FZY9G5WU3LHJIFI.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Intents-E5B8K09XT5CDFULC0SX27IPDG.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/QuartzCore-8R6OXBWDEA1B9GGLOX5PCE8Q7.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/AVFAudio-8US67N1K0DN5G7B1Y8Z1N9OEZ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/MediaToolbox-D8HUHOBDUVWBLO5C9SF0409G5.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/UIKit-BL6GA9JV4VC0D7JDJBJ6MR2EG.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/SwiftUICore-3ADOFKTKNNVNGERX17ZK0CTW5.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/AVFoundation-DNC3WHX2FLRBO0QIPRYSD4NYT.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/SwiftUI-D4KOFTBW99MKT2464TRUBKTTX.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/WebKit-5FOWZYE0FET2KZCW382FPOGWO.pcm
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ TrainingLog (in target 'TrainingLog' from project 'TrainingLog')
+
+EmitSwiftModule normal x86_64 (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ Next.swift,\ NextView.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Next.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/NextView.swift (in target 'TrainingLog' from project 'TrainingLog')
+
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Next.swift (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/NextView.swift (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ SelfTest.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/SelfTest.swift (in target 'TrainingLog' from project 'TrainingLog')
+
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/SelfTest.swift (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ GeneratedAssetSymbols.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'TrainingLog' from project 'TrainingLog')
+
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for TrainingLog (in target 'TrainingLog' from project 'TrainingLog')
+
+SwiftDriver\ Compilation\ Requirements TrainingLog normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TrainingLog -Onone @/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target x86_64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-generated-files.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-own-target-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-project-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-Swift.h -working-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling GeneratedAssetSymbols.swift (in target 'TrainingLog' from project 'TrainingLog')
+
+SwiftCompile normal x86_64 Compiling\ App.swift,\ Live.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/App.swift /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Live.swift (in target 'TrainingLog' from project 'TrainingLog')
+
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/App.swift (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Live.swift (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+
+SwiftMergeGeneratedHeaders /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/TrainingLog-Swift.h /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-Swift.h (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-swiftHeaderTool -arch x86_64 /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-Swift.h -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/TrainingLog-Swift.h
+
+SwiftDriverJobDiscovery normal x86_64 Compiling Next.swift, NextView.swift (in target 'TrainingLog' from project 'TrainingLog')
+
+Copy /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftmodule (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftmodule /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftdoc (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftdoc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.abi.json (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.abi.json /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftsourceinfo (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftsourceinfo /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling SelfTest.swift (in target 'TrainingLog' from project 'TrainingLog')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling App.swift, Live.swift (in target 'TrainingLog' from project 'TrainingLog')
+
+SwiftDriver\ Compilation TrainingLog normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TrainingLog -Onone @/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target x86_64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-generated-files.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-own-target-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-project-headers.hmap -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-Swift.h -working-directory /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog.debug.dylib normal (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios16.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.LinkFileList -install_name @rpath/TrainingLog.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.swiftmodule @/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog-linker-args.resp -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -weak_framework ActivityKit -Xlinker -no_adhoc_codesign -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-ExecutorLinkFileList-normal-x86_64.txt (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    construct-stub-executor-link-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-ExecutorLinkFileList-normal-x86_64.txt
+note: Using stub executor library with Swift entry point. (in target 'TrainingLog' from project 'TrainingLog')
+
+Ld /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog normal (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios16.0-simulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -F/Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-DebugDylibPath-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-DebugDylibInstallName-normal-x86_64.txt -Xlinker -filelist -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog-ExecutorLinkFileList-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app-Simulated.xcent.der /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog
+
+LinkAssetCatalog /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Assets.xcassets (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-linkAssetCatalog --thinned /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app --plist-output /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Assets.car (in target 'TrainingLog' from project 'TrainingLog')
+note: Emplaced /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/AppIcon60x60@2x.png (in target 'TrainingLog' from project 'TrainingLog')
+note: Emplaced /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/AppIcon76x76@2x~ipad.png (in target 'TrainingLog' from project 'TrainingLog')
+
+Copy /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/PlugIns/TrainingLogLive.appex /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLogLive.appex /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/PlugIns
+
+ProcessInfoPlistFile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Info.plist /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Info.plist (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-infoPlistUtility /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/PlugIns/TrainingLogLive.appex -o /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Info.plist
+
+CopySwiftLibs /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog.debug.dylib --scan-folder /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Frameworks --scan-folder /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/PlugIns --scan-folder /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/SystemExtensions --scan-folder /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Extensions --scan-folder /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/System/Library/Frameworks/ActivityKit.framework --platform iphonesimulator --toolchain /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain --module-name TrainingLog --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 16.0 --bundle-identifier dk.fitnesstracker.traininglog --output /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app --target-triple x86_64-apple-ios16.0-simulator --binary-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog --dependency-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog_dependency_info.dat --stringsdata-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.SwiftFileList --metadata-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/Objects-normal/x86_64/TrainingLog.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-24 12:07:54.764 appintentsmetadataprocessor[3327:15482] Starting appintentsmetadataprocessor export
+2026-12-24 12:07:54.786 appintentsmetadataprocessor[3327:15482] Extracted no relevant App Intents symbols, skipping writing output
+
+AppIntentsSSUTraining (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Info.plist --temp-dir-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/ssu --bundle-id dk.fitnesstracker.traininglog --product-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app --extracted-metadata-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Metadata.appintents --metadata-file-list /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.DependencyMetadataFileList --source-file /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Info.plist --archive-ssu-assets
+2026-12-24 12:07:54.830 appintentsnltrainingprocessor[3328:15485] Parsing options for appintentsnltrainingprocessor
+2026-12-24 12:07:54.831 appintentsnltrainingprocessor[3328:15485] Starting AppIntents SSU YAML Generation
+2026-12-24 12:07:54.831 appintentsnltrainingprocessor[3328:15485] No AppShortcuts found - Skipping.
+
+CodeSign /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog.debug.dylib (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/TrainingLog.debug.dylib
+
+CodeSign /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/__preview.dylib (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/__preview.dylib
+
+CodeSign /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Intermediates.noindex/TrainingLog.build/Debug-iphonesimulator/TrainingLog.build/TrainingLog.app.xcent --timestamp\=none --generate-entitlement-der /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app
+
+ValidateEmbeddedBinary /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/PlugIns/TrainingLogLive.appex (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/PlugIns/TrainingLogLive.appex -signing-cert - -info-plist-path /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app/Info.plist
+
+RegisterExecutionPolicyException /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app
+
+Validate /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    builtin-validationUtility /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app (in target 'TrainingLog' from project 'TrainingLog')
+    cd /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios
+    /usr/bin/touch -c /Users/runner/work/fitnesstrackerdk/fitnesstrackerdk/ios/build-plain/Build/Products/Debug-iphonesimulator/TrainingLog.app
+
+** BUILD SUCCEEDED **
+
