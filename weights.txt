@@ -1,0 +1,1 @@
+ok | changed 20 times | {"on":true,"shown":"goblet-squat,0,-1,0,102,102,3,","shadows":"plain","lost":0}
